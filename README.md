@@ -8,14 +8,171 @@
 
 A local-first focus timer for Windows, macOS and Linux — native on x64 and ARM64. Free and open source.
 
+[![Latest release](https://img.shields.io/github/v/release/alexroussel/momentum?color=E5484D)](https://github.com/alexroussel/momentum/releases/latest)
 [![CI](https://github.com/alexroussel/momentum/actions/workflows/ci.yml/badge.svg)](https://github.com/alexroussel/momentum/actions/workflows/ci.yml)
 [![Build](https://github.com/alexroussel/momentum/actions/workflows/build.yml/badge.svg)](https://github.com/alexroussel/momentum/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-E5484D.svg)](LICENSE)
 
+<img src="docs/assets/hero.gif" width="900" alt="Typing the intention “Write the launch post”, turning the dial to 45 minutes and starting the session: the dial fills with the category color and counts down." />
+
+### Download
+
+[![Windows x64](https://img.shields.io/badge/Windows-x64-2b2b2f?style=for-the-badge&logo=windows)](https://github.com/alexroussel/momentum/releases/latest/download/Momentum-windows-x64-setup.exe)
+[![Windows ARM64](https://img.shields.io/badge/Windows-ARM64-2b2b2f?style=for-the-badge&logo=windows)](https://github.com/alexroussel/momentum/releases/latest/download/Momentum-windows-arm64-setup.exe)
+[![macOS](https://img.shields.io/badge/macOS-Apple%20silicon%20%2B%20Intel-2b2b2f?style=for-the-badge&logo=apple)](https://github.com/alexroussel/momentum/releases/latest/download/Momentum-macos-universal.dmg)
+<br />
+[![Linux x64 AppImage](https://img.shields.io/badge/Linux-x64%20AppImage-2b2b2f?style=for-the-badge&logo=linux)](https://github.com/alexroussel/momentum/releases/latest/download/Momentum-linux-x86_64.AppImage)
+[![Linux ARM64 AppImage](https://img.shields.io/badge/Linux-ARM64%20AppImage-2b2b2f?style=for-the-badge&logo=linux)](https://github.com/alexroussel/momentum/releases/latest/download/Momentum-linux-arm64.AppImage)
+
+`.msi`, `.deb` and `.rpm` packages are on the [releases page](https://github.com/alexroussel/momentum/releases/latest).
+Momentum updates itself (signed updates, installed when you restart).
+
 </div>
 
-> **Status: early development (phase 7 of 8 — integrations).** Not ready for daily use yet.
-> See [docs/PLAN.md](docs/PLAN.md) and [docs/PROGRESS.md](docs/PROGRESS.md).
+## Why Momentum
+
+Name what you are about to do, turn the dial, focus. When the time is up, Momentum asks how it went,
+then suggests a break. Everything stays on your computer: no account, no cloud, no telemetry.
+
+## Features
+
+<table>
+<tr>
+<td width="50%">
+<img src="docs/assets/session-dark.png" alt="A running 45-minute session: the intention as a title, the dial filled in the category color, 27:35 left, and the day's sessions in the calendar on the right." />
+<b>A dial, not a form.</b> Drag, scroll or type a duration (<code>45</code>, <code>1h30</code>, <code>-10</code> for a break).
+The dial and the window take the color of the category.
+</td>
+<td width="50%">
+<img src="docs/assets/suggestions.png" alt="The intention field open with suggestions: recent intentions with their category, and tasks from a Markdown file and GitHub issues." />
+<b>Intentions you already had.</b> Recent intentions, with their category, and open tasks from
+Todoist, Linear, GitHub, a Markdown file or Things.
+</td>
+</tr>
+<tr>
+<td>
+<img src="docs/assets/overtime.png" alt="Overtime: the whole timer panel tinted with the category color, +03:41 and a Start break button." />
+<b>Overtime, not an alarm.</b> When the planned time is up the timer keeps counting, so you can finish the thought.
+</td>
+<td>
+<img src="docs/assets/reflection.png" alt="The reflection screen: “What did you learn during this session?”, three moods (distracted, neutral, focused), notes and Validate session." />
+<b>A ten-second reflection.</b> Distracted, neutral or focused, plus a note. It becomes your history.
+</td>
+</tr>
+<tr>
+<td>
+<img src="docs/assets/analytics.png" alt="The journal in month view: total focus, average per day, most productive hour, moods and the daily goal streak." />
+<b>Analytics that answer questions.</b> Your most productive hour, your most distracted moments, streaks,
+moods and focus by category — by day, week or month, with full-text search.
+</td>
+<td>
+<img src="docs/assets/blocked.png" alt="The page shown instead of a blocked site: “Focused on Write the launch post”, a countdown dial at 27:36 and a five-minute emergency unblock." />
+<b>Blocks what distracts you.</b> Sites (browser extension) and apps, allow- or block-list, with an honest
+five-minute emergency exit.
+</td>
+</tr>
+<tr>
+<td>
+<img src="docs/assets/mini.png" alt="The mini player: the intention, 15:48 left, a progress ring, pause and stop buttons." />
+<b>Always within reach.</b> A floating mini player, a menu bar / tray timer and global shortcuts.
+</td>
+<td>
+<img src="docs/assets/automation.png" alt="Settings › Automations: Do Not Disturb, the momentum:// URL scheme and command-line examples." />
+<b>Scriptable.</b> <code>momentum://</code> links, a CLI, scripts and webhooks on every timer event,
+calendars (Google, Outlook, ICS), Slack status and Do Not Disturb.
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>Light theme</b></summary>
+
+<img src="docs/assets/main-light.png" alt="The main window in the light theme: the idle timer and the day calendar." />
+<img src="docs/assets/session-light.png" alt="A running session in the light theme." />
+
+</details>
+
+<details>
+<summary><b>First launch</b></summary>
+
+<img src="docs/assets/onboarding.png" alt="Onboarding step 2 of 4: pick two or three categories among suggestions." />
+
+Four short, skippable screens: your name and daily goal, a few categories, your preferred durations
+(25/5, 45/15, 50/10 or your own) and optional notifications, shortcuts and site blocking.
+
+</details>
+
+## Installation
+
+Download the installer for your system above.
+
+- **Windows**: run the `-setup.exe`. Windows SmartScreen may warn about an unknown publisher until the app
+  is code-signed: choose _More info → Run anyway_.
+- **macOS**: open the `.dmg` and drag Momentum to Applications. Until the app is notarized, right-click it
+  and choose _Open_ the first time.
+- **Linux**: make the AppImage executable (`chmod +x Momentum-linux-*.AppImage`) and run it, or install the
+  `.deb` / `.rpm` from the releases page.
+
+### Browser extension (site blocker)
+
+The site blocker is a browser extension in [`extension/`](extension/) that only talks to the app on this
+computer. Until it is published in the stores, build and load it yourself:
+
+```sh
+pnpm --filter @momentum/extension build
+```
+
+- Chrome, Edge, Brave, Opera, Vivaldi: open the extensions page, enable developer mode, _Load unpacked_ and
+  pick `extension/dist/chromium`.
+- Firefox: `about:debugging` → _This Firefox_ → _Load Temporary Add-on…_ → `extension/dist/firefox/manifest.json`.
+
+Then open the extension from the toolbar and type the pairing code shown in Momentum › Settings › Site blocker.
+
+## Keyboard shortcuts
+
+| In the app                                 |                                     |
+| ------------------------------------------ | ----------------------------------- |
+| <kbd>Enter</kbd>                           | Start the session / finish it       |
+| <kbd>Space</kbd>                           | Pause / resume (skip the breathing) |
+| <kbd>B</kbd>                               | Take a break                        |
+| <kbd>↑</kbd> <kbd>↓</kbd> on the dial      | ± 1 minute (<kbd>Shift</kbd>: ± 5)  |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd>  | Choose the category                 |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Z</kbd>  | Undo an abandoned session           |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>J</kbd>  | Journal and analytics               |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>,</kbd>  | Settings                            |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>\\</kbd> | Show / hide the calendar            |
+| <kbd>Esc</kbd>                             | Back to the timer                   |
+
+| Anywhere (global, editable in Settings)                  |                                  |
+| -------------------------------------------------------- | -------------------------------- |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Alt</kbd> <kbd>P</kbd> | Pause / resume                   |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Alt</kbd> <kbd>F</kbd> | Finish                           |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Alt</kbd> <kbd>B</kbd> | Take a break                     |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Alt</kbd> <kbd>R</kbd> | Start the previous session again |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Alt</kbd> <kbd>O</kbd> | Show / hide the window           |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Alt</kbd> <kbd>M</kbd> | Mini player                      |
+
+## Automation
+
+```sh
+# URL scheme (launchers, Shortcuts, Stream Deck…)
+momentum://start?intent=Write%20report&duration=45&categoryName=Work
+momentum://pause · resume · toggle · break · finish · abandon
+momentum://settings/shortcuts
+
+# Command line (talks to the running app)
+momentum start --intent "Write report" --duration 45
+momentum status --json
+```
+
+Scripts named after an event (`session_start.sh`, `break_end.ps1`, …) run with `MOMENTUM_*` environment
+variables, and webhooks receive the same data as JSON. See Settings › Automations.
+
+## Import from Session
+
+Momentum reads the CSV and JSON exports of the Session app (and its own exports): Journal › Data ›
+_Import CSV / JSON…_, or Settings › Data. Duplicates are skipped and categories are matched by name, so
+importing twice is safe.
 
 ## Build from source
 
@@ -35,20 +192,14 @@ pnpm lint && pnpm typecheck && pnpm test
 cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
 ```
 
-## Browser extension (site blocker)
+README captures are generated from the app's browser preview with demo data
+(`pnpm screenshots`, needs ffmpeg) or by the _Screenshots_ workflow.
 
-The site blocker is a browser extension in [`extension/`](extension/) that talks to the app on this computer
-only. Until it is published in the stores, build and load it yourself:
+## Contributing
 
-```sh
-pnpm --filter @momentum/extension build
-```
-
-- Chrome, Edge, Brave, Opera, Vivaldi: open the extensions page, enable developer mode, "Load unpacked" and
-  pick `extension/dist/chromium`.
-- Firefox: `about:debugging` → This Firefox → "Load Temporary Add-on…" → `extension/dist/firefox/manifest.json`.
-
-Then open the extension from the toolbar and type the pairing code shown in Momentum › Settings › Site blocker.
+Issues and pull requests are welcome. Please read [docs/DESIGN.md](docs/DESIGN.md) and
+[docs/DECISIONS.md](docs/DECISIONS.md) first; translations live in [`locales/`](locales/). Everything in
+the repository is in English, except the translation files themselves.
 
 ## License
 

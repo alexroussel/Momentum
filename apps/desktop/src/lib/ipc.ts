@@ -58,6 +58,7 @@ import {
   type Template,
   type TrackerPrompt_Serialize,
   type TrackerSettings_Serialize,
+  type UpdateInfo_Serialize,
 } from "@/bindings";
 import { createMockBackend } from "./mockBackend";
 
@@ -107,6 +108,7 @@ export type TrackerSettings = TrackerSettings_Serialize;
 export type TrackerPrompt = TrackerPrompt_Serialize;
 export type AmbientSettings = AmbientSettings_Serialize;
 export type AmbientTrack = AmbientTrack_Serialize;
+export type UpdateInfo = UpdateInfo_Serialize;
 export type { AccountKind, AutomationEvent, TaskSource, Template };
 
 type Unlisten = () => void;
@@ -239,6 +241,14 @@ export interface Backend {
   /** Asks for an audio file and imports it; returns its sound id, null when cancelled. */
   importAmbientSound(): Promise<string | null>;
   deleteAmbientSound(name: string): Promise<IntegrationsStatus>;
+
+  /** Signed updates from GitHub Releases (ADR-053). Null = up to date. */
+  checkForUpdate(): Promise<UpdateInfo | null>;
+  /** Downloads, installs and restarts the app. */
+  installUpdate(): Promise<void>;
+  autoUpdate(): Promise<boolean>;
+  setAutoUpdate(enabled: boolean): Promise<void>;
+  onUpdateAvailable(cb: (info: UpdateInfo) => void): Promise<Unlisten>;
 }
 
 const tauriBackend: Backend = {
@@ -381,6 +391,12 @@ const tauriBackend: Backend = {
     return typeof path === "string" ? commands.importAmbientSound(path) : null;
   },
   deleteAmbientSound: (n) => commands.deleteAmbientSound(n),
+
+  checkForUpdate: () => commands.checkForUpdate(),
+  installUpdate: () => commands.installUpdate().then(() => {}),
+  autoUpdate: () => commands.getAutoUpdate(),
+  setAutoUpdate: (on) => commands.setAutoUpdate(on).then(() => {}),
+  onUpdateAvailable: (cb) => events.updateAvailable.listen((e) => cb(e.payload)),
 };
 
 export const inTauri = isTauri();

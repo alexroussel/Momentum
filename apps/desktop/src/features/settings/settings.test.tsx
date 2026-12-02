@@ -11,7 +11,9 @@ describe("settings", () => {
   it("maps deep-link slugs to sections, falling back to General", () => {
     expect(sectionOf("shortcuts")).toBe("shortcuts");
     expect(sectionOf("slack")).toBe("slack");
-    expect(sectionOf("sounds")).toBe("general");
+    expect(sectionOf("sounds")).toBe("sounds");
+    expect(sectionOf("display")).toBe("appearance");
+    expect(sectionOf("nope")).toBe("general");
     expect(sectionOf(null)).toBe("general");
   });
 

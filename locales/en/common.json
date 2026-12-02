@@ -313,7 +313,14 @@
       "calendars": "Calendars",
       "slack": "Slack",
       "todo": "To-dos",
-      "window-tracker": "Window tracker"
+      "window-tracker": "Window tracker",
+      "profile": "Profile",
+      "timer": "Timer",
+      "sounds": "Sounds & notifications",
+      "categories": "Categories",
+      "appearance": "Display",
+      "language": "Language",
+      "data": "Data"
     },
     "general": {
       "launchAtLogin": "Launch at login",
@@ -378,7 +385,14 @@
     },
     "about": {
       "tagline": "Focus in sessions. See your progress.",
-      "license": "Free and open source, MIT License."
+      "license": "Free and open source, MIT License.",
+      "updates": "Updates",
+      "autoCheck": "Check for updates automatically",
+      "autoCheckHint": "Updates are signed and only installed when you restart.",
+      "checkNow": "Check for updates",
+      "check": "Check now",
+      "checking": "Checking…",
+      "upToDate": "Momentum is up to date."
     },
     "integrations": {
       "test": "Test",
@@ -552,6 +566,71 @@
       "files": "Your sounds",
       "filesIntro": "Import MP3, WAV, FLAC or Ogg files (up to 10 minutes, looped).",
       "import": "Import…"
+    },
+    "units": {
+      "min": "min",
+      "sec": "s",
+      "sessions": "sessions",
+      "cycles": "cycles"
+    },
+    "profile": {
+      "name": "Your name",
+      "namePlaceholder": "What should we call you?",
+      "dailyGoal": "Daily goal",
+      "dailyGoalHint": "Focus sessions per day, shown as dots under the timer."
+    },
+    "timer": {
+      "intro": "Defaults for new sessions. The dial can always pick another duration.",
+      "focus": "Focus",
+      "break": "Break",
+      "longBreak": "Long break",
+      "longBreakEvery": "Long break every",
+      "zeroNever": "0 = never",
+      "autoStartBreak": "Start the break automatically",
+      "autoStartBreakHint": "After the reflection, the break starts without a click.",
+      "breathing": "Breathing before focus",
+      "breathingHint": "One cycle = 4 s in, 4 s out. 0 = skip.",
+      "autoValidate": "Validate the reflection after"
+    },
+    "sounds": {
+      "enabled": "Sounds",
+      "volume": "Volume",
+      "dialTicks": "Tick when turning the dial",
+      "preview": "Preview",
+      "names": {
+        "start": "Start",
+        "end": "End",
+        "presence": "Chime",
+        "warning": "Warning"
+      },
+      "alertsTitle": "Alerts during a session",
+      "presence": "Presence chime every",
+      "warnBeforeEnd": "Warn before the end",
+      "tooLong": "“Went too long” alert after",
+      "tooLongHint": "Minutes into overtime, repeated. 0 = never."
+    },
+    "categories": {
+      "intro": "Rename, recolor, reorder or archive. Archived categories keep their history.",
+      "deleteConfirm": "Delete “{{name}}”? Its sessions are kept, without a category.",
+      "newPlaceholder": "New category",
+      "new": "New category name",
+      "add": "Add",
+      "colorOf": "Color of {{name}}",
+      "nameOf": "Name of {{name}}"
+    },
+    "appearance": {
+      "accentHint": "The accent color follows the category of the current session: change it in Categories.",
+      "motionHint": "Animations are reduced when your system asks for less motion."
+    },
+    "language": {
+      "contribute": "Missing your language? Translations live in locales/ on GitHub."
+    },
+    "data": {
+      "intro": "Your data stays on this computer. Export it at any time, or import sessions from a CSV or JSON file (including a Session export).",
+      "backups": "Backups",
+      "backupsHint": "A backup is made automatically every day; the last 7 automatic ones are kept.",
+      "noBackups": "No backup yet.",
+      "restore": "Restore"
     }
   },
   "blocker": {
@@ -615,5 +694,63 @@
     "hint": "Momentum noticed this window.",
     "start": "Start",
     "dismiss": "Not now"
+  },
+  "update": {
+    "available": "Momentum {{version}} is available",
+    "installing": "Downloading the update…",
+    "restart": "Restart to update",
+    "later": "Later"
+  },
+  "onboarding": {
+    "title": "Welcome",
+    "step": "Step {{n}} of {{total}}",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Continue",
+    "start": "Start focusing",
+    "welcome": {
+      "title": "Welcome to Momentum",
+      "body": "Name what you're working on, turn the dial, and focus. A few questions to set things up — everything can be changed later.",
+      "name": "Your name (optional)",
+      "goal": "Focus sessions per day",
+      "goalHint": "A target, not a rule. Most people land between 4 and 10."
+    },
+    "suggestions": {
+      "work": "Work",
+      "study": "Study",
+      "writing": "Writing",
+      "code": "Code",
+      "reading": "Reading",
+      "admin": "Admin",
+      "creative": "Creative"
+    },
+    "categories": {
+      "title": "What will you focus on?",
+      "body": "Pick two or three categories. They color the timer and sort your analytics.",
+      "none": "Pick at least one category.",
+      "count_one": "{{count}} category selected",
+      "count_other": "{{count}} categories selected"
+    },
+    "durations": {
+      "title": "How long do you like to focus?",
+      "body": "There is no perfect setting: short sessions are easier to start, long ones go deeper. Try one for a week, then adjust — the dial always lets you pick another duration.",
+      "custom": "Custom",
+      "presets": {
+        "25": "Classic: short and frequent",
+        "45": "Deep work with real breaks",
+        "50": "Long focus, short breaks",
+        "custom": "Your own rhythm"
+      }
+    },
+    "extras": {
+      "title": "A few extras",
+      "body": "All optional, all in Settings later.",
+      "notifications": "Notifications",
+      "notificationsHint": "Know when a session or a break ends, even when the window is hidden.",
+      "shortcuts": "Global keyboard shortcuts",
+      "shortcutsHint": "Pause, finish or take a break from any app (Ctrl+Alt+P, Ctrl+Alt+F, …).",
+      "extension": "Block distracting sites",
+      "extensionHint": "Opens the site blocker settings to install the browser extension."
+    }
   }
 }

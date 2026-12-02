@@ -72,6 +72,12 @@ export const commands = {
 	/**  Whether the emergency unblock was used during this run (the reflection preselects "distracted"). */
 	emergencyUsed: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("emergency_used", { runId }, options),
 	openDndSettings: (options?: InvokeOptions) => __TAURI_INVOKE<void>("open_dnd_settings", undefined, options),
+	/**  Asks the release feed for a newer version (`None` = up to date). */
+	checkForUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateInfo_Serialize | null>("check_for_update", undefined, options),
+	/**  Downloads and installs the update, then restarts the app. */
+	installUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<null>("install_update", undefined, options),
+	getAutoUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("get_auto_update", undefined, options),
+	setAutoUpdate: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_auto_update", { enabled }, options),
 	getIntegrations: (options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("get_integrations", undefined, options),
 	setOauthClients: (clients: OAuthClients_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("set_oauth_clients", { clients }, options),
 	addIcsCalendar: (url: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("add_ics_calendar", { url, name }, options),
@@ -130,6 +136,7 @@ export const events = {
 	systemSettingsChanged: makeEvent<SystemSettingsChanged, SystemSettingsChanged>("system-settings-changed"),
 	timerChanged: makeEvent<TimerChanged_Serialize, TimerChanged_Deserialize>("timer-changed"),
 	timerEventFired: makeEvent<TimerEventFired, TimerEventFired>("timer-event-fired"),
+	updateAvailable: makeEvent<UpdateAvailable_Serialize, UpdateAvailable_Deserialize>("update-available"),
 };
 
 /* Types */
@@ -714,6 +721,10 @@ export type Preferences_Deserialize = {
 	language?: string | null,
 	/**  The day calendar panel is collapsed (compact, timer-only window). */
 	calendarCollapsed?: boolean,
+	/**  How the app greets the user (onboarding, profile); empty = no name. */
+	name?: string,
+	/**  The onboarding was completed or skipped. */
+	onboarded?: boolean,
 };
 
 export type Preferences_Serialize = {
@@ -722,6 +733,10 @@ export type Preferences_Serialize = {
 	language: string | null,
 	/**  The day calendar panel is collapsed (compact, timer-only window). */
 	calendarCollapsed: boolean,
+	/**  How the app greets the user (onboarding, profile); empty = no name. */
+	name: string,
+	/**  The onboarding was completed or skipped. */
+	onboarded: boolean,
 };
 
 export type ReflectionInput = ReflectionInput_Serialize | ReflectionInput_Deserialize;
@@ -1341,6 +1356,34 @@ export type TrackerSettings_Serialize = {
 	enabled: boolean,
 	/**  Minimum minutes between two prompts for the same keyword. */
 	cooldownMin: number,
+};
+
+/**  A newer version is available (background check). */
+export type UpdateAvailable = UpdateAvailable_Serialize | UpdateAvailable_Deserialize;
+
+/**  A newer version is available (background check). */
+export type UpdateAvailable_Deserialize = UpdateInfo_Deserialize;
+
+/**  A newer version is available (background check). */
+export type UpdateAvailable_Serialize = UpdateInfo_Serialize;
+
+/**  A newer version announced by the release feed. */
+export type UpdateInfo = UpdateInfo_Serialize | UpdateInfo_Deserialize;
+
+/**  A newer version announced by the release feed. */
+export type UpdateInfo_Deserialize = {
+	version: string,
+	currentVersion: string,
+	/**  Release notes (Markdown). */
+	notes?: string | null,
+};
+
+/**  A newer version announced by the release feed. */
+export type UpdateInfo_Serialize = {
+	version: string,
+	currentVersion: string,
+	/**  Release notes (Markdown). */
+	notes: string | null,
 };
 
 /**  Where to bring the user when an action opens the main window. */

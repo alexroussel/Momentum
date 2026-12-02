@@ -1,6 +1,55 @@
 # Progress
 
-## Current phase: 7 — Integrations
+## Current phase: 8 — Finishing touches & v1.0.0
+
+### Done
+- **Onboarding** (DESIGN §4.9, ADR-055): four skippable screens — name + daily goal, 2–3 categories
+  (existing ones and suggestions preselected, unpicked ones archived), durations (25/5, 45/15, 50/10 or
+  custom, with "there is no perfect setting"), optional notifications / global shortcuts / site blocker.
+  It ends on the timer with the cursor in the intention field. Existing users (with sessions) skip it.
+- **Settings**: new sections with deep links — `profile` (name, daily goal), `timer` (all durations,
+  long break rhythm, auto-break, breathing, auto-validation), `sounds` (sounds, volume, dial ticks,
+  previews, presence chime, pre-end warning, "went too long"), `categories` (rename, color, reorder,
+  archive, delete), `appearance` (alias `display`: theme), `language`, `data` (export, import, backups and
+  restore). Sections follow the DESIGN §4.8 order; 21 sections in total.
+- **Auto-update** (ADR-053): `tauri-plugin-updater` with the committed minisign public key and the
+  `latest.json` of the latest GitHub Release; background check 1 min after launch then every 6 h (opt-out),
+  a "Momentum x.y.z is available — Restart to update" banner, and Check now / Restart in Settings › About.
+  Nothing installs without the user's click.
+- **Accessibility** (ADR-054): text tokens raised to WCAG AA (≥ 4.5:1) on the app, panel and card
+  surfaces in both themes (also in the extension pages); every framer-motion animation follows the OS
+  "reduce motion" setting (`MotionConfig reducedMotion="user"`) on top of the existing CSS rule; the
+  onboarding uses radio groups, spin buttons and labelled checkboxes, category rows have labelled
+  controls and keyboard reordering.
+- **README** (DESIGN §11): showcase header, hero GIF, download buttons per OS/arch (stable file names
+  added to each release, ADR-056), features grid, light theme, installation, shortcuts, automation,
+  import from Session, build, contributing.
+- **Captures** (ADR-057): `pnpm screenshots` drives the mocked frontend (`?showcase`) with Playwright at 2x
+  and a fixed clock, writes 12 PNGs and `hero.gif` (900 px, 15 fps, 4.0 MB) + MP4/WebM to
+  `docs/assets`; the *Screenshots* workflow (`workflow_dispatch`) regenerates them and opens a PR.
+- Version 1.0.0, `CHANGELOG.md`.
+
+### Measured locally (Windows 11 x64, release build)
+- Startup: `momentum --smoke-test` (launch → frontend ready → exit) takes 0.64 s wall time.
+- Idle, window visible: the Rust process uses 16.6 MB private memory; with WebView2's six processes the
+  total private memory is ~243 MB (working set 415 MB). **The DESIGN target of < 120 MB idle RAM is met
+  by the app process but not when WebView2 is counted**; WebView2's footprint is mostly outside our
+  control (shared runtime, GPU process).
+- Hidden window: 0.000 s CPU in the Rust process and 0.17 s for all WebView2 processes over 20 s
+  (≈ 0.9 % of one core, renderer ≈ 0.2 %).
+
+### Verified locally
+- Rust: fmt, clippy `-D warnings`, tests and the bindings check: green.
+- Frontend: Vitest 75 tests (new: the full onboarding flow, skip, timer/profile/categories/appearance/
+  language/updates sections), ESLint, typecheck, locale parity, Prettier: green.
+- Browser preview: the four onboarding screens, focus landing in the intention field, the new Settings
+  sections; all README captures reviewed.
+
+### Not yet verified
+- An actual update from one signed release to the next (needs two published releases).
+- Screen readers (Narrator, VoiceOver, Orca) on the real app; 60 fps of the dial measured with a profiler.
+
+## Phase 7 — Integrations (done)
 
 ### Done
 - **Calendars** (ADR-047, ADR-048): ICS subscriptions (`https`/`webcal`, our own reader with recurrence,
@@ -48,8 +97,6 @@
   (they need the user's own client IDs and tokens); Things 3 (macOS only).
 - Ambient sounds listened to on real speakers on macOS and Linux.
 
-### Next — Phase 8
-- Polish, accessibility pass, packaging, auto-update, documentation and release.
 
 ## Phase 6 — Blockers (done)
 

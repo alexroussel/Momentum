@@ -72,6 +72,13 @@
       "desktop": {
         "schemes": ["momentum"]
       }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA0NEM0OTY1RTI4MUQ0OEIKUldTTDFJSGlaVWxNQk5hK2ltVWR1T1pkK2ZUclFpQit0b05LTjl5cjdwM3hjZ1BaS2NRbkJMYWQK",
+      "endpoints": ["https://github.com/alexroussel/momentum/releases/latest/download/latest.json"],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

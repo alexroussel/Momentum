@@ -16,6 +16,8 @@ import {
 import { TitleBar } from "@/components/TitleBar";
 import { CalendarPanel } from "@/features/calendar/CalendarPanel";
 import { JournalView } from "@/features/journal/JournalView";
+import { Onboarding } from "@/features/onboarding/Onboarding";
+import { UpdateBanner } from "@/components/UpdateBanner";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { TimerPanel } from "@/features/timer/TimerPanel";
 import { useAppStore, type ThemePreference } from "@/stores/app";
@@ -27,7 +29,9 @@ import { SUPPORTED_LANGUAGES } from "@/i18n";
 
 export function App() {
   const { t, i18n } = useTranslation();
-  const { info, prefs, load, setTheme, setLanguage, setCalendarCollapsed } = useAppStore();
+  const { info, prefs, ready, load, setTheme, setLanguage, setCalendarCollapsed } = useAppStore();
+  const timerReady = useTimerStore((s) => s.ready);
+  const onboarding = ready && timerReady && !prefs.onboarded;
   const journalOpen = useJournalStore((s) => s.open);
   const settingsOpen = useSettingsStore((s) => s.open);
   const covered = journalOpen || settingsOpen;
@@ -81,45 +85,49 @@ export function App() {
   return (
     <div className="flex h-full flex-col bg-app">
       <TitleBar platform={info?.platform ?? "web"} />
+      <UpdateBanner />
 
-      {journalOpen && <JournalView />}
-      {settingsOpen && !journalOpen && <SettingsView />}
-      <div className={covered ? "hidden" : "flex min-h-0 flex-1"}>
-        <div
-          className={`relative flex min-w-0 flex-col ${
-            collapsed
-              ? "flex-1"
-              : "flex-1 min-[820px]:w-[clamp(400px,42%,560px)] min-[820px]:flex-none"
-          }`}
-        >
-          <button
-            type="button"
-            onClick={toggleCalendar}
-            className="absolute top-0 right-3 z-20 hidden size-8 items-center justify-center rounded-full text-3 transition-colors hover:bg-hover hover:text-1 min-[820px]:flex"
-            aria-label={collapsed ? t("window.showCalendar") : t("window.hideCalendar")}
-            title={`${collapsed ? t("window.showCalendar") : t("window.hideCalendar")} (Ctrl+\\)`}
-            aria-expanded={!collapsed}
+      {onboarding && <Onboarding />}
+      {!onboarding && journalOpen && <JournalView />}
+      {!onboarding && settingsOpen && !journalOpen && <SettingsView />}
+      {!onboarding && (
+        <div className={covered ? "hidden" : "flex min-h-0 flex-1"}>
+          <div
+            className={`relative flex min-w-0 flex-col ${
+              collapsed
+                ? "flex-1"
+                : "flex-1 min-[820px]:w-[clamp(400px,42%,560px)] min-[820px]:flex-none"
+            }`}
           >
-            {collapsed ? (
-              <PanelRightOpen size={16} strokeWidth={1.5} />
-            ) : (
-              <PanelRightClose size={16} strokeWidth={1.5} />
-            )}
-          </button>
-          <TimerPanel />
-          <Footer
-            theme={prefs.theme}
-            language={prefs.language ?? null}
-            onTheme={(v) => void setTheme(v)}
-            onLanguage={(v) => void setLanguage(v)}
-          />
-        </div>
-        {!collapsed && (
-          <div className="hidden min-w-0 flex-1 pb-4 min-[820px]:flex">
-            <CalendarPanel />
+            <button
+              type="button"
+              onClick={toggleCalendar}
+              className="absolute top-0 right-3 z-20 hidden size-8 items-center justify-center rounded-full text-3 transition-colors hover:bg-hover hover:text-1 min-[820px]:flex"
+              aria-label={collapsed ? t("window.showCalendar") : t("window.hideCalendar")}
+              title={`${collapsed ? t("window.showCalendar") : t("window.hideCalendar")} (Ctrl+\\)`}
+              aria-expanded={!collapsed}
+            >
+              {collapsed ? (
+                <PanelRightOpen size={16} strokeWidth={1.5} />
+              ) : (
+                <PanelRightClose size={16} strokeWidth={1.5} />
+              )}
+            </button>
+            <TimerPanel />
+            <Footer
+              theme={prefs.theme}
+              language={prefs.language ?? null}
+              onTheme={(v) => void setTheme(v)}
+              onLanguage={(v) => void setLanguage(v)}
+            />
           </div>
-        )}
-      </div>
+          {!collapsed && (
+            <div className="hidden min-w-0 flex-1 pb-4 min-[820px]:flex">
+              <CalendarPanel />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

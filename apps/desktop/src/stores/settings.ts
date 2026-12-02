@@ -4,24 +4,33 @@ import { ipc, type SystemSettings, type SystemStatus } from "@/lib/ipc";
 /** Settings sections with a deep link `momentum://settings/<slug>` (DESIGN §4.8). */
 export const SETTINGS_SECTIONS = [
   "general",
-  "shortcuts",
-  "menubar",
-  "window",
+  "profile",
+  "timer",
+  "sounds",
   "ambient",
+  "categories",
   "calendars",
+  "site-blocker",
+  "app-blocker",
   "slack",
   "todo",
   "automations",
+  "shortcuts",
+  "menubar",
+  "window",
+  "appearance",
+  "language",
   "window-tracker",
-  "site-blocker",
-  "app-blocker",
+  "data",
   "developer",
   "about",
 ] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
-/** Unknown or not-yet-built slugs (`sounds`, …) fall back to General. */
+/** Unknown slugs fall back to General; `display` and `notifications` are aliases. */
 export function sectionOf(slug: string | null | undefined): SettingsSection {
+  if (slug === "display") return "appearance";
+  if (slug === "notifications") return "sounds";
   return (SETTINGS_SECTIONS as readonly string[]).includes(slug ?? "")
     ? (slug as SettingsSection)
     : "general";

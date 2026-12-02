@@ -451,3 +451,43 @@ Format: context → options → decision → consequences. All ADRs below were a
 - One track per phase (focus, focus overtime, break, break overtime) with its own volume, a master volume
   and a crossfade (default 3 s); pauses and the reflection fade to silence. The output stream only exists
   while something plays, so the audio device is released when silent.
+
+## ADR-053 — Auto-update from GitHub Releases, installed only on the user's click
+- `tauri-plugin-updater` (native-tls, like ADR-048) reads
+  `https://github.com/alexroussel/momentum/releases/latest/download/latest.json`, produced by the release
+  workflow, and checks the minisign signature against the public key of ADR-020 embedded in
+  `tauri.conf.json`.
+- Release builds check 1 minute after launch, then every 6 hours; Settings › About can turn this off and
+  has "Check now". An available update shows a banner; download and install happen only on "Restart to
+  update" (Windows: passive installer). Dev builds never check.
+
+## ADR-054 — Text contrast and motion
+- Measured WCAG contrast of the text tokens on every surface: the tertiary grey failed AA everywhere
+  (2.1–3.4:1). New values: dark `--text-2 #b1b1b9`, `--text-3 #9c9ca4`; light `--text-3 #666670`,
+  `--good #166534`, `--bad #b23a0a`. All text tokens now reach ≥ 4.5:1 on the app, panel and card
+  surfaces (hover backgrounds are transient and may dip slightly below).
+- "Display" offers the theme only: the accent color is the active category's color (identity of the
+  timer, edited in Categories) and a density setting was not worth a second layout to maintain.
+- framer-motion follows the OS "reduce motion" setting globally (`MotionConfig reducedMotion="user"`).
+
+## ADR-055 — Onboarding
+- Shown once, when `general.onboarded` is unset and there is no recorded focus session: people upgrading
+  from a pre-1.0 build are not asked again. Skipping marks it done and keeps the defaults.
+- Category picks create missing categories and archive unpicked ones (history kept); the first pick
+  becomes the preselected category. Turning global shortcuts off clears them all (re-enable in Settings).
+- "Block distracting sites" opens Settings › Site blocker at the end instead of the timer, because the
+  extension must be installed and paired there.
+
+## ADR-056 — Stable download names
+- tauri-action names installers with the version (`Momentum_1.0.0_x64-setup.exe`), which cannot be
+  linked from the README through `releases/latest/download/`. A last release job copies each installer
+  under a version-less name (`Momentum-windows-x64-setup.exe`, `Momentum-macos-universal.dmg`,
+  `Momentum-linux-x86_64.AppImage`, …) into the same release.
+
+## ADR-057 — README captures from the mocked frontend
+- Captures come from the browser preview (in-memory backend + three months of generated demo sessions,
+  `?showcase`) rather than the real app: same React UI, reproducible, runnable in CI on Linux without a
+  display server or personal data. The clock starts on a fixed Thursday (26 November 2026, 15:10) so the
+  calendar and analytics look the same on every run; time then flows normally so animations finish.
+- Window chrome (title bar, tray, menu bar) is not part of the captures; the mini player and the
+  extension's blocked page (stubbed `chrome` API) are captured on their own.

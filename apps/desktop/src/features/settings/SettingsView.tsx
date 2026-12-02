@@ -16,6 +16,13 @@ import {
   ListTodo,
   ScanEye,
   Waves,
+  User,
+  Timer,
+  Bell,
+  Tags,
+  Palette,
+  Languages,
+  Database,
 } from "lucide-react";
 import { acceleratorFromEvent, formatAccelerator } from "@/lib/accelerator";
 import { ipc, type SystemSettings } from "@/lib/ipc";
@@ -30,10 +37,27 @@ import {
   TodoSection,
   WindowTrackerSection,
 } from "./IntegrationSections";
+import {
+  AppearanceSection,
+  CategoriesSection,
+  DataSection,
+  LanguageSection,
+  ProfileSection,
+  SoundsSection,
+  TimerSection,
+  UpdatesBlock,
+} from "./CoreSections";
 import { SETTINGS_SECTIONS, useSettingsStore, type SettingsSection } from "@/stores/settings";
 
 const ICONS: Record<SettingsSection, typeof Info> = {
   general: Settings2,
+  profile: User,
+  timer: Timer,
+  sounds: Bell,
+  categories: Tags,
+  appearance: Palette,
+  language: Languages,
+  data: Database,
   shortcuts: Keyboard,
   menubar: PanelTop,
   window: MonitorSmartphone,
@@ -110,11 +134,11 @@ export function SettingsView() {
                 type="button"
                 onClick={() => show(s)}
                 aria-current={section === s ? "page" : undefined}
-                className={`flex h-8 items-center gap-2 rounded-lg px-2.5 text-left text-[13px] transition-colors ${
+                className={`flex min-h-8 items-center gap-2 rounded-lg px-2.5 py-1 text-left text-[13px] leading-tight transition-colors ${
                   section === s ? "bg-hover text-1" : "text-2 hover:bg-hover hover:text-1"
                 }`}
               >
-                <Icon size={14} strokeWidth={1.5} />
+                <Icon size={14} strokeWidth={1.5} className="shrink-0" />
                 {t(`settings.sections.${s}`)}
               </button>
             );
@@ -138,6 +162,20 @@ function Section({ section }: { section: SettingsSection }) {
   switch (section) {
     case "general":
       return <GeneralSection />;
+    case "profile":
+      return <ProfileSection />;
+    case "timer":
+      return <TimerSection />;
+    case "sounds":
+      return <SoundsSection />;
+    case "categories":
+      return <CategoriesSection />;
+    case "appearance":
+      return <AppearanceSection />;
+    case "language":
+      return <LanguageSection />;
+    case "data":
+      return <DataSection />;
     case "shortcuts":
       return <ShortcutsSection />;
     case "menubar":
@@ -537,6 +575,7 @@ function AboutSection() {
         {info?.platform} · {info?.arch} · schema v{info?.schemaVersion}
       </p>
       <p>{t("settings.about.license")}</p>
+      <UpdatesBlock />
     </div>
   );
 }

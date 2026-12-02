@@ -57,7 +57,15 @@ export function createMockBackend(): Backend {
     tooLongAfterSec: 600,
     dailyGoal: 8,
   };
-  let prefs: Preferences = { theme: "dark", language: null, calendarCollapsed: false };
+  let prefs: Preferences = {
+    theme: "dark",
+    language: null,
+    calendarCollapsed: false,
+    name: "",
+    // `?onboarding` previews the first-run screens in a browser (README screenshots).
+    onboarded: !new URLSearchParams(globalThis.location?.search ?? "").has("onboarding"),
+  };
+  let autoUpdate = true;
   let sounds: SoundSettings = { enabled: true, volume: 0.6, dialTicks: true };
   let categories: CategoryDto[] = [
     { id: "focus", title: "Focus", hexColor: "#E5484D", archived: false, position: 0 },
@@ -686,7 +694,16 @@ export function createMockBackend(): Backend {
         sessions.push({ ...session, categoryId });
         ids.add(session.id);
         report.summary.imported++;
+        // Imported focus sessions feed the intention suggestions, as in the real store.
+        if (session.kind === "focus" && session.intent)
+          history.push({
+            intent: session.intent,
+            categoryId,
+            at: session.startedAt,
+            plannedSec: session.plannedSec,
+          });
       }
+      history.sort((x, y) => y.at - x.at);
       notifySessions();
       return report;
     },
@@ -813,6 +830,13 @@ export function createMockBackend(): Backend {
       systemListeners.add(cb);
       return () => systemListeners.delete(cb);
     },
+    checkForUpdate: async () => null,
+    installUpdate: async () => {},
+    autoUpdate: async () => autoUpdate,
+    setAutoUpdate: async (on) => {
+      autoUpdate = on;
+    },
+    onUpdateAvailable: async () => () => {},
     ...createMockBlocker(),
     ...createMockIntegrations(),
   };

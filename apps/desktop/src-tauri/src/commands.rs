@@ -48,11 +48,19 @@ pub struct Preferences {
     /// The day calendar panel is collapsed (compact, timer-only window).
     #[serde(default)]
     pub calendar_collapsed: bool,
+    /// How the app greets the user (onboarding, profile); empty = no name.
+    #[serde(default)]
+    pub name: String,
+    /// The onboarding was completed or skipped.
+    #[serde(default)]
+    pub onboarded: bool,
 }
 
 const PREF_THEME: &str = "appearance.theme";
 const PREF_LANGUAGE: &str = "general.language";
 const PREF_CALENDAR_COLLAPSED: &str = "window.calendarCollapsed";
+const PREF_NAME: &str = "profile.name";
+const PREF_ONBOARDED: &str = "general.onboarded";
 
 #[tauri::command]
 #[specta::specta]
@@ -81,6 +89,15 @@ pub fn get_preferences(state: State<'_, AppState>) -> CmdResult<Preferences> {
             .get_setting(PREF_CALENDAR_COLLAPSED)
             .map_err(err)?
             .unwrap_or(false),
+        name: store
+            .get_setting(PREF_NAME)
+            .map_err(err)?
+            .unwrap_or_default(),
+        // Existing users (who already recorded a session) skip the onboarding.
+        onboarded: match store.get_setting(PREF_ONBOARDED).map_err(err)? {
+            Some(done) => done,
+            None => store.last_focus_session().map_err(err)?.is_some(),
+        },
     })
 }
 
@@ -95,7 +112,12 @@ pub fn set_preferences(state: State<'_, AppState>, prefs: Preferences) -> CmdRes
     store
         .set_setting(PREF_CALENDAR_COLLAPSED, &prefs.calendar_collapsed)
         .map_err(err)?;
-    Ok(prefs)
+    let name: String = prefs.name.trim().chars().take(60).collect();
+    store.set_setting(PREF_NAME, &name).map_err(err)?;
+    store
+        .set_setting(PREF_ONBOARDED, &prefs.onboarded)
+        .map_err(err)?;
+    Ok(Preferences { name, ..prefs })
 }
 
 /// The language the UI resolved (preference or OS), used for Rust-side strings.
@@ -754,4 +776,39 @@ pub fn running_apps() -> Vec<crate::blocker::apps::RunningApp> {
 #[specta::specta]
 pub fn emergency_used(state: State<'_, AppState>, run_id: String) -> bool {
     state.blocker.emergency_used(&run_id)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Updates (ADR-053)
+// ---------------------------------------------------------------------------------------------
+
+/// Asks the release feed for a newer version (`None` = up to date).
+#[tauri::command]
+#[specta::specta]
+pub async fn check_for_update(app: AppHandle) -> CmdResult<Option<crate::updater::UpdateInfo>> {
+    crate::updater::check(&app).await
+}
+
+/// Downloads and installs the update, then restarts the app.
+#[tauri::command]
+#[specta::specta]
+pub async fn install_update(app: AppHandle) -> CmdResult<()> {
+    crate::updater::install(&app).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn get_auto_update(app: AppHandle) -> bool {
+    crate::updater::auto_check_enabled(&app)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn set_auto_update(state: State<'_, AppState>, enabled: bool) -> CmdResult<()> {
+    state
+        .store
+        .lock()
+        .map_err(err)?
+        .set_setting(crate::updater::KEY_AUTO_UPDATE, &enabled)
+        .map_err(err)
 }

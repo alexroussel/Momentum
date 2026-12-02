@@ -20,6 +20,7 @@ mod smoke;
 mod state;
 mod system;
 mod tray;
+mod updater;
 mod window;
 
 use state::AppState;
@@ -75,6 +76,10 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::running_apps,
             commands::emergency_used,
             commands::open_dnd_settings,
+            commands::check_for_update,
+            commands::install_update,
+            commands::get_auto_update,
+            commands::set_auto_update,
             integration_commands::get_integrations,
             integration_commands::set_oauth_clients,
             integration_commands::add_ics_calendar,
@@ -121,6 +126,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             events::Navigate,
             events::SystemSettingsChanged,
             events::IntegrationsChanged,
+            events::UpdateAvailable,
         ])
 }
 
@@ -144,6 +150,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_deep_link::init());
     if !smoke_test {
         // Remembers window sizes and positions (main and mini player). Visibility is ours to
@@ -171,6 +178,7 @@ pub fn run() {
             let start_hidden =
                 autostarted && state.system.lock().map(|s| s.start_hidden).unwrap_or(false);
             app.manage(state);
+            app.manage(updater::UpdateState::default());
             if let Some(main) = app.get_webview_window("main") {
                 window::apply_platform_style(&main);
                 if !start_hidden {
@@ -196,6 +204,7 @@ pub fn run() {
             blocker::ws::serve(app.handle());
             blocker::apps::spawn_watcher(app.handle());
             integrations::tracker::spawn(app.handle());
+            updater::spawn(app.handle());
             // Slack: restore a status left over by a crash, or show the running session.
             let snapshot = app.state::<AppState>().engine.snapshot();
             integrations::on_snapshot(app.handle(), &snapshot);

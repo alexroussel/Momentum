@@ -313,7 +313,14 @@
       "calendars": "Calendriers",
       "slack": "Slack",
       "todo": "Tâches",
-      "window-tracker": "Suivi des fenêtres"
+      "window-tracker": "Suivi des fenêtres",
+      "profile": "Profil",
+      "timer": "Minuteur",
+      "sounds": "Sons et notifications",
+      "categories": "Catégories",
+      "appearance": "Affichage",
+      "language": "Langue",
+      "data": "Données"
     },
     "general": {
       "launchAtLogin": "Lancer à l'ouverture de session",
@@ -378,7 +385,14 @@
     },
     "about": {
       "tagline": "Concentrez-vous par sessions. Suivez vos progrès.",
-      "license": "Libre et gratuit, licence MIT."
+      "license": "Libre et gratuit, licence MIT.",
+      "updates": "Mises à jour",
+      "autoCheck": "Rechercher les mises à jour automatiquement",
+      "autoCheckHint": "Les mises à jour sont signées et installées seulement au redémarrage.",
+      "checkNow": "Rechercher une mise à jour",
+      "check": "Vérifier",
+      "checking": "Vérification…",
+      "upToDate": "Momentum est à jour."
     },
     "integrations": {
       "test": "Tester",
@@ -552,6 +566,71 @@
       "files": "Vos sons",
       "filesIntro": "Importez des fichiers MP3, WAV, FLAC ou Ogg (10 minutes max., en boucle).",
       "import": "Importer…"
+    },
+    "units": {
+      "min": "min",
+      "sec": "s",
+      "sessions": "sessions",
+      "cycles": "cycles"
+    },
+    "profile": {
+      "name": "Votre prénom",
+      "namePlaceholder": "Comment doit-on vous appeler ?",
+      "dailyGoal": "Objectif quotidien",
+      "dailyGoalHint": "Sessions de concentration par jour, affichées en points sous le minuteur."
+    },
+    "timer": {
+      "intro": "Valeurs par défaut des nouvelles sessions. Le cadran permet toujours de choisir une autre durée.",
+      "focus": "Concentration",
+      "break": "Pause",
+      "longBreak": "Pause longue",
+      "longBreakEvery": "Pause longue toutes les",
+      "zeroNever": "0 = jamais",
+      "autoStartBreak": "Lancer la pause automatiquement",
+      "autoStartBreakHint": "Après le bilan, la pause démarre sans clic.",
+      "breathing": "Respiration avant la session",
+      "breathingHint": "Un cycle = 4 s d'inspiration, 4 s d'expiration. 0 = sans.",
+      "autoValidate": "Valider le bilan après"
+    },
+    "sounds": {
+      "enabled": "Sons",
+      "volume": "Volume",
+      "dialTicks": "Cliquetis en tournant le cadran",
+      "preview": "Écouter",
+      "names": {
+        "start": "Début",
+        "end": "Fin",
+        "presence": "Carillon",
+        "warning": "Alerte"
+      },
+      "alertsTitle": "Alertes pendant une session",
+      "presence": "Carillon de présence toutes les",
+      "warnBeforeEnd": "Prévenir avant la fin",
+      "tooLong": "Alerte « trop long » après",
+      "tooLongHint": "Minutes de dépassement, répétée. 0 = jamais."
+    },
+    "categories": {
+      "intro": "Renommez, recolorez, réordonnez ou archivez. Les catégories archivées gardent leur historique.",
+      "deleteConfirm": "Supprimer « {{name}} » ? Ses sessions sont conservées, sans catégorie.",
+      "newPlaceholder": "Nouvelle catégorie",
+      "new": "Nom de la nouvelle catégorie",
+      "add": "Ajouter",
+      "colorOf": "Couleur de {{name}}",
+      "nameOf": "Nom de {{name}}"
+    },
+    "appearance": {
+      "accentHint": "La couleur d'accent suit la catégorie de la session en cours : changez-la dans Catégories.",
+      "motionHint": "Les animations sont réduites quand votre système demande moins de mouvement."
+    },
+    "language": {
+      "contribute": "Votre langue manque ? Les traductions sont dans locales/ sur GitHub."
+    },
+    "data": {
+      "intro": "Vos données restent sur cet ordinateur. Exportez-les quand vous voulez, ou importez des sessions depuis un fichier CSV ou JSON (y compris un export de Session).",
+      "backups": "Sauvegardes",
+      "backupsHint": "Une sauvegarde est faite automatiquement chaque jour ; les 7 dernières automatiques sont gardées.",
+      "noBackups": "Aucune sauvegarde pour l'instant.",
+      "restore": "Restaurer"
     }
   },
   "blocker": {
@@ -615,5 +694,63 @@
     "hint": "Momentum a repéré cette fenêtre.",
     "start": "Démarrer",
     "dismiss": "Pas maintenant"
+  },
+  "update": {
+    "available": "Momentum {{version}} est disponible",
+    "installing": "Téléchargement de la mise à jour…",
+    "restart": "Redémarrer pour mettre à jour",
+    "later": "Plus tard"
+  },
+  "onboarding": {
+    "title": "Bienvenue",
+    "step": "Étape {{n}} sur {{total}}",
+    "skip": "Passer",
+    "back": "Retour",
+    "next": "Continuer",
+    "start": "Commencer",
+    "welcome": {
+      "title": "Bienvenue dans Momentum",
+      "body": "Nommez ce sur quoi vous travaillez, tournez le cadran, concentrez-vous. Quelques questions pour démarrer — tout reste modifiable ensuite.",
+      "name": "Votre prénom (facultatif)",
+      "goal": "Sessions de concentration par jour",
+      "goalHint": "Un cap, pas une règle. La plupart des gens se situent entre 4 et 10."
+    },
+    "suggestions": {
+      "work": "Travail",
+      "study": "Études",
+      "writing": "Écriture",
+      "code": "Code",
+      "reading": "Lecture",
+      "admin": "Administratif",
+      "creative": "Créatif"
+    },
+    "categories": {
+      "title": "Sur quoi allez-vous vous concentrer ?",
+      "body": "Choisissez deux ou trois catégories. Elles colorent le minuteur et classent vos statistiques.",
+      "none": "Choisissez au moins une catégorie.",
+      "count_one": "{{count}} catégorie choisie",
+      "count_other": "{{count}} catégories choisies"
+    },
+    "durations": {
+      "title": "Combien de temps aimez-vous vous concentrer ?",
+      "body": "Il n'y a pas de réglage parfait : les sessions courtes sont plus faciles à lancer, les longues vont plus loin. Essayez-en un pendant une semaine, puis ajustez — le cadran permet toujours de choisir une autre durée.",
+      "custom": "Personnalisé",
+      "presets": {
+        "25": "Classique : court et fréquent",
+        "45": "Travail profond, vraies pauses",
+        "50": "Longue concentration, pauses courtes",
+        "custom": "Votre propre rythme"
+      }
+    },
+    "extras": {
+      "title": "Quelques options",
+      "body": "Toutes facultatives, toutes dans les Réglages ensuite.",
+      "notifications": "Notifications",
+      "notificationsHint": "Savoir quand une session ou une pause se termine, même fenêtre cachée.",
+      "shortcuts": "Raccourcis clavier globaux",
+      "shortcutsHint": "Pause, fin ou pause depuis n'importe quelle app (Ctrl+Alt+P, Ctrl+Alt+F, …).",
+      "extension": "Bloquer les sites qui distraient",
+      "extensionHint": "Ouvre les réglages du bloqueur de sites pour installer l'extension."
+    }
   }
 }

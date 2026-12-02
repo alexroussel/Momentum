@@ -104,3 +104,79 @@ export function CodeBlock({ lines }: { lines: string[] }) {
     </pre>
   );
 }
+
+/** A bounded number with a unit, committed on blur or Enter (clamped, never NaN). */
+export function NumberRow({
+  label,
+  hint,
+  value,
+  min,
+  max,
+  unit,
+  onCommit,
+}: {
+  label: string;
+  hint?: string;
+  value: number;
+  min: number;
+  max: number;
+  unit?: string;
+  onCommit: (v: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  const [prev, setPrev] = useState(value);
+  if (prev !== value) {
+    setPrev(value);
+    setDraft(String(value));
+  }
+  const commit = () => {
+    const n = Math.round(Number(draft));
+    const v = Number.isFinite(n) && draft.trim() !== "" ? Math.min(max, Math.max(min, n)) : value;
+    setDraft(String(v));
+    if (v !== value) onCommit(v);
+  };
+  return (
+    <Row label={label} hint={hint}>
+      <div className="flex items-center gap-2">
+        <input
+          type="number"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          value={draft}
+          aria-label={label}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+          className="h-8 w-20 rounded-lg border border-line bg-inset px-2.5 text-right font-mono text-xs text-1 tabular-nums select-text"
+        />
+        {unit && <span className="w-10 text-xs text-3">{unit}</span>}
+      </div>
+    </Row>
+  );
+}
+
+export function Button({
+  children,
+  onClick,
+  disabled,
+  label,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className="flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-xs text-2 hover:bg-hover hover:text-1 disabled:opacity-40"
+    >
+      {children}
+    </button>
+  );
+}

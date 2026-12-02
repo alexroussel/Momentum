@@ -15,8 +15,8 @@
   --border: rgb(63 63 69 / 0.6);
 
   --text-1: #f2f2f3;
-  --text-2: #a1a1aa;
-  --text-3: #6b6b73;
+  --text-2: #b1b1b9;
+  --text-3: #9c9ca4;
 
   --now-line: #ff4d4f;
   /* Status: deltas in the journal (always paired with an arrow and a sign). */
@@ -38,11 +38,11 @@
 
   --text-1: #17171a;
   --text-2: #55555e;
-  --text-3: #8c8c95;
+  --text-3: #666670;
 
   --now-line: #e5484d;
-  --good: #15803d;
-  --bad: #c2410c;
+  --good: #166534;
+  --bad: #b23a0a;
   --shadow-popover: 0 8px 24px rgb(23 23 26 / 0.12);
   --glow-strength: 25%;
 }

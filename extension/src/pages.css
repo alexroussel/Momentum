@@ -4,8 +4,8 @@
   --panel: #2a2a2d;
   --line: rgb(63 63 69 / 0.6);
   --text-1: #f2f2f3;
-  --text-2: #a1a1aa;
-  --text-3: #6b6b73;
+  --text-2: #b1b1b9;
+  --text-3: #9c9ca4;
   --accent: #8b8b94;
   --font-ui: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
@@ -19,7 +19,7 @@
     --line: #dedbd3;
     --text-1: #17171a;
     --text-2: #55555e;
-    --text-3: #8c8c95;
+    --text-3: #666670;
   }
 }
 

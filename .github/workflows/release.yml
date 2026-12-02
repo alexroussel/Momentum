@@ -118,3 +118,40 @@ jobs:
       # --- Optional Authenticode signing (slot) -------------------------------------------
       # When WINDOWS_CERTIFICATE / WINDOWS_CERTIFICATE_PASSWORD secrets are added, configure
       # bundle.windows.certificateThumbprint or a signCommand (e.g. Azure Trusted Signing).
+
+  # Version-less copies of the installers, so the README's download buttons can point at
+  # releases/latest/download/<name> (they work once the draft is published).
+  stable-names:
+    name: Stable download names
+    needs: release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Copy installers under stable names
+        run: |
+          set -euo pipefail
+          mkdir dl && cd dl
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*.exe' --pattern '*.msi' --pattern '*.dmg' \
+            --pattern '*.AppImage' --pattern '*.deb' --pattern '*.rpm'
+          mkdir ../stable
+          for f in *; do
+            case "$f" in
+              *_x64-setup.exe) n=Momentum-windows-x64-setup.exe ;;
+              *_arm64-setup.exe) n=Momentum-windows-arm64-setup.exe ;;
+              *_x64_en-US.msi) n=Momentum-windows-x64.msi ;;
+              *_universal.dmg) n=Momentum-macos-universal.dmg ;;
+              *_amd64.AppImage) n=Momentum-linux-x86_64.AppImage ;;
+              *_aarch64.AppImage) n=Momentum-linux-arm64.AppImage ;;
+              *_amd64.deb) n=Momentum-linux-amd64.deb ;;
+              *_arm64.deb) n=Momentum-linux-arm64.deb ;;
+              *.x86_64.rpm) n=Momentum-linux-x86_64.rpm ;;
+              *.aarch64.rpm) n=Momentum-linux-aarch64.rpm ;;
+              *) continue ;;
+            esac
+            cp "$f" "../stable/$n"
+          done
+          ls -la ../stable
+          gh release upload "$TAG" ../stable/* --repo "$GITHUB_REPOSITORY" --clobber

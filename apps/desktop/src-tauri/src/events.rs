@@ -36,3 +36,7 @@ pub struct BlockerChanged;
 /// Accounts, calendars, automations, the run log or an integration error changed.
 #[derive(Debug, Clone, Serialize, Type, tauri_specta::Event)]
 pub struct IntegrationsChanged;
+
+/// A newer version is available (background check).
+#[derive(Debug, Clone, Serialize, Type, tauri_specta::Event)]
+pub struct UpdateAvailable(pub crate::updater::UpdateInfo);

@@ -12,6 +12,8 @@ interface AppStore {
   setTheme: (theme: ThemePreference) => Promise<void>;
   setLanguage: (language: string | null) => Promise<void>;
   setCalendarCollapsed: (collapsed: boolean) => Promise<void>;
+  setName: (name: string) => Promise<void>;
+  setOnboarded: (onboarded: boolean) => Promise<void>;
 }
 
 const systemDark = () => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
@@ -32,7 +34,7 @@ export function applyDocumentPreferences(prefs: Preferences, info: AppInfo | nul
 export const useAppStore = create<AppStore>((set, get) => ({
   ready: false,
   info: null,
-  prefs: { theme: "dark", language: null, calendarCollapsed: false },
+  prefs: { theme: "dark", language: null, calendarCollapsed: false, name: "", onboarded: true },
 
   async load() {
     const [info, prefs] = await Promise.all([ipc.appInfo(), ipc.preferences()]);
@@ -56,6 +58,14 @@ export const useAppStore = create<AppStore>((set, get) => ({
     set({ prefs: { ...get().prefs, calendarCollapsed } });
     const prefs = await ipc.setPreferences(get().prefs);
     set({ prefs });
+  },
+
+  async setName(name) {
+    set({ prefs: await ipc.setPreferences({ ...get().prefs, name }) });
+  },
+
+  async setOnboarded(onboarded) {
+    set({ prefs: await ipc.setPreferences({ ...get().prefs, onboarded }) });
   },
 }));
 

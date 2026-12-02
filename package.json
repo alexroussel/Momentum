@@ -13,9 +13,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "screenshots": "node scripts/screenshots/capture.mjs"
   },
   "devDependencies": {
+    "playwright": "1.65.1",
     "prettier": "^3.10.1"
   }
 }

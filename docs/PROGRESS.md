@@ -27,6 +27,10 @@
 - Production build: smoke test ok; a normal launch writes the window state next to the database.
 - Checked in the browser preview with demo data (`?demo`): dark and light themes, drag/resize, sheet, live block.
 
+### Verified in CI (runs 46802637927 / 46802637972)
+- Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows x64/ARM64,
+  Linux x64/ARM64).
+
 ### Not yet verified
 - Drag and drop with a real mouse inside the Tauri window on macOS/Linux (checked in Chromium only).
 - External calendar events in the timeline arrive with the integrations (phase 7).

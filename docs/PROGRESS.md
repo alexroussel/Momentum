@@ -45,6 +45,10 @@
 - Browser preview: the four onboarding screens, focus landing in the intention field, the new Settings
   sections; all README captures reviewed.
 
+### Verified in CI (runs 46925089680 / 46925089570)
+- Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows
+  x64/ARM64, Linux x64/ARM64), so the updater plugin (native-tls) compiles everywhere.
+
 ### Not yet verified
 - An actual update from one signed release to the next (needs two published releases).
 - Screen readers (Narrator, VoiceOver, Orca) on the real app; 60 fps of the dial measured with a profiler.

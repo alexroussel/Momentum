@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
+  # Read-only: installs dependencies and third-party actions, produces an artifact.
   capture:
     runs-on: ubuntu-24.04
     steps:
@@ -30,11 +30,25 @@ jobs:
         with:
           name: screenshots
           path: docs/assets
+
+  # Write access, but only first-party actions and git/gh: commits the artifact and opens a PR.
+  pull-request:
+    needs: capture
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: screenshots
+          path: docs/assets
       - name: Open a pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- docs/assets; then echo "No change."; exit 0; fi
+          if [ -z "$(git status --porcelain -- docs/assets)" ]; then echo "No change."; exit 0; fi
           branch="screenshots/${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

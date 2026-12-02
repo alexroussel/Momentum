@@ -1,6 +1,6 @@
 # Progress
 
-## Current phase: 8 — Finishing touches & v1.0.0
+## Phase 8 — Finishing touches & v1.0.0 (done)
 
 ### Done
 - **Onboarding** (DESIGN §4.9, ADR-055): four skippable screens — name + daily goal, 2–3 categories
@@ -54,6 +54,8 @@
   their version-less copies, updater signatures and a `latest.json` covering every platform. A first run
   created one draft per job and failed on macOS (an empty `APPLE_SIGNING_IDENTITY` overrode the ad-hoc
   identity); fixed by creating the draft first and exporting Apple variables only with a certificate.
+- Published on 2026-12-02 as the latest release; `latest.json` and every stable download link resolve
+  (HTTP 200) from `releases/latest/download/`.
 - Builds are not code-signed (Windows SmartScreen and macOS Gatekeeper warn, see README).
 
 ### Not yet verified

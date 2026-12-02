@@ -294,7 +294,15 @@ fn number(v: Option<&Value>) -> Option<f64> {
 /// ISO 8601 / RFC 3339 (with or without offset; naive = UTC) or a Unix timestamp in seconds or
 /// milliseconds. Returns Unix milliseconds.
 pub fn parse_timestamp(v: &Value) -> Option<i64> {
-    if let Some(n) = number(Some(v)) {
+    parse_timestamp_unbounded(v).filter(|ms| (0..=MAX_TIMESTAMP_MS).contains(ms))
+}
+
+/// Year 3000 in Unix ms: anything outside `0..=MAX_TIMESTAMP_MS` is rejected so later span
+/// arithmetic can never overflow (float → int casts saturate at `i64::MIN/MAX`).
+const MAX_TIMESTAMP_MS: i64 = 32_503_680_000_000;
+
+fn parse_timestamp_unbounded(v: &Value) -> Option<i64> {
+    if let Some(n) = number(Some(v)).filter(|n| n.is_finite()) {
         if v.is_number()
             || v.as_str()
                 .is_some_and(|s| s.trim().chars().all(|c| c.is_ascii_digit() || c == '.'))
@@ -358,7 +366,10 @@ fn session_from_row(row: &Map<String, Value>) -> Result<ImportedSession, String>
     if ended_at <= started_at {
         return Err("end date is not after the start date".into());
     }
-    if ended_at - started_at > 24 * 3_600_000 {
+    if ended_at
+        .checked_sub(started_at)
+        .is_none_or(|d| d > 24 * 3_600_000)
+    {
         return Err("session longer than 24 hours".into());
     }
 
@@ -377,11 +388,13 @@ fn session_from_row(row: &Map<String, Value>) -> Result<ImportedSession, String>
     let pause_sec = number(field(row, PAUSE_DURATION))
         .map(|n| n.round() as i64)
         .unwrap_or_else(|| pauses.iter().map(|(a, b)| (b - a) / 1000).sum())
-        .clamp(0, span_sec);
+        .max(0)
+        .min(span_sec);
     let focus_sec = number(field(row, DURATION))
         .map(|n| n.round() as i64)
         .unwrap_or(span_sec - pause_sec)
-        .clamp(0, span_sec);
+        .max(0)
+        .min(span_sec);
     let planned_sec = number(field(row, PLANNED))
         .map(|n| n.round() as i64)
         .filter(|p| *p > 0)
@@ -584,5 +597,21 @@ mod tests {
             Err(InterchangeError::Shape)
         ));
         assert!(parse_import("[1,").is_err());
+    }
+
+    #[test]
+    fn rejects_out_of_range_timestamps_without_panicking() {
+        let json = r#"[
+            {"title": "a", "startDate": -1e30, "endDate": 1e30},
+            {"title": "b", "startDate": "1e400", "endDate": 5},
+            {"title": "c", "startDate": 40000000000000, "endDate": 40000000600000}
+        ]"#;
+        match parse_import(json) {
+            Ok((rows, issues)) => {
+                assert!(rows.is_empty());
+                assert_eq!(issues.len(), 3);
+            }
+            Err(e) => assert!(matches!(e, InterchangeError::Empty), "{e}"),
+        }
     }
 }

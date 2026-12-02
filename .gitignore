@@ -27,3 +27,6 @@ Thumbs.db
 
 # Local agent config
 .claude/
+
+# TypeScript incremental build info
+*.tsbuildinfo

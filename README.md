@@ -14,7 +14,7 @@ A local-first focus timer for Windows, macOS and Linux — native on x64 and ARM
 
 </div>
 
-> **Status: early development (phase 1 of 8 — foundation).** Not ready for daily use yet.
+> **Status: early development (phase 4 of 8 — journal & analytics).** Not ready for daily use yet.
 > See [docs/PLAN.md](docs/PLAN.md) and [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Build from source

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Check, Copy } from "lucide-react";
 import { formatClock } from "@/lib/time";
 import { useNow } from "@/hooks/useNow";
+import { useJournalStore } from "@/stores/journal";
 import { useTimerStore } from "@/stores/timer";
 import type { Mood, TimerSnapshot } from "@/lib/ipc";
 import { CategoryPicker } from "./CategoryPicker";
@@ -49,6 +50,7 @@ export function ReflectionView({ snapshot }: { snapshot: TimerSnapshot }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (useJournalStore.getState().open) return;
       const typing = (e.target as HTMLElement).closest("textarea, input");
       if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const m = MOODS.find((x) => x.key === e.key);

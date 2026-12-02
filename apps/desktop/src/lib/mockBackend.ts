@@ -4,9 +4,12 @@
  * reminders, persistence and edge cases are only implemented there.
  * Add `?demo` to the URL to start with a plausible day of sessions.
  */
+import { parseExportJson, toExport } from "./mockInterchange";
 import type {
   Backend,
+  BackupInfo,
   CategoryDto,
+  ImportReport,
   IntentSuggestion,
   LastSession,
   ManualSession,
@@ -56,6 +59,7 @@ export function createMockBackend(): Backend {
   const history: { intent: string; categoryId: string | null; at: number; plannedSec: number }[] =
     [];
   let sessions: StoredSession[] = [];
+  const backups: { info: BackupInfo; sessions: StoredSession[]; categories: CategoryDto[] }[] = [];
   const trash = new Map<string, StoredSession>();
   let phase: TimerSnapshot["phase"] = "idle";
   let pausedFrom: TimerSnapshot["phase"] | null = null;
@@ -491,6 +495,116 @@ export function createMockBackend(): Backend {
         if (back) sessions.push(back);
         trash.delete(id);
       }
+      notifySessions();
+    },
+
+    searchSessions: async (query) => {
+      const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      return sessions
+        .filter((x) => {
+          const text = `${x.intent} ${x.notesMd}`.toLowerCase();
+          return terms.every((t) => text.includes(t));
+        })
+        .map((x) => x.id);
+    },
+
+    exportSessions: async (format) => {
+      const rows = [...sessions]
+        .sort((a, b) => a.startedAt - b.startedAt)
+        .map((x) => toExport(x, categories));
+      const body =
+        format === "json"
+          ? JSON.stringify(rows, null, 2)
+          : [
+              "id,title,category,type,duration,pauseDuration,startDate,endDate,notes",
+              ...rows.map((r) =>
+                [
+                  r.id,
+                  r.title,
+                  r.category?.title ?? "",
+                  r.type,
+                  r.duration,
+                  r.pauseDuration,
+                  r.startDate,
+                  r.endDate,
+                  r.notes,
+                ]
+                  .map((v) => `"${String(v).replaceAll('"', '""')}"`)
+                  .join(","),
+              ),
+            ].join("\n");
+      const url = URL.createObjectURL(new Blob([body], { type: "text/plain" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `momentum-sessions.${format}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      return rows.length;
+    },
+    importSessionsFile: async () => {
+      throw new Error("file import needs the desktop app");
+    },
+    importSessionsText: async (content) => {
+      const { rows, issues } = parseExportJson(content);
+      const report: ImportReport = {
+        summary: { imported: 0, duplicates: 0, categoriesCreated: 0 },
+        issues: issues.slice(0, 50).map((reason, i) => ({ row: i + 1, reason })),
+        issueCount: issues.length,
+      };
+      const ids = new Set(sessions.map((x) => x.id));
+      for (const { session, category } of rows) {
+        if (ids.has(session.id)) {
+          report.summary.duplicates++;
+          continue;
+        }
+        let categoryId: string | null = null;
+        if (category) {
+          const found =
+            categories.find((c) => c.id === category.id) ??
+            categories.find((c) => c.title.toLowerCase() === category.title.toLowerCase());
+          if (found) categoryId = found.id;
+          else {
+            categoryId = category.id || crypto.randomUUID();
+            categories = [
+              ...categories,
+              {
+                id: categoryId,
+                title: category.title,
+                hexColor: category.color || PALETTE[categories.length % PALETTE.length]!,
+                archived: category.status === "archived",
+                position: categories.length,
+              },
+            ];
+            report.summary.categoriesCreated++;
+          }
+        }
+        sessions.push({ ...session, categoryId });
+        ids.add(session.id);
+        report.summary.imported++;
+      }
+      notifySessions();
+      return report;
+    },
+    listBackups: async () => backups.map((b) => b.info).reverse(),
+    backupNow: async () => {
+      const info: BackupInfo = {
+        name: `manual-${backups.length + 1}.sqlite3`,
+        createdAt: Date.now(),
+        sizeBytes: JSON.stringify(sessions).length,
+        automatic: false,
+      };
+      backups.push({
+        info,
+        sessions: sessions.map((x) => ({ ...x })),
+        categories: [...categories],
+      });
+      return info;
+    },
+    restoreBackup: async (name) => {
+      const b = backups.find((x) => x.info.name === name);
+      if (!b) throw new Error("backup not found");
+      sessions = b.sessions.map((x) => ({ ...x }));
+      categories = [...b.categories];
       notifySessions();
     },
 

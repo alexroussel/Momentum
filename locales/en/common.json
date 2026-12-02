@@ -175,5 +175,89 @@
     "errors": {
       "tooShort": "A session lasts at least one minute."
     }
+  },
+  "journal": {
+    "title": "Journal",
+    "back": "Timer",
+    "backToReport": "Back to the report",
+    "granularity": "Period",
+    "granularities": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "search": "Search intentions and notes",
+    "filters": "Filters",
+    "withNotes": "With notes",
+    "clearFilters": "Clear",
+    "types": {
+      "fullFocus": "Full focus",
+      "partialFocus": "Partial",
+      "endEarly": "Ended early",
+      "break": "Break"
+    },
+    "periods": "Periods",
+    "daysView": "Days view",
+    "daysModes": {
+      "timeline": "Timeline",
+      "calendar": "Calendar"
+    },
+    "noDays": "No days in this period yet.",
+    "calendarHint": "Darker days had more focus. Select a day to see its sessions.",
+    "barcodeLabel": "Focus across the 24 hours of {{day}}, one bar per 15 minutes",
+    "sparklineLabel": "Daily focus over {{period}}",
+    "kpi": {
+      "totalFocus": "Total focus",
+      "avgPerDay": "Average per day",
+      "productiveHour": "Most productive hour",
+      "focusedDay": "Most focused day",
+      "totalBreak": "Total break",
+      "ratio": "Focus / break ratio",
+      "distracted": "Most distracted moment",
+      "distractedSub_one": "{{count}} distracted session",
+      "distractedSub_other": "{{count}} distracted sessions",
+      "sessions": "Focus sessions",
+      "vsPrevious": "Compared with the previous period",
+      "noPrevious": "no data before",
+      "previousValue": "before: {{value}}"
+    },
+    "moods": "Moods",
+    "streak": {
+      "title": "Daily goal streak ({{goal}} sessions)",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "current": "Current streak",
+      "best": "Best streak",
+      "last30": "Daily goal over the last 30 days"
+    },
+    "dailyFocus": "Daily focus by category",
+    "dailyFocusLabel": "Stacked bars of daily focus by category for {{period}}",
+    "legend": "Legend",
+    "tableView": "Table",
+    "byCategory": "By category",
+    "heatmap": "When you focus",
+    "heatmapLabel": "Focus by weekday and hour for {{period}}",
+    "empty": "No sessions match.",
+    "sessions": "Sessions",
+    "day": "Day",
+    "total": "Total",
+    "data": {
+      "menu": "Data",
+      "export": "Export {{format}}",
+      "exported_one": "Exported {{count}} session.",
+      "exported_other": "Exported {{count}} sessions.",
+      "import": "Import CSV / JSON…",
+      "imported": "Imported {{imported}} sessions ({{duplicates}} already present, {{issues}} unreadable rows).",
+      "backupNow": "Back up now",
+      "backedUp": "Backup saved.",
+      "restore": "Restore a backup",
+      "restoreConfirm": "Replace all current data with the backup from {{when}}? A copy of the current data is saved first.",
+      "restored": "Restored the backup from {{when}}.",
+      "auto": "auto",
+      "manual": "manual",
+      "demo": "Generate demo data",
+      "demoConfirm": "Add about three months of realistic demo sessions to your journal? You can remove them by restoring a backup.",
+      "failed": "Something went wrong: {{error}}"
+    }
   }
 }

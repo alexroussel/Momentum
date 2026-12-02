@@ -2,6 +2,7 @@
 //! Domain logic lives in `momentum-core`; persistence in `momentum-store`.
 
 mod audio;
+mod backups;
 mod commands;
 mod engine;
 mod events;
@@ -34,6 +35,13 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::update_session,
             commands::add_session,
             commands::set_session_deleted,
+            commands::search_sessions,
+            commands::export_sessions,
+            commands::import_sessions_file,
+            commands::import_sessions_text,
+            commands::list_backups,
+            commands::backup_now,
+            commands::restore_backup,
             commands::list_categories,
             commands::create_category,
             commands::update_category,
@@ -55,7 +63,9 @@ pub fn run() {
     let smoke_test = std::env::args().any(|a| a == "--smoke-test");
     let builder = specta_builder();
 
-    let mut app = tauri::Builder::default().plugin(tauri_plugin_notification::init());
+    let mut app = tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init());
     if !smoke_test {
         // Remembers the window size and position (DESIGN §4.1); off in smoke tests so CI runs
         // never depend on, or overwrite, a saved state.
@@ -74,6 +84,14 @@ pub fn run() {
             engine::spawn_loop(app.handle().clone());
             if smoke_test {
                 smoke::arm_timeout(app.handle().clone());
+            } else {
+                // Daily backup off the main thread so it never delays the first frame.
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    if let Err(e) = backups::auto_backup(&handle, &handle.state::<AppState>()) {
+                        log::warn!("automatic backup failed: {e}");
+                    }
+                });
             }
             Ok(())
         })

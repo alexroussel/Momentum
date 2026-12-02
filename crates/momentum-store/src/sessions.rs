@@ -21,43 +21,50 @@ pub struct LastSession {
     pub planned_sec: i64,
 }
 
+/// Inserts a session and its pauses on an open connection or transaction. Ignores an `id`
+/// that already exists (returns `false`).
+pub(crate) fn insert_record(conn: &rusqlite::Connection, r: &SessionRecord) -> Result<bool> {
+    let now = now_ms();
+    let inserted = conn.execute(
+        "INSERT OR IGNORE INTO session (id, intent, category_id, kind, result, planned_sec,
+             started_at, ended_at, focus_sec, pause_sec, overtime_sec, mood, notes_md,
+             source_task_ref, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?15)",
+        params![
+            r.id.to_string(),
+            r.intent,
+            r.category_id,
+            r.kind.as_str(),
+            r.result.as_str(),
+            r.planned_sec,
+            r.started_at,
+            r.ended_at,
+            r.focus_sec,
+            r.pause_sec,
+            r.overtime_sec,
+            r.mood.map(|m| m.as_str()),
+            r.notes_md,
+            r.source_task_ref,
+            now,
+        ],
+    )?;
+    if inserted > 0 {
+        for p in &r.pauses {
+            conn.execute(
+                "INSERT INTO pause_interval (id, session_id, started_at, ended_at, created_at, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?5)",
+                params![new_id().to_string(), r.id.to_string(), p.start, p.end, now],
+            )?;
+        }
+    }
+    Ok(inserted > 0)
+}
+
 impl Store {
     /// Inserts a finished session and its pause intervals atomically. Idempotent on `id`.
     pub fn insert_session(&mut self, r: &SessionRecord) -> Result<()> {
-        let now = now_ms();
         let tx = self.conn_mut().transaction()?;
-        let inserted = tx.execute(
-            "INSERT OR IGNORE INTO session (id, intent, category_id, kind, result, planned_sec,
-                 started_at, ended_at, focus_sec, pause_sec, overtime_sec, mood, notes_md,
-                 source_task_ref, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?15)",
-            params![
-                r.id.to_string(),
-                r.intent,
-                r.category_id,
-                r.kind.as_str(),
-                r.result.as_str(),
-                r.planned_sec,
-                r.started_at,
-                r.ended_at,
-                r.focus_sec,
-                r.pause_sec,
-                r.overtime_sec,
-                r.mood.map(|m| m.as_str()),
-                r.notes_md,
-                r.source_task_ref,
-                now,
-            ],
-        )?;
-        if inserted > 0 {
-            for p in &r.pauses {
-                tx.execute(
-                    "INSERT INTO pause_interval (id, session_id, started_at, ended_at, created_at, updated_at)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?5)",
-                    params![new_id().to_string(), r.id.to_string(), p.start, p.end, now],
-                )?;
-            }
-        }
+        insert_record(&tx, r)?;
         tx.commit()?;
         Ok(())
     }

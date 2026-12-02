@@ -66,7 +66,11 @@ export const useTimerStore = create<TimerStore>((set, get) => ({
     await get().refreshSessions();
     const unlisteners = await Promise.all([
       ipc.onTimerChanged((s) => set({ snapshot: s })),
-      ipc.onSessionsChanged(() => void get().refreshSessions()),
+      // Imports and restores can create or replace categories too.
+      ipc.onSessionsChanged(() => {
+        void get().refreshSessions();
+        void get().refreshCategories();
+      }),
     ]);
     return () => unlisteners.forEach((u) => u());
   },

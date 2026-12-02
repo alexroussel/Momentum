@@ -182,3 +182,52 @@ Format: context → options → decision → consequences. All ADRs below were a
 ## ADR-031 — `momentum-store` exports its own TypeScript types
 - The store crate gets an optional `specta` feature (like `momentum-core`), so calendar types (`StoredSession`,
   `SessionEdit`, `ManualSession`) are returned by commands as-is instead of being mirrored by DTOs.
+
+## ADR-032 — Journal analytics are computed in TypeScript
+- Deviation from PLAN.md ("analytics in Rust"): KPIs, histograms, heatmap, barcode and streaks are pure
+  functions in `features/journal/analytics.ts`, computed from the raw sessions of the last ~400 days.
+- Why: the numbers depend on the *local* calendar (DST days, locale first weekday, wall-clock hours) which the
+  webview already knows; one implementation serves both the Tauri app and the browser mock; filters and the
+  period selection recompute instantly without IPC round trips. A year of heavy use is a few thousand rows.
+- Rust keeps what needs the database: full-text search (FTS5), export/import, backups. If analytics ever need
+  to run headless (CLI, widgets), the functions port 1:1.
+
+## ADR-033 — Export/import format
+- One JSON/CSV schema (`momentum-core::interchange`), a superset of Session's documented export fields
+  (title, category {id, title, status, color}, type `fullFocus|partialFocus|endEarly|pause|rest`, duration and
+  pause duration in seconds, start, end, notes, pause details) plus `mood`, `plannedDuration`, `kind`,
+  `result`, so a Momentum export round-trips losslessly. CSV stores pauses as a JSON column.
+- Import is tolerant (case-insensitive key aliases, ISO 8601 or epoch seconds/ms, derived durations) and
+  idempotent: duplicates are detected by id, else by start/end/kind/intention. Categories are matched by id,
+  then by title (case-insensitive), else created with the next palette color. Unreadable rows are reported
+  (row + reason), never fatal.
+- The demo-data generator produces this JSON and goes through `import_sessions_text`, so it exercises the real
+  import path instead of a test-only insert.
+
+## ADR-034 — Backups
+- `backups/` next to the database. A daily automatic copy is made at launch (if the last one is ≥ 20 h old)
+  with `VACUUM INTO` (consistent, compact, no lock on the live DB); the 7 newest automatic copies are kept.
+  Manual copies are never rotated.
+- Restore only accepts a file name from that folder, validates it is a Momentum database, makes a manual
+  safety copy of the current data first, then copies it in with SQLite's online backup API and re-runs
+  migrations (older backups upgrade in place). Disabled in `--smoke-test` runs.
+
+## ADR-035 — The journal is a view of the main window
+- The journal replaces the timer + calendar panels in the same window (toolbar icon, `Ctrl/⌘+J`, `Esc` back)
+  rather than opening a second window: no window-state or IPC duplication, the timer keeps running underneath
+  (its panel stays mounted, hidden), and a narrow (timer-only) window is widened when the journal opens.
+
+## ADR-036 — Chart rules and the category palette
+- Charts are hand-rolled SVG/HTML (no chart library): color follows the category entity, bars ≤ 24 px with
+  4 px rounded data ends, 2 px surface gaps between stacked segments and donut slices, 1 px recessive
+  gridlines, a legend for ≥ 2 series, text in text tokens (never in the series color), a hover tooltip on
+  every mark, a table view for the histogram, `role="img"` + descriptive labels. Single-series marks
+  (sparklines, heatmap, calendar shading, streak) use the active accent `--cat` as a one-hue ramp.
+- The default category palette was run through the dataviz palette validator. Light (surface `#FBFAF7`):
+  all checks pass; contrast < 3:1 for teal/amber/green/orange → relieved by labels, legends and the table
+  view. Dark (surface `#2A2A2D`): CVD and normal-vision separation pass; teal/amber/green/orange sit above
+  the dark lightness band and violet `#7C3AED` is at 2.5:1 contrast. Category colors are user-chosen identity
+  colors, so they are not re-stepped per theme; identity is never carried by color alone (names next to
+  swatches, legends, tooltips, table view).
+- Deltas use reserved status tokens `--good` / `--bad`, always with an arrow and a signed percentage; break
+  time deltas are neutral (more breaks is neither good nor bad).

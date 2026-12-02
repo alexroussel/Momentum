@@ -175,5 +175,89 @@
     "errors": {
       "tooShort": "Une session dure au moins une minute."
     }
+  },
+  "journal": {
+    "title": "Journal",
+    "back": "Minuteur",
+    "backToReport": "Retour au rapport",
+    "granularity": "Période",
+    "granularities": {
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois"
+    },
+    "search": "Rechercher intentions et notes",
+    "filters": "Filtres",
+    "withNotes": "Avec notes",
+    "clearFilters": "Effacer",
+    "types": {
+      "fullFocus": "Focus complet",
+      "partialFocus": "Partiel",
+      "endEarly": "Terminé tôt",
+      "break": "Pause"
+    },
+    "periods": "Périodes",
+    "daysView": "Vue des jours",
+    "daysModes": {
+      "timeline": "Timeline",
+      "calendar": "Calendrier"
+    },
+    "noDays": "Aucun jour pour cette période.",
+    "calendarHint": "Plus un jour est foncé, plus il a eu de focus. Choisissez un jour pour voir ses sessions.",
+    "barcodeLabel": "Focus sur les 24 heures du {{day}}, une barre par quart d'heure",
+    "sparklineLabel": "Focus quotidien sur {{period}}",
+    "kpi": {
+      "totalFocus": "Focus total",
+      "avgPerDay": "Moyenne par jour",
+      "productiveHour": "Heure la plus productive",
+      "focusedDay": "Jour le plus concentré",
+      "totalBreak": "Pause totale",
+      "ratio": "Ratio focus / pause",
+      "distracted": "Moment le plus distrait",
+      "distractedSub_one": "{{count}} session distraite",
+      "distractedSub_other": "{{count}} sessions distraites",
+      "sessions": "Sessions de focus",
+      "vsPrevious": "Par rapport à la période précédente",
+      "noPrevious": "pas de données avant",
+      "previousValue": "avant : {{value}}"
+    },
+    "moods": "Humeurs",
+    "streak": {
+      "title": "Série d'objectifs atteints ({{goal}} sessions)",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "current": "Série en cours",
+      "best": "Meilleure série",
+      "last30": "Objectif quotidien sur les 30 derniers jours"
+    },
+    "dailyFocus": "Focus quotidien par catégorie",
+    "dailyFocusLabel": "Barres empilées du focus quotidien par catégorie pour {{period}}",
+    "legend": "Légende",
+    "tableView": "Tableau",
+    "byCategory": "Par catégorie",
+    "heatmap": "Quand vous vous concentrez",
+    "heatmapLabel": "Focus par jour de la semaine et par heure pour {{period}}",
+    "empty": "Aucune session ne correspond.",
+    "sessions": "Sessions",
+    "day": "Jour",
+    "total": "Total",
+    "data": {
+      "menu": "Données",
+      "export": "Exporter en {{format}}",
+      "exported_one": "{{count}} session exportée.",
+      "exported_other": "{{count}} sessions exportées.",
+      "import": "Importer CSV / JSON…",
+      "imported": "{{imported}} sessions importées ({{duplicates}} déjà présentes, {{issues}} lignes illisibles).",
+      "backupNow": "Sauvegarder maintenant",
+      "backedUp": "Sauvegarde enregistrée.",
+      "restore": "Restaurer une sauvegarde",
+      "restoreConfirm": "Remplacer toutes les données actuelles par la sauvegarde du {{when}} ? Une copie des données actuelles est faite avant.",
+      "restored": "Sauvegarde du {{when}} restaurée.",
+      "auto": "auto",
+      "manual": "manuelle",
+      "demo": "Générer des données de démo",
+      "demoConfirm": "Ajouter environ trois mois de sessions de démo réalistes à votre journal ? Vous pourrez les retirer en restaurant une sauvegarde.",
+      "failed": "Une erreur est survenue : {{error}}"
+    }
   }
 }

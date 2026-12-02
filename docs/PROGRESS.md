@@ -1,8 +1,46 @@
 # Progress
 
-## Current phase: 3 — Dual panel & day calendar
+## Current phase: 4 — Journal & analytics
 
 ### Done
+- Journal view (toolbar chart icon or `Ctrl/⌘+J`, `Esc` goes back): Day / Week / Month tabs, a periods column
+  (sparkline of daily focus + mono line `84 ↑ · 0 → · 0 ↓ · 24H42M FOCUS`), a days column with a Timeline mode
+  (24 h barcode per day — one bar per 15 minutes in the dominant category's color, opacity = focused share —
+  stats and a notes preview) and a Calendar mode (month grid shaded by focus).
+- Report panel: KPI cards with a delta vs the previous period (arrow + sign + color) — total focus, average per
+  day, most productive hour, most focused weekday, total break, focus/break ratio, most distracted moment,
+  focus sessions; mood counters; daily-goal streak (current, best, last 30 days); stacked daily histogram by
+  category with legend, tooltips and a table view; category donut + list; weekday × hour heatmap.
+- Day view: barcode and the list of sessions (`23:52 → 01:06 · 74m`, category, type, mood, pauses) with notes on
+  the right.
+- Filters: categories, moods, type (full / partial / ended early / break), "with notes", and full-text search
+  over intentions and notes (SQLite FTS5, prefix matching).
+- Data menu: export CSV / JSON (Session-compatible fields + Momentum extras), import CSV / JSON (tolerant: key
+  aliases, ISO or epoch dates, derived durations; categories matched by id or title, duplicates skipped),
+  back up now, restore a backup (a safety copy is made first), generate demo data (≈ 3 months, realistic, fed
+  through the real JSON import).
+- Daily automatic backup at launch (`backups/auto-*.sqlite3`, at most one per 20 h, 7 kept) via `VACUUM INTO`.
+
+### Verified locally (Windows 11 x64)
+- Rust: 44 tests (interchange round trips and tolerant parsing, import/dedup/category matching, FTS search,
+  backup/restore), clippy `-D warnings`, fmt: green.
+- Frontend: 49 Vitest tests (periods, report, filters, barcode, streaks, demo data, journal flow, search),
+  ESLint, typecheck, locale check, Prettier: green.
+- Browser preview with generated demo data: month/week/day views, calendar mode, day drill-down, search,
+  filters, tooltips, dark and light themes.
+- Production build: smoke test ok; a normal launch writes `backups/auto-YYYYMMDD-HHMMSS.sqlite3`.
+
+### Not yet verified
+- Native save/open dialogs and the restore confirmation on macOS/Linux (checked on Windows only).
+- Importing a real export from Session (no sample available; the importer follows the documented field list).
+
+### Next — Phase 5
+- System presence: dynamic tray / menu bar, mini player, global shortcuts, autostart, single instance, URL
+  scheme, CLI sidecar, Do-Not-Disturb templates, hide-from-Dock/taskbar options.
+
+## Phase 3 — Dual panel & day calendar (done)
+
+#### Done
 - Home window is now two panels: the timer on the left, the day calendar on the right. The calendar collapses
   to a timer-only window (button or `Ctrl/⌘+\`), which also shrinks/grows the window; the collapsed state is a
   preference and the window size/position are restored by `tauri-plugin-window-state`.
@@ -20,24 +58,20 @@
 - Store/commands: `list_sessions`, `update_session` (moves carry pauses, resizes clip them; durations, overtime
   and result recomputed), `add_session`, `set_session_deleted` (soft delete / restore).
 
-### Verified locally (Windows 11 x64)
+#### Verified locally (Windows 11 x64)
 - Rust: 36 tests, clippy `-D warnings`, fmt: green.
 - Frontend: 36 Vitest tests (layout/stats unit tests, add → edit → delete → undo, collapse), ESLint, typecheck,
   locale check: green.
 - Production build: smoke test ok; a normal launch writes the window state next to the database.
 - Checked in the browser preview with demo data (`?demo`): dark and light themes, drag/resize, sheet, live block.
 
-### Verified in CI (runs 46802637927 / 46802637972)
+#### Verified in CI (runs 46802637927 / 46802637972)
 - Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows x64/ARM64,
   Linux x64/ARM64).
 
-### Not yet verified
+#### Not yet verified
 - Drag and drop with a real mouse inside the Tauri window on macOS/Linux (checked in Chromium only).
 - External calendar events in the timeline arrive with the integrations (phase 7).
-
-### Next — Phase 4
-- Journal & analytics: demo-data generator, day/week/month views, sparklines, 24 h barcode, KPI cards with deltas,
-  histograms, donut, heatmap, filters, full-text search, CSV/JSON export/import, backups.
 
 ## Phase 2 — Core timer (done)
 

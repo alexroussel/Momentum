@@ -15,15 +15,20 @@ import {
 } from "lucide-react";
 import { TitleBar } from "@/components/TitleBar";
 import { CalendarPanel } from "@/features/calendar/CalendarPanel";
+import { JournalView } from "@/features/journal/JournalView";
 import { TimerPanel } from "@/features/timer/TimerPanel";
 import { useAppStore, type ThemePreference } from "@/stores/app";
+import { useJournalStore } from "@/stores/journal";
 import { useTimerStore } from "@/stores/timer";
 import { inTauri, ipc, type SoundSettings } from "@/lib/ipc";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 
 export function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { info, prefs, load, setTheme, setLanguage, setCalendarCollapsed } = useAppStore();
+  const journalOpen = useJournalStore((s) => s.open);
+  const setJournalLocale = useJournalStore((s) => s.setLocale);
+  useEffect(() => setJournalLocale(i18n.language), [i18n.language, setJournalLocale]);
   const initTimer = useTimerStore((s) => s.init);
   const collapsed = prefs.calendarCollapsed;
 
@@ -39,6 +44,11 @@ export function App() {
       if ((e.ctrlKey || e.metaKey) && (e.key === "\\" || e.code === "Backslash")) {
         e.preventDefault();
         toggleCalendar();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        const journal = useJournalStore.getState();
+        if (journal.open) journal.setOpen(false);
+        else openJournal();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -57,7 +67,8 @@ export function App() {
     <div className="flex h-full flex-col bg-app">
       <TitleBar platform={info?.platform ?? "web"} />
 
-      <div className="flex min-h-0 flex-1">
+      {journalOpen && <JournalView />}
+      <div className={journalOpen ? "hidden" : "flex min-h-0 flex-1"}>
         <div
           className={`relative flex min-w-0 flex-col ${
             collapsed
@@ -97,6 +108,12 @@ export function App() {
   );
 }
 
+/** Opens the journal, widening a narrow window so its columns fit. */
+function openJournal() {
+  useJournalStore.getState().setOpen(true);
+  void resizeForCalendar(false);
+}
+
 /** Shrinks the window to the timer when the calendar is hidden, grows it back when shown. */
 async function resizeForCalendar(collapsed: boolean) {
   if (!inTauri) return;
@@ -134,7 +151,7 @@ function Footer({
         aria-label="toolbar"
         className="flex items-center gap-1 rounded-full border border-line bg-panel p-1"
       >
-        <ToolbarIcon label={t("toolbar.analytics")}>
+        <ToolbarIcon label={`${t("toolbar.analytics")} (Ctrl+J)`} onClick={openJournal}>
           <BarChart3 size={16} strokeWidth={1.5} />
         </ToolbarIcon>
         <ToolbarIcon label={t("toolbar.miniPlayer")}>
@@ -164,10 +181,19 @@ function Footer({
   );
 }
 
-function ToolbarIcon({ label, children }: { label: string; children: React.ReactNode }) {
+function ToolbarIcon({
+  label,
+  children,
+  onClick,
+}: {
+  label: string;
+  children: React.ReactNode;
+  onClick?: () => void;
+}) {
   return (
     <button
       type="button"
+      onClick={onClick}
       aria-label={label}
       title={label}
       className="flex size-8 items-center justify-center rounded-full text-2 transition-colors hover:bg-hover hover:text-1"

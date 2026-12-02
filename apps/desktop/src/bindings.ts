@@ -29,6 +29,18 @@ export const commands = {
 	addSession: (session: ManualSession_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<StoredSession_Serialize>("add_session", { session }, options),
 	/**  Soft-deletes (`deleted = true`) or restores (undo) a session. */
 	setSessionDeleted: (id: string, deleted: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_session_deleted", { id, deleted }, options),
+	/**  Ids of sessions whose intention or notes match the query (full-text, prefix), best first. */
+	searchSessions: (query: string, options?: InvokeOptions) => __TAURI_INVOKE<string[]>("search_sessions", { query }, options),
+	/**  Writes every session to `path` in the Session-compatible format. Returns the session count. */
+	exportSessions: (format: ExportFormat, path: string, options?: InvokeOptions) => __TAURI_INVOKE<number>("export_sessions", { format, path }, options),
+	/**  Imports a CSV or JSON file (a Momentum or Session export, or a compatible table). */
+	importSessionsFile: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<ImportReport>("import_sessions_file", { path }, options),
+	/**  Imports CSV or JSON given as text (used to load the demo data set). */
+	importSessionsText: (content: string, options?: InvokeOptions) => __TAURI_INVOKE<ImportReport>("import_sessions_text", { content }, options),
+	listBackups: (options?: InvokeOptions) => __TAURI_INVOKE<BackupInfo[]>("list_backups", undefined, options),
+	backupNow: (options?: InvokeOptions) => __TAURI_INVOKE<BackupInfo>("backup_now", undefined, options),
+	/**  Replaces the database with a backup (a safety copy of the current data is made first). */
+	restoreBackup: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("restore_backup", { name }, options),
 	listCategories: (options?: InvokeOptions) => __TAURI_INVOKE<CategoryDto[]>("list_categories", undefined, options),
 	/**  Creates a category. Without a color, picks the first palette color not in use. */
 	createCategory: (title: string, hexColor: string | null, options?: InvokeOptions) => __TAURI_INVOKE<CategoryDto>("create_category", { title, hexColor }, options),
@@ -56,6 +68,13 @@ export type AppInfo = {
 	arch: string,
 	schemaVersion: number,
 	vibrancy: boolean,
+};
+
+export type BackupInfo = {
+	name: string,
+	createdAt: number,
+	sizeBytes: number,
+	automatic: boolean,
 };
 
 export type CategoryDto = {
@@ -99,6 +118,28 @@ export type Command_Serialize = {
 } & ReflectionInput_Serialize | 
 /**  End the break (or break overtime) and go back to idle. */
 ({ type: "endBreak" }) & { plannedSec?: never };
+
+export type ExportFormat = "csv" | "json";
+
+export type ImportIssueDto = {
+	row: number,
+	reason: string,
+};
+
+export type ImportReport = {
+	summary: ImportSummary,
+	/**  Rows that could not be read (at most 50 are listed). */
+	issues: ImportIssueDto[],
+	issueCount: number,
+};
+
+/**  What an import did. */
+export type ImportSummary = {
+	imported: number,
+	/**  Sessions already present (same id, or same start/end/kind/intention). */
+	duplicates: number,
+	categoriesCreated: number,
+};
 
 export type IntentSuggestionDto = IntentSuggestionDto_Serialize | IntentSuggestionDto_Deserialize;
 

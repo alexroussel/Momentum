@@ -8,7 +8,10 @@ import {
   commands,
   events,
   type AppInfo,
+  type BackupInfo,
   type CategoryDto,
+  type ExportFormat,
+  type ImportReport,
   type Command_Deserialize,
   type IntentSuggestionDto_Serialize,
   type LastSessionDto_Serialize,
@@ -41,7 +44,10 @@ export type SessionEdit = SessionEdit_Deserialize;
 export type ManualSession = ManualSession_Deserialize;
 export type {
   AppInfo,
+  BackupInfo,
   CategoryDto,
+  ExportFormat,
+  ImportReport,
   Mood,
   Phase,
   SessionKind,
@@ -73,6 +79,17 @@ export interface Backend {
   updateSession(id: string, edit: SessionEdit): Promise<StoredSession>;
   addSession(session: ManualSession): Promise<StoredSession>;
   setSessionDeleted(id: string, deleted: boolean): Promise<void>;
+  /** Ids of sessions whose intention or notes match a full-text query. */
+  searchSessions(query: string): Promise<string[]>;
+
+  /** Asks where to save, then exports every session. Null when the user cancels. */
+  exportSessions(format: ExportFormat): Promise<number | null>;
+  /** Asks for a CSV/JSON file, then imports it. Null when the user cancels. */
+  importSessionsFile(): Promise<ImportReport | null>;
+  importSessionsText(content: string): Promise<ImportReport>;
+  listBackups(): Promise<BackupInfo[]>;
+  backupNow(): Promise<BackupInfo>;
+  restoreBackup(name: string): Promise<void>;
 
   categories(): Promise<CategoryDto[]>;
   createCategory(title: string, hexColor: string | null): Promise<CategoryDto>;
@@ -109,6 +126,30 @@ const tauriBackend: Backend = {
   updateSession: (id, edit) => commands.updateSession(id, edit),
   addSession: (session) => commands.addSession(session),
   setSessionDeleted: (id, deleted) => commands.setSessionDeleted(id, deleted).then(() => {}),
+  searchSessions: (q) => commands.searchSessions(q),
+
+  exportSessions: async (format) => {
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const stamp = new Date().toISOString().slice(0, 10);
+    const path = await save({
+      defaultPath: `momentum-sessions-${stamp}.${format}`,
+      filters: [{ name: format.toUpperCase(), extensions: [format] }],
+    });
+    return path ? commands.exportSessions(format, path) : null;
+  },
+  importSessionsFile: async () => {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const path = await open({
+      multiple: false,
+      directory: false,
+      filters: [{ name: "CSV / JSON", extensions: ["csv", "json"] }],
+    });
+    return typeof path === "string" ? commands.importSessionsFile(path) : null;
+  },
+  importSessionsText: (c) => commands.importSessionsText(c),
+  listBackups: () => commands.listBackups(),
+  backupNow: () => commands.backupNow(),
+  restoreBackup: (n) => commands.restoreBackup(n).then(() => {}),
 
   categories: () => commands.listCategories(),
   createCategory: (t, c) => commands.createCategory(t, c),

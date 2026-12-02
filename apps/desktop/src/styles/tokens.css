@@ -19,6 +19,9 @@
   --text-3: #6b6b73;
 
   --now-line: #ff4d4f;
+  /* Status: deltas in the journal (always paired with an arrow and a sign). */
+  --good: #4ade80;
+  --bad: #f87171;
   --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.35);
   --glow-strength: 45%;
 }
@@ -38,6 +41,8 @@
   --text-3: #8c8c95;
 
   --now-line: #e5484d;
+  --good: #15803d;
+  --bad: #c2410c;
   --shadow-popover: 0 8px 24px rgb(23 23 26 / 0.12);
   --glow-strength: 25%;
 }

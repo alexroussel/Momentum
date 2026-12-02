@@ -491,3 +491,5 @@ Format: context → options → decision → consequences. All ADRs below were a
   calendar and analytics look the same on every run; time then flows normally so animations finish.
 - Window chrome (title bar, tray, menu bar) is not part of the captures; the mini player and the
   extension's blocked page (stubbed `chrome` API) are captured on their own.
+- The release workflow creates the draft once (`create-release`, notes taken from `CHANGELOG.md`) and
+  passes its id to every tauri-action job; parallel jobs creating it themselves produced one draft each.

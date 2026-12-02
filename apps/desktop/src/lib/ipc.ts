@@ -12,12 +12,16 @@ import {
   type Command_Deserialize,
   type IntentSuggestionDto_Serialize,
   type LastSessionDto_Serialize,
+  type ManualSession_Deserialize,
   type Mood,
   type Phase,
   type Preferences_Serialize,
+  type SessionEdit_Deserialize,
   type SessionKind,
+  type SessionResult,
   type Sound,
   type SoundSettings_Serialize,
+  type StoredSession_Serialize,
   type TimerConfig_Serialize,
   type TimerEvent,
   type TimerSnapshot_Serialize,
@@ -32,7 +36,20 @@ export type TimerCommand = Command_Deserialize;
 export type IntentSuggestion = IntentSuggestionDto_Serialize;
 export type LastSession = LastSessionDto_Serialize;
 export type SoundSettings = SoundSettings_Serialize;
-export type { AppInfo, CategoryDto, Mood, Phase, SessionKind, Sound, TimerEvent, TodaySummary };
+export type StoredSession = StoredSession_Serialize;
+export type SessionEdit = SessionEdit_Deserialize;
+export type ManualSession = ManualSession_Deserialize;
+export type {
+  AppInfo,
+  CategoryDto,
+  Mood,
+  Phase,
+  SessionKind,
+  SessionResult,
+  Sound,
+  TimerEvent,
+  TodaySummary,
+};
 
 type Unlisten = () => void;
 
@@ -50,6 +67,12 @@ export interface Backend {
   todaySummary(): Promise<TodaySummary>;
   intentSuggestions(query: string, categoryId: string | null): Promise<IntentSuggestion[]>;
   lastSession(): Promise<LastSession | null>;
+
+  /** Recorded sessions overlapping `[from, to)` (ms), oldest first. */
+  listSessions(from: number, to: number): Promise<StoredSession[]>;
+  updateSession(id: string, edit: SessionEdit): Promise<StoredSession>;
+  addSession(session: ManualSession): Promise<StoredSession>;
+  setSessionDeleted(id: string, deleted: boolean): Promise<void>;
 
   categories(): Promise<CategoryDto[]>;
   createCategory(title: string, hexColor: string | null): Promise<CategoryDto>;
@@ -81,6 +104,11 @@ const tauriBackend: Backend = {
   todaySummary: () => commands.getTodaySummary(),
   intentSuggestions: (q, c) => commands.intentSuggestions(q, c),
   lastSession: () => commands.lastSession(),
+
+  listSessions: (from, to) => commands.listSessions({ from, to }),
+  updateSession: (id, edit) => commands.updateSession(id, edit),
+  addSession: (session) => commands.addSession(session),
+  setSessionDeleted: (id, deleted) => commands.setSessionDeleted(id, deleted).then(() => {}),
 
   categories: () => commands.listCategories(),
   createCategory: (t, c) => commands.createCategory(t, c),

@@ -17,7 +17,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 momentum-core = { path = "../../../crates/momentum-core", features = ["specta"] }
-momentum-store = { path = "../../../crates/momentum-store" }
+momentum-store = { path = "../../../crates/momentum-store", features = ["specta"] }
 tauri = { version = "2", features = ["macos-private-api"] }
 tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
 specta = { version = "=2.0.0-rc.28", features = ["derive"] }
@@ -31,6 +31,7 @@ tokio = { version = "1", features = ["sync", "time", "macros"] }
 jiff = "1"
 tauri-plugin-notification = "2"
 uuid = "1"
+tauri-plugin-window-state = "2"
 
 [features]
 # Passed by the Tauri CLI for production builds.

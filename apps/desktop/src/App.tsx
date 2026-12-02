@@ -1,17 +1,49 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BarChart3, Moon, Monitor, Play, Settings, Sun, Volume2, VolumeX } from "lucide-react";
+import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
+import {
+  BarChart3,
+  Moon,
+  Monitor,
+  PanelRightClose,
+  PanelRightOpen,
+  Play,
+  Settings,
+  Sun,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { TitleBar } from "@/components/TitleBar";
+import { CalendarPanel } from "@/features/calendar/CalendarPanel";
 import { TimerPanel } from "@/features/timer/TimerPanel";
 import { useAppStore, type ThemePreference } from "@/stores/app";
 import { useTimerStore } from "@/stores/timer";
-import { ipc, type SoundSettings } from "@/lib/ipc";
+import { inTauri, ipc, type SoundSettings } from "@/lib/ipc";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 
 export function App() {
   const { t } = useTranslation();
-  const { info, prefs, load, setTheme, setLanguage } = useAppStore();
+  const { info, prefs, load, setTheme, setLanguage, setCalendarCollapsed } = useAppStore();
   const initTimer = useTimerStore((s) => s.init);
+  const collapsed = prefs.calendarCollapsed;
+
+  const toggleCalendar = useCallback(() => {
+    const next = !useAppStore.getState().prefs.calendarCollapsed;
+    void setCalendarCollapsed(next);
+    void resizeForCalendar(next);
+  }, [setCalendarCollapsed]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // `code` keeps the shortcut on layouts where "\\" needs AltGr (e.g. AZERTY).
+      if ((e.ctrlKey || e.metaKey) && (e.key === "\\" || e.code === "Backslash")) {
+        e.preventDefault();
+        toggleCalendar();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggleCalendar]);
 
   useEffect(() => {
     let cleanup: (() => void) | undefined;
@@ -25,46 +57,110 @@ export function App() {
     <div className="flex h-full flex-col bg-app">
       <TitleBar platform={info?.platform ?? "web"} />
 
-      <TimerPanel />
-
-      <footer className="flex items-center justify-between gap-4 px-5 pb-4">
-        <div className="flex w-48 items-center gap-2">
-          <ThemeSwitch value={prefs.theme} onChange={(v) => void setTheme(v)} />
-          <SoundToggle />
-        </div>
-
-        <nav
-          aria-label="toolbar"
-          className="flex items-center gap-1 rounded-full border border-line bg-panel p-1"
+      <div className="flex min-h-0 flex-1">
+        <div
+          className={`relative flex min-w-0 flex-col ${
+            collapsed
+              ? "flex-1"
+              : "flex-1 min-[820px]:w-[clamp(400px,42%,560px)] min-[820px]:flex-none"
+          }`}
         >
-          <ToolbarIcon label={t("toolbar.analytics")}>
-            <BarChart3 size={16} strokeWidth={1.5} />
-          </ToolbarIcon>
-          <ToolbarIcon label={t("toolbar.miniPlayer")}>
-            <Play size={16} strokeWidth={1.5} />
-          </ToolbarIcon>
-          <ToolbarIcon label={t("toolbar.settings")}>
-            <Settings size={16} strokeWidth={1.5} />
-          </ToolbarIcon>
-        </nav>
-
-        <div className="flex w-48 justify-end">
-          <select
-            aria-label={t("language.label")}
-            className="h-8 rounded-full border border-line bg-card px-3 text-xs text-2"
-            value={prefs.language ?? ""}
-            onChange={(e) => void setLanguage(e.target.value || null)}
+          <button
+            type="button"
+            onClick={toggleCalendar}
+            className="absolute top-0 right-3 z-20 hidden size-8 items-center justify-center rounded-full text-3 transition-colors hover:bg-hover hover:text-1 min-[820px]:flex"
+            aria-label={collapsed ? t("window.showCalendar") : t("window.hideCalendar")}
+            title={`${collapsed ? t("window.showCalendar") : t("window.hideCalendar")} (Ctrl+\\)`}
+            aria-expanded={!collapsed}
           >
-            <option value="">{t("language.system")}</option>
-            {SUPPORTED_LANGUAGES.map((l) => (
-              <option key={l} value={l}>
-                {t(`language.names.${l}`)}
-              </option>
-            ))}
-          </select>
+            {collapsed ? (
+              <PanelRightOpen size={16} strokeWidth={1.5} />
+            ) : (
+              <PanelRightClose size={16} strokeWidth={1.5} />
+            )}
+          </button>
+          <TimerPanel />
+          <Footer
+            theme={prefs.theme}
+            language={prefs.language ?? null}
+            onTheme={(v) => void setTheme(v)}
+            onLanguage={(v) => void setLanguage(v)}
+          />
         </div>
-      </footer>
+        {!collapsed && (
+          <div className="hidden min-w-0 flex-1 pb-4 min-[820px]:flex">
+            <CalendarPanel />
+          </div>
+        )}
+      </div>
     </div>
+  );
+}
+
+/** Shrinks the window to the timer when the calendar is hidden, grows it back when shown. */
+async function resizeForCalendar(collapsed: boolean) {
+  if (!inTauri) return;
+  try {
+    const win = getCurrentWindow();
+    if (await win.isMaximized()) return;
+    const size = (await win.innerSize()).toLogical(await win.scaleFactor());
+    if (collapsed && size.width > 600) await win.setSize(new LogicalSize(480, size.height));
+    else if (!collapsed && size.width < 960) await win.setSize(new LogicalSize(1120, size.height));
+  } catch (e) {
+    console.warn("could not resize the window", e);
+  }
+}
+
+function Footer({
+  theme,
+  language,
+  onTheme,
+  onLanguage,
+}: {
+  theme: ThemePreference;
+  language: string | null;
+  onTheme: (v: ThemePreference) => void;
+  onLanguage: (v: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <footer className="flex items-center justify-between gap-4 px-5 pb-4">
+      <div className="flex w-48 items-center gap-2">
+        <ThemeSwitch value={theme} onChange={onTheme} />
+        <SoundToggle />
+      </div>
+
+      <nav
+        aria-label="toolbar"
+        className="flex items-center gap-1 rounded-full border border-line bg-panel p-1"
+      >
+        <ToolbarIcon label={t("toolbar.analytics")}>
+          <BarChart3 size={16} strokeWidth={1.5} />
+        </ToolbarIcon>
+        <ToolbarIcon label={t("toolbar.miniPlayer")}>
+          <Play size={16} strokeWidth={1.5} />
+        </ToolbarIcon>
+        <ToolbarIcon label={t("toolbar.settings")}>
+          <Settings size={16} strokeWidth={1.5} />
+        </ToolbarIcon>
+      </nav>
+
+      <div className="flex w-48 justify-end">
+        <select
+          aria-label={t("language.label")}
+          className="h-8 rounded-full border border-line bg-card px-3 text-xs text-2"
+          value={language ?? ""}
+          onChange={(e) => onLanguage(e.target.value || null)}
+        >
+          <option value="">{t("language.system")}</option>
+          {SUPPORTED_LANGUAGES.map((l) => (
+            <option key={l} value={l}>
+              {t(`language.names.${l}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+    </footer>
   );
 }
 

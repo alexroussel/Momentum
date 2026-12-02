@@ -109,7 +109,9 @@
     "minimize": "Minimize",
     "maximize": "Maximize",
     "restore": "Restore",
-    "close": "Close"
+    "close": "Close",
+    "hideCalendar": "Hide calendar",
+    "showCalendar": "Show calendar"
   },
   "appearance": {
     "theme": "Theme",
@@ -137,5 +139,41 @@
   },
   "status": {
     "schema": "DB v{{version}}"
+  },
+  "calendar": {
+    "title": "Day calendar",
+    "week": "Week",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "today": "Today",
+    "focus": "focus",
+    "statsLabel": "{{focused}} focused, {{neutral}} neutral, {{distracted}} distracted, {{total}} of focus",
+    "split": "Focus time by category",
+    "noCategory": "No category",
+    "timeline": "Timeline",
+    "inProgress": "in progress",
+    "hasNotes": "Has notes",
+    "addSession": "Add a session",
+    "editSession": "Edit session",
+    "close": "Close",
+    "kind": "Kind",
+    "kinds": {
+      "focus": "Focus",
+      "break": "Break"
+    },
+    "start": "Start",
+    "end": "End",
+    "duration": "Duration {{duration}}",
+    "paused": "{{duration}} paused",
+    "mood": "Mood",
+    "notes": "Notes",
+    "save": "Save",
+    "add": "Add",
+    "cancel": "Cancel",
+    "delete": "Delete session",
+    "deleted": "Session deleted",
+    "errors": {
+      "tooShort": "A session lasts at least one minute."
+    }
   }
 }

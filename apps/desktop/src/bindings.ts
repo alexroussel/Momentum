@@ -23,6 +23,12 @@ export const commands = {
 	getTodaySummary: (options?: InvokeOptions) => __TAURI_INVOKE<TodaySummary>("get_today_summary", undefined, options),
 	intentSuggestions: (query: string, categoryId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<IntentSuggestionDto_Serialize[]>("intent_suggestions", { query, categoryId }, options),
 	lastSession: (options?: InvokeOptions) => __TAURI_INVOKE<LastSessionDto_Serialize | null>("last_session", undefined, options),
+	/**  Recorded sessions overlapping the range, oldest first. */
+	listSessions: (range: TimeRange, options?: InvokeOptions) => __TAURI_INVOKE<StoredSession_Serialize[]>("list_sessions", { range }, options),
+	updateSession: (id: string, edit: SessionEdit_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<StoredSession_Serialize>("update_session", { id, edit }, options),
+	addSession: (session: ManualSession_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<StoredSession_Serialize>("add_session", { session }, options),
+	/**  Soft-deletes (`deleted = true`) or restores (undo) a session. */
+	setSessionDeleted: (id: string, deleted: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_session_deleted", { id, deleted }, options),
 	listCategories: (options?: InvokeOptions) => __TAURI_INVOKE<CategoryDto[]>("list_categories", undefined, options),
 	/**  Creates a category. Without a color, picks the first palette color not in use. */
 	createCategory: (title: string, hexColor: string | null, options?: InvokeOptions) => __TAURI_INVOKE<CategoryDto>("create_category", { title, hexColor }, options),
@@ -124,8 +130,39 @@ export type LastSessionDto_Serialize = {
 	plannedSec: number,
 };
 
+/**  A session added by hand from the calendar ("+" button). */
+export type ManualSession = ManualSession_Serialize | ManualSession_Deserialize;
+
+/**  A session added by hand from the calendar ("+" button). */
+export type ManualSession_Deserialize = {
+	kind: SessionKind,
+	intent: string,
+	categoryId?: string | null,
+	mood?: Mood | null,
+	notesMd: string,
+	startedAt: number,
+	endedAt: number,
+};
+
+/**  A session added by hand from the calendar ("+" button). */
+export type ManualSession_Serialize = {
+	kind: SessionKind,
+	intent: string,
+	categoryId: string | null,
+	mood: Mood | null,
+	notesMd: string,
+	startedAt: number,
+	endedAt: number,
+};
+
 /**  Self-reported mood chosen on the reflection screen. */
 export type Mood = "distracted" | "neutral" | "focused";
+
+/**  A pause inside a recorded session (absolute ms). */
+export type PauseSpan = {
+	startedAt: number,
+	endedAt: number,
+};
 
 export type Phase = "idle" | "breathing" | "focus" | "focusOvertime" | "paused" | "reflection" | "break" | "breakOvertime";
 
@@ -135,12 +172,16 @@ export type Preferences_Deserialize = {
 	theme: Theme,
 	/**  BCP 47 language tag, `None` = follow the OS. */
 	language?: string | null,
+	/**  The day calendar panel is collapsed (compact, timer-only window). */
+	calendarCollapsed?: boolean,
 };
 
 export type Preferences_Serialize = {
 	theme: Theme,
 	/**  BCP 47 language tag, `None` = follow the OS. */
 	language: string | null,
+	/**  The day calendar panel is collapsed (compact, timer-only window). */
+	calendarCollapsed: boolean,
 };
 
 export type ReflectionInput = ReflectionInput_Serialize | ReflectionInput_Deserialize;
@@ -197,8 +238,34 @@ export type RunSnapshot_Serialize = {
 	endedAt: number | null,
 };
 
+/**  The editable fields of a session (the detail panel always sends all of them). */
+export type SessionEdit = SessionEdit_Serialize | SessionEdit_Deserialize;
+
+/**  The editable fields of a session (the detail panel always sends all of them). */
+export type SessionEdit_Deserialize = {
+	intent: string,
+	categoryId?: string | null,
+	mood?: Mood | null,
+	notesMd: string,
+	startedAt: number,
+	endedAt: number,
+};
+
+/**  The editable fields of a session (the detail panel always sends all of them). */
+export type SessionEdit_Serialize = {
+	intent: string,
+	categoryId: string | null,
+	mood: Mood | null,
+	notesMd: string,
+	startedAt: number,
+	endedAt: number,
+};
+
 /**  What a recorded session was. */
 export type SessionKind = "focus" | "break" | "long_break";
+
+/**  How a session ended (names follow the Session export format for compatibility). */
+export type SessionResult = "fullFocus" | "partialFocus" | "endEarly" | "abandoned";
 
 /**  A session was recorded: refresh daily goal, suggestions, last session. */
 export type SessionsChanged = null;
@@ -241,8 +308,53 @@ export type StartRequest_Serialize = {
 	sourceTaskRef: string | null,
 };
 
+/**  A recorded session with its pauses, as the calendar shows it. */
+export type StoredSession = StoredSession_Serialize | StoredSession_Deserialize;
+
+/**  A recorded session with its pauses, as the calendar shows it. */
+export type StoredSession_Deserialize = {
+	id: string,
+	kind: SessionKind,
+	result?: SessionResult | null,
+	intent: string,
+	categoryId?: string | null,
+	plannedSec: number,
+	startedAt: number,
+	endedAt: number,
+	focusSec: number,
+	pauseSec: number,
+	overtimeSec: number,
+	mood?: Mood | null,
+	notesMd: string,
+	pauses: PauseSpan[],
+};
+
+/**  A recorded session with its pauses, as the calendar shows it. */
+export type StoredSession_Serialize = {
+	id: string,
+	kind: SessionKind,
+	result: SessionResult | null,
+	intent: string,
+	categoryId: string | null,
+	plannedSec: number,
+	startedAt: number,
+	endedAt: number,
+	focusSec: number,
+	pauseSec: number,
+	overtimeSec: number,
+	mood: Mood | null,
+	notesMd: string,
+	pauses: PauseSpan[],
+};
+
 /**  UI theme preference. */
 export type Theme = "dark" | "light" | "system";
+
+/**  A half-open time range `[from, to)` in Unix milliseconds. */
+export type TimeRange = {
+	from: number,
+	to: number,
+};
 
 /**  Full timer state after any change; the UI animates from its absolute timestamps. */
 export type TimerChanged = TimerChanged_Serialize | TimerChanged_Deserialize;

@@ -185,7 +185,7 @@ export function Dial({
     <svg
       ref={svgRef}
       viewBox={`0 0 ${SIZE} ${SIZE}`}
-      style={{ width: "clamp(180px, calc(100vh - 530px), 340px)" }}
+      style={{ width: "clamp(170px, calc(100vh - 560px), 340px)" }}
       className={`dial aspect-square shrink-0 touch-none outline-none select-none ${
         interactive ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""
       }`}

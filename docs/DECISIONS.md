@@ -163,3 +163,22 @@ Format: context → options → decision → consequences. All ADRs below were a
   otherwise `endEarly`. `abandoned` sessions are recorded but excluded from goals and stats.
 - Reflection gets a keyboard toggle (`B`) for "start break", so focus → reflection → break works without the mouse
   even when auto-break is off.
+
+## ADR-029 — Window size and position via tauri-plugin-window-state
+- The official plugin restores size, position and maximized state per window; no custom code to keep in sync
+  with three platforms. It is disabled in `--smoke-test` runs so CI never reads or writes a saved state.
+- Collapsing the calendar is an app preference (`window.calendarCollapsed`); the frontend resizes the window to
+  ~480 px wide when collapsing and back to 1120 px when expanding (never while maximized).
+
+## ADR-030 — Editing recorded sessions from the calendar
+- **Move** (start and end shifted by the same amount) carries the pause intervals along. **Resize** clips pauses
+  to the new span (soft-deleting the empty ones). Focus, pause and overtime durations are recomputed, and the
+  result of a non-abandoned focus session is re-classified against its planned time (ADR-028).
+- A session cannot end more than a minute in the future (records, not plans) nor last more than 24 h.
+- Moves snap the *offset* to 15 minutes (exact times are kept), resizes snap the edge to the quarter hour;
+  Alt switches to 1-minute precision. Unchanged time fields in the detail sheet keep their exact seconds.
+- Deleting is a soft delete with a 5-second undo; sync-ready columns stay intact.
+
+## ADR-031 — `momentum-store` exports its own TypeScript types
+- The store crate gets an optional `specta` feature (like `momentum-core`), so calendar types (`StoredSession`,
+  `SessionEdit`, `ManualSession`) are returned by commands as-is instead of being mirrored by DTOs.

@@ -99,3 +99,20 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Live session block in the calendar: diagonal hatching that drifts (DESIGN §4.2). */
+.hatch-live {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklch, var(--block) 55%, transparent) 0 6px,
+    color-mix(in oklch, var(--block) 22%, transparent) 6px 12px
+  );
+  background-size: 17px 17px;
+  animation: hatch-drift 1.2s linear infinite;
+}
+
+@keyframes hatch-drift {
+  to {
+    background-position: 17px 0;
+  }
+}

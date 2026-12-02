@@ -109,7 +109,9 @@
     "minimize": "Réduire",
     "maximize": "Agrandir",
     "restore": "Restaurer",
-    "close": "Fermer"
+    "close": "Fermer",
+    "hideCalendar": "Masquer le calendrier",
+    "showCalendar": "Afficher le calendrier"
   },
   "appearance": {
     "theme": "Thème",
@@ -137,5 +139,41 @@
   },
   "status": {
     "schema": "BD v{{version}}"
+  },
+  "calendar": {
+    "title": "Calendrier du jour",
+    "week": "Semaine",
+    "prevWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "today": "Aujourd'hui",
+    "focus": "focus",
+    "statsLabel": "{{focused}} concentré, {{neutral}} neutre, {{distracted}} distrait, {{total}} de focus",
+    "split": "Temps de focus par catégorie",
+    "noCategory": "Sans catégorie",
+    "timeline": "Chronologie",
+    "inProgress": "en cours",
+    "hasNotes": "Contient des notes",
+    "addSession": "Ajouter une session",
+    "editSession": "Modifier la session",
+    "close": "Fermer",
+    "kind": "Type",
+    "kinds": {
+      "focus": "Focus",
+      "break": "Pause"
+    },
+    "start": "Début",
+    "end": "Fin",
+    "duration": "Durée {{duration}}",
+    "paused": "{{duration}} en pause",
+    "mood": "Humeur",
+    "notes": "Notes",
+    "save": "Enregistrer",
+    "add": "Ajouter",
+    "cancel": "Annuler",
+    "delete": "Supprimer la session",
+    "deleted": "Session supprimée",
+    "errors": {
+      "tooShort": "Une session dure au moins une minute."
+    }
   }
 }

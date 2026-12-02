@@ -2,14 +2,20 @@
  * In-memory backend for running the UI in a plain browser (dev preview, tests, screenshots).
  * It mirrors the Rust timer closely enough for the UI, but the Rust engine is the reference:
  * reminders, persistence and edge cases are only implemented there.
+ * Add `?demo` to the URL to start with a plausible day of sessions.
  */
 import type {
   Backend,
   CategoryDto,
   IntentSuggestion,
   LastSession,
+  ManualSession,
+  Mood,
   Preferences,
+  SessionEdit,
+  SessionResult,
   SoundSettings,
+  StoredSession,
   TimerCommand,
   TimerConfig,
   TimerEvent,
@@ -19,7 +25,14 @@ import type {
 type RunState = NonNullable<TimerSnapshot["run"]> & { pauses: { start: number; end?: number }[] };
 
 const SEC = 1000;
+const MIN = 60 * SEC;
 const PALETTE = ["#E5484D", "#7C3AED", "#14B8A6", "#F59E0B", "#3B82F6", "#22C55E"];
+
+function classify(focusMs: number, plannedMs: number): SessionResult {
+  if (focusMs >= plannedMs) return "fullFocus";
+  if (focusMs * 2 >= plannedMs) return "partialFocus";
+  return "endEarly";
+}
 
 export function createMockBackend(): Backend {
   const config: TimerConfig = {
@@ -35,20 +48,21 @@ export function createMockBackend(): Backend {
     tooLongAfterSec: 600,
     dailyGoal: 8,
   };
-  let prefs: Preferences = { theme: "dark", language: null };
+  let prefs: Preferences = { theme: "dark", language: null, calendarCollapsed: false };
   let sounds: SoundSettings = { enabled: true, volume: 0.6, dialTicks: true };
   let categories: CategoryDto[] = [
     { id: "focus", title: "Focus", hexColor: "#E5484D", archived: false, position: 0 },
   ];
   const history: { intent: string; categoryId: string | null; at: number; plannedSec: number }[] =
     [];
+  let sessions: StoredSession[] = [];
+  const trash = new Map<string, StoredSession>();
   let phase: TimerSnapshot["phase"] = "idle";
   let pausedFrom: TimerSnapshot["phase"] | null = null;
   let run: RunState | null = null;
   let endedAt: number | null = null;
   let reflectionStartedAt = 0;
   let focusStreak = 0;
-  let todayCount = 0;
   let undo: { expiresAt: number; restore: () => void } | null = null;
 
   const timerListeners = new Set<(s: TimerSnapshot) => void>();
@@ -58,6 +72,7 @@ export function createMockBackend(): Backend {
   const pausedMs = (r: RunState, now: number) =>
     r.pauses.reduce((sum, p) => sum + ((p.end ?? now) - p.start), 0);
   const elapsed = (r: RunState, now: number) => Math.max(0, now - r.startedAt - pausedMs(r, now));
+  const notifySessions = () => sessionListeners.forEach((cb) => cb());
 
   function snapshot(): TimerSnapshot {
     const now = Date.now();
@@ -110,18 +125,108 @@ export function createMockBackend(): Backend {
     phase = kind === "focus" ? (breathing ? "breathing" : "focus") : "break";
   }
 
-  function record() {
-    if (run?.kind === "focus") {
+  /** Stores the current run as a finished session (focus or break). */
+  function record(mood: Mood | null = null, notesMd = "") {
+    if (!run) return;
+    const end = endedAt ?? Date.now();
+    const focusMs = elapsed(run, end);
+    sessions.push({
+      id: run.id,
+      kind: run.kind,
+      result: run.kind === "focus" ? classify(focusMs, run.plannedMs) : "fullFocus",
+      intent: run.intent,
+      categoryId: run.categoryId,
+      plannedSec: Math.round(run.plannedMs / SEC),
+      startedAt: Math.min(run.startedAt, end),
+      endedAt: end,
+      focusSec: Math.floor(focusMs / SEC),
+      pauseSec: Math.floor(pausedMs(run, end) / SEC),
+      overtimeSec: Math.floor(Math.max(0, focusMs - run.plannedMs) / SEC),
+      mood,
+      notesMd,
+      pauses: run.pauses.map((p) => ({ startedAt: p.start, endedAt: p.end ?? end })),
+    });
+    if (run.kind === "focus") {
       history.unshift({
         intent: run.intent,
         categoryId: run.categoryId,
         at: Date.now(),
         plannedSec: run.plannedMs / SEC,
       });
-      todayCount++;
       focusStreak++;
-      sessionListeners.forEach((cb) => cb());
     }
+    notifySessions();
+  }
+
+  function todayCount() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return sessions.filter(
+      (x) => x.kind === "focus" && x.result !== "abandoned" && x.startedAt >= d.getTime(),
+    ).length;
+  }
+
+  function recompute(x: StoredSession): StoredSession {
+    const pauseMs = x.pauses.reduce((sum, p) => sum + (p.endedAt - p.startedAt), 0);
+    const focusMs = Math.max(0, x.endedAt - x.startedAt - pauseMs);
+    const keep = x.kind !== "focus" || x.result === "abandoned";
+    return {
+      ...x,
+      result: keep ? x.result : classify(focusMs, x.plannedSec * SEC),
+      focusSec: Math.floor(focusMs / SEC),
+      pauseSec: Math.floor(pauseMs / SEC),
+      overtimeSec: Math.max(0, Math.floor(focusMs / SEC) - x.plannedSec),
+    };
+  }
+
+  function validateSpan(start: number, end: number) {
+    if (end <= start) throw new Error("a session must end after it starts");
+    if (end - start > 24 * 60 * MIN) throw new Error("a session cannot last more than 24 hours");
+    if (end > Date.now() + MIN) throw new Error("a session cannot end in the future");
+  }
+
+  /** A plausible morning for previews and screenshots. */
+  function seedDemo() {
+    categories = [
+      { id: "focus", title: "Deep work", hexColor: "#E5484D", archived: false, position: 0 },
+      { id: "code", title: "Code review", hexColor: "#3B82F6", archived: false, position: 1 },
+      { id: "write", title: "Writing", hexColor: "#14B8A6", archived: false, position: 2 },
+    ];
+    const plan: [string, string, number, number, Mood | null, string][] = [
+      ["Redesign the onboarding flow", "focus", 50, 8, "focused", "Wireframes done."],
+      ["Review PR #42", "code", 25, 5, "neutral", ""],
+      ["Write release notes", "write", 40, 10, "focused", ""],
+      ["Inbox zero", "focus", 20, 0, "distracted", ""],
+    ];
+    const total = plan.reduce((sum, p) => sum + p[2] + p[3], 0);
+    let t = Date.now() - (total + 30) * MIN;
+    const block = (kind: StoredSession["kind"], len: number): StoredSession => ({
+      id: crypto.randomUUID(),
+      kind,
+      result: "fullFocus",
+      intent: "",
+      categoryId: null,
+      plannedSec: len * 60,
+      startedAt: t,
+      endedAt: t + len * MIN,
+      focusSec: len * 60,
+      pauseSec: 0,
+      overtimeSec: 0,
+      mood: null,
+      notesMd: "",
+      pauses: [],
+    });
+    for (const [intent, categoryId, len, brk, mood, notesMd] of plan) {
+      sessions.push({ ...block("focus", len), intent, categoryId, mood, notesMd });
+      history.unshift({ intent, categoryId, at: t, plannedSec: len * 60 });
+      t += len * MIN;
+      if (brk) sessions.push(block("break", brk));
+      t += brk * MIN;
+    }
+  }
+
+  if (typeof location !== "undefined" && new URLSearchParams(location.search).has("demo")) {
+    seedDemo();
   }
 
   function beginBreak() {
@@ -237,6 +342,7 @@ export function createMockBackend(): Backend {
         if (phase === "reflection")
           return command({ type: "validate", notesMd: "", startBreak: true });
         if (run?.kind === "focus") {
+          run.pauses.forEach((p) => (p.end ??= now));
           record();
           run = null;
           pausedFrom = null;
@@ -248,7 +354,7 @@ export function createMockBackend(): Backend {
         if (phase !== "reflection" || !run) return fail();
         if (cmd.intent) run.intent = cmd.intent;
         if (cmd.categoryId) run.categoryId = cmd.categoryId;
-        record();
+        record(cmd.mood ?? null, cmd.notesMd ?? "");
         run = null;
         endedAt = null;
         phase = "idle";
@@ -260,6 +366,8 @@ export function createMockBackend(): Backend {
       }
       case "endBreak":
         if (!run || run.kind === "focus") return fail();
+        run.pauses.forEach((p) => (p.end ??= now));
+        record();
         run = null;
         pausedFrom = null;
         phase = "idle";
@@ -286,7 +394,7 @@ export function createMockBackend(): Backend {
     command,
     timerConfig: async () => config,
     setTimerConfig: async (c) => Object.assign(config, c),
-    todaySummary: async () => ({ focusSessions: todayCount, dailyGoal: config.dailyGoal }),
+    todaySummary: async () => ({ focusSessions: todayCount(), dailyGoal: config.dailyGoal }),
     intentSuggestions: async (query, categoryId) => {
       const seen = new Map<string, IntentSuggestion>();
       for (const h of history) {
@@ -312,6 +420,79 @@ export function createMockBackend(): Backend {
             plannedSec: history[0].plannedSec,
           }
         : null,
+
+    listSessions: async (from, to) =>
+      sessions
+        .filter((x) => x.startedAt < to && x.endedAt > from)
+        .sort((a, b) => a.startedAt - b.startedAt)
+        .map((x) => ({ ...x, pauses: [...x.pauses] })),
+    updateSession: async (id, edit: SessionEdit) => {
+      const cur = sessions.find((x) => x.id === id);
+      if (!cur) throw new Error("session not found");
+      validateSpan(edit.startedAt, edit.endedAt);
+      const shiftStart = edit.startedAt - cur.startedAt;
+      const shiftEnd = edit.endedAt - cur.endedAt;
+      const pauses =
+        shiftStart === shiftEnd
+          ? cur.pauses.map((p) => ({
+              startedAt: p.startedAt + shiftStart,
+              endedAt: p.endedAt + shiftStart,
+            }))
+          : cur.pauses
+              .map((p) => ({
+                startedAt: Math.max(p.startedAt, edit.startedAt),
+                endedAt: Math.min(p.endedAt, edit.endedAt),
+              }))
+              .filter((p) => p.endedAt > p.startedAt);
+      const next = recompute({
+        ...cur,
+        intent: edit.intent.trim(),
+        categoryId: edit.categoryId ?? null,
+        mood: edit.mood ?? null,
+        notesMd: edit.notesMd,
+        startedAt: edit.startedAt,
+        endedAt: edit.endedAt,
+        pauses,
+      });
+      sessions = sessions.map((x) => (x.id === id ? next : x));
+      notifySessions();
+      return next;
+    },
+    addSession: async (m: ManualSession) => {
+      validateSpan(m.startedAt, m.endedAt);
+      const sec = Math.floor((m.endedAt - m.startedAt) / SEC);
+      const added: StoredSession = {
+        id: crypto.randomUUID(),
+        kind: m.kind,
+        result: "fullFocus",
+        intent: m.intent.trim(),
+        categoryId: m.categoryId ?? null,
+        plannedSec: sec,
+        startedAt: m.startedAt,
+        endedAt: m.endedAt,
+        focusSec: sec,
+        pauseSec: 0,
+        overtimeSec: 0,
+        mood: m.mood ?? null,
+        notesMd: m.notesMd,
+        pauses: [],
+      };
+      sessions.push(added);
+      notifySessions();
+      return added;
+    },
+    setSessionDeleted: async (id, deleted) => {
+      if (deleted) {
+        const gone = sessions.find((x) => x.id === id);
+        if (gone) trash.set(id, gone);
+        sessions = sessions.filter((x) => x.id !== id);
+      } else {
+        const back = trash.get(id);
+        if (back) sessions.push(back);
+        trash.delete(id);
+      }
+      notifySessions();
+    },
 
     categories: async () => categories.filter(Boolean),
     createCategory: async (title, hexColor) => {

@@ -7,3 +7,8 @@ class ResizeObserverStub {
   disconnect() {}
 }
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
+
+// Vitest runs without globals, so Testing Library can't register its own cleanup.
+import { afterEach } from "vitest";
+import { cleanup } from "@testing-library/react";
+afterEach(() => cleanup());

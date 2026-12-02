@@ -1,8 +1,43 @@
 # Progress
 
-## Current phase: 2 — Core timer
+## Current phase: 3 — Dual panel & day calendar
 
 ### Done
+- Home window is now two panels: the timer on the left, the day calendar on the right. The calendar collapses
+  to a timer-only window (button or `Ctrl/⌘+\`), which also shrinks/grows the window; the collapsed state is a
+  preference and the window size/position are restored by `tauri-plugin-window-state`.
+- Week strip (locale-aware first weekday, today highlighted, dot on days with focus, ←/→ weeks, "Today").
+- Day header: full date, mono stats line (`↑ → ↓` mood counts + total focus, live session included) and a split
+  bar of focus time by category.
+- 24 h timeline: hour grid, session blocks in their category color (intent, duration, notes icon, pauses as
+  lighter bands), break blocks, abandoned sessions dimmed, overlapping blocks side by side, live session as an
+  animated hatched block, now-line with the time.
+- Editing: drag to move (15-min steps, Alt = 1 min), drag edges to resize (snapped to the quarter hour), never
+  past "now"; keyboard: Enter opens, ↑/↓ moves (Shift = 1 min), Delete deletes. Optimistic updates, reverted if
+  the backend refuses.
+- Detail sheet: intention, category, start/end, mood, notes, delete (undo toast + `Ctrl/⌘+Z`). The same sheet adds
+  a session by hand from the "+" button (focus or break) or by double-clicking an empty slot.
+- Store/commands: `list_sessions`, `update_session` (moves carry pauses, resizes clip them; durations, overtime
+  and result recomputed), `add_session`, `set_session_deleted` (soft delete / restore).
+
+### Verified locally (Windows 11 x64)
+- Rust: 36 tests, clippy `-D warnings`, fmt: green.
+- Frontend: 36 Vitest tests (layout/stats unit tests, add → edit → delete → undo, collapse), ESLint, typecheck,
+  locale check: green.
+- Production build: smoke test ok; a normal launch writes the window state next to the database.
+- Checked in the browser preview with demo data (`?demo`): dark and light themes, drag/resize, sheet, live block.
+
+### Not yet verified
+- Drag and drop with a real mouse inside the Tauri window on macOS/Linux (checked in Chromium only).
+- External calendar events in the timeline arrive with the integrations (phase 7).
+
+### Next — Phase 4
+- Journal & analytics: demo-data generator, day/week/month views, sparklines, 24 h barcode, KPI cards with deltas,
+  histograms, donut, heatmap, filters, full-text search, CSV/JSON export/import, backups.
+
+## Phase 2 — Core timer (done)
+
+#### Done
 - `momentum-core::timer`: pure state machine (idle → breathing → focus ⇄ paused → overtime → reflection →
   break → overtime → idle) driven by commands and absolute timestamps; emits events (session/break start, pause,
   planned reached, too long, presence chime, pre-end warning, …) and session records. 5-second undo window.
@@ -21,23 +56,23 @@
   (suppressed while the window is focused, except "went too long").
 - Browser mock backend so the UI runs (and is tested) without Tauri.
 
-### Verified locally (Windows 11 x64)
+#### Verified locally (Windows 11 x64)
 - Rust: 31 tests (incl. a proptest on timer invariants), clippy `-D warnings`, fmt: green.
 - Frontend: 27 Vitest tests incl. an end-to-end keyboard flow (focus → reflection → break → focus without the
   mouse); ESLint, typecheck, locale check: green.
 - Production build smoke test: ok in < 1 s.
 - Keyboard flow and layout at 760×820 checked visually in the browser preview.
 
-### Verified in CI (runs 46776148053 / 46776147891)
+#### Verified in CI (runs 46776148053 / 46776147891)
 - Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows x64/ARM64,
   Linux x64/ARM64).
 
-### Not yet verified
+#### Not yet verified
 - Restart/sleep survival is covered by store + engine tests (save/load + tick on launch), not by a manual
   sleep/resume on real hardware.
 - Sound output and notifications on macOS/Linux (CI has no audio device).
 
-### Next — Phase 3
+#### Next (done in phase 3)
 - Dual panel & day calendar: week strip, day stats, category split bar, vertical timeline with live block and
   now-line, drag/resize edit, detail panel, manual add, collapsible panel, window size/position memory.
 

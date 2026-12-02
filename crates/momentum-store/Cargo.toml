@@ -7,6 +7,10 @@ license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 
+[features]
+default = []
+specta = ["dep:specta", "momentum-core/specta"]
+
 [dependencies]
 momentum-core = { path = "../momentum-core" }
 rusqlite = { version = "0.43", features = ["bundled"] }
@@ -14,6 +18,7 @@ rusqlite_migration = "2.9"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+specta = { version = "=2.0.0-rc.28", features = ["derive"], optional = true }
 
 [dev-dependencies]
 tempfile = "3"

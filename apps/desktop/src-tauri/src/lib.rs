@@ -30,6 +30,10 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::get_today_summary,
             commands::intent_suggestions,
             commands::last_session,
+            commands::list_sessions,
+            commands::update_session,
+            commands::add_session,
+            commands::set_session_deleted,
             commands::list_categories,
             commands::create_category,
             commands::update_category,
@@ -51,9 +55,13 @@ pub fn run() {
     let smoke_test = std::env::args().any(|a| a == "--smoke-test");
     let builder = specta_builder();
 
-    tauri::Builder::default()
-        .plugin(tauri_plugin_notification::init())
-        .invoke_handler(builder.invoke_handler())
+    let mut app = tauri::Builder::default().plugin(tauri_plugin_notification::init());
+    if !smoke_test {
+        // Remembers the window size and position (DESIGN §4.1); off in smoke tests so CI runs
+        // never depend on, or overwrite, a saved state.
+        app = app.plugin(tauri_plugin_window_state::Builder::default().build());
+    }
+    app.invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app);
             let state = AppState::init(app.handle(), smoke_test)?;

@@ -1,11 +1,13 @@
 //! SQLite persistence for Momentum.
 
 mod categories;
+mod history;
 mod migrations;
 mod sessions;
 mod settings;
 
 pub use categories::Category;
+pub use history::{ManualSession, PauseSpan, SessionEdit, StoredSession, MAX_SESSION_MS};
 pub use sessions::{IntentSuggestion, LastSession};
 
 use rusqlite::Connection;

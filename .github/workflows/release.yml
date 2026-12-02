@@ -11,8 +11,32 @@ permissions:
   contents: write
 
 jobs:
+  # One draft for all targets (parallel tauri-action jobs would each create their own).
+  create-release:
+    name: Create draft release
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.draft.outputs.id }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: draft
+        name: Create the draft with the changelog section as notes
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          # The "## [x.y.z] — date" section of CHANGELOG.md, without its heading and link refs.
+          awk -v h="## [$version]" 'index($0, h) == 1 {on = 1; next} on && /^## / {exit} on && !/^\[/ {print}' \
+            CHANGELOG.md > notes.md
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "Momentum $TAG" --notes-file notes.md
+          echo "id=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)" >> "$GITHUB_OUTPUT"
+
   release:
     name: ${{ matrix.name }}
+    needs: create-release
     runs-on: ${{ matrix.runner }}
     env:
       HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
@@ -93,6 +117,13 @@ jobs:
           security import certificate.p12 -k build.keychain -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci build.keychain
           rm certificate.p12
+          # Only now: an empty APPLE_SIGNING_IDENTITY would override the ad-hoc identity ("-").
+          {
+            echo "APPLE_SIGNING_IDENTITY=${{ secrets.APPLE_SIGNING_IDENTITY }}"
+            echo "APPLE_ID=${{ secrets.APPLE_ID }}"
+            echo "APPLE_PASSWORD=${{ secrets.APPLE_PASSWORD }}"
+            echo "APPLE_TEAM_ID=${{ secrets.APPLE_TEAM_ID }}"
+          } >> "$GITHUB_ENV"
 
       - uses: tauri-apps/tauri-action@v0
         env:
@@ -100,17 +131,9 @@ jobs:
           # Updater signature (required for auto-update; see docs/DECISIONS.md ADR-020).
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          # Apple (optional): used by the Tauri bundler when present.
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           projectPath: apps/desktop
-          tagName: ${{ github.ref_name }}
-          releaseName: Momentum ${{ github.ref_name }}
-          releaseDraft: true
-          prerelease: false
+          releaseId: ${{ needs.create-release.outputs.id }}
           args: >-
             --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
             --config src-tauri/tauri.release.conf.json

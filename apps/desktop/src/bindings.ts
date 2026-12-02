@@ -72,11 +72,59 @@ export const commands = {
 	/**  Whether the emergency unblock was used during this run (the reflection preselects "distracted"). */
 	emergencyUsed: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("emergency_used", { runId }, options),
 	openDndSettings: (options?: InvokeOptions) => __TAURI_INVOKE<void>("open_dnd_settings", undefined, options),
+	getIntegrations: (options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("get_integrations", undefined, options),
+	setOauthClients: (clients: OAuthClients_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("set_oauth_clients", { clients }, options),
+	addIcsCalendar: (url: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("add_ics_calendar", { url, name }, options),
+	/**  Browser sign-in (waits for the redirect, up to 5 minutes). */
+	connectCalendarAccount: (kind: AccountKind, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("connect_calendar_account", { kind }, options),
+	accountCalendars: (accountId: string, options?: InvokeOptions) => __TAURI_INVOKE<RemoteCalendar_Serialize[]>("account_calendars", { accountId }, options),
+	addAccountCalendar: (accountId: string, calendar: RemoteCalendar_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("add_account_calendar", { accountId, calendar }, options),
+	updateCalendarSource: (source: CalendarSource_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("update_calendar_source", { source }, options),
+	deleteCalendarSource: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("delete_calendar_source", { id }, options),
+	testCalendar: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<number>("test_calendar", { id }, options),
+	/**  Events of the enabled calendars between two instants (cached a few minutes). */
+	externalEvents: (from: number | null, to: number | null, options?: InvokeOptions) => __TAURI_INVOKE<ExternalEvent_Serialize[]>("external_events", { from, to }, options),
+	exportCalendar: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<number>("export_calendar", { path }, options),
+	/**  Disconnects an account: its secret, its calendars and cached tasks go with it. */
+	removeAccount: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("remove_account", { id }, options),
+	connectSlack: (token: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("connect_slack", { token }, options),
+	testSlack: (accountId: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("test_slack", { accountId }, options),
+	setSlackSettings: (settings: SlackSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("set_slack_settings", { settings }, options),
+	connectTaskAccount: (kind: AccountKind, token: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("connect_task_account", { kind, token }, options),
+	/**  `source` is an account id, `markdown` or `things`; returns the number of open tasks. */
+	testTaskSource: (source: string, options?: InvokeOptions) => __TAURI_INVOKE<number>("test_task_source", { source }, options),
+	setTaskSettings: (settings: TaskSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("set_task_settings", { settings }, options),
+	/**  Open tasks matching the intent being typed (from a cache refreshed in the background). */
+	taskSuggestions: (query: string, options?: InvokeOptions) => __TAURI_INVOKE<Task_Serialize[]>("task_suggestions", { query }, options),
+	setAutomationSettings: (settings: AutomationSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("set_automation_settings", { settings }, options),
+	addWebhook: (event: AutomationEvent, url: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("add_webhook", { event, url }, options),
+	setAutomationEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("set_automation_enabled", { id, enabled }, options),
+	deleteAutomation: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("delete_automation", { id }, options),
+	automationRuns: (options?: InvokeOptions) => __TAURI_INVOKE<AutomationRun_Serialize[]>("automation_runs", undefined, options),
+	/**  Runs the script and webhooks of one event with sample values; returns how many ran. */
+	testAutomation: (event: AutomationEvent, options?: InvokeOptions) => __TAURI_INVOKE<number>("test_automation", { event }, options),
+	writeAutomationTemplate: (event: AutomationEvent, template: Template, arg: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("write_automation_template", { event, template, arg }, options),
+	openScriptsFolder: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_scripts_folder", undefined, options),
+	setTrackerSettings: (settings: TrackerSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("set_tracker_settings", { settings }, options),
+	addTrackerRule: (keyword: string, categoryId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("add_tracker_rule", { keyword, categoryId }, options),
+	deleteTrackerRule: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("delete_tracker_rule", { id }, options),
+	/**  What the prompt window shows (`None` once answered or expired). */
+	trackerPrompt: (options?: InvokeOptions) => __TAURI_INVOKE<TrackerPrompt_Serialize | null>("tracker_prompt", undefined, options),
+	respondTrackerPrompt: (start: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("respond_tracker_prompt", { start }, options),
+	/**  Settings › Window tracker › "Test": shows the prompt for a keyword. */
+	testTrackerPrompt: (keyword: string, categoryId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<void>("test_tracker_prompt", { keyword, categoryId }, options),
+	setAmbientSettings: (settings: AmbientSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("set_ambient_settings", { settings }, options),
+	/**  Plays a track now whatever the phase (Settings), `None` to stop the preview. */
+	previewAmbient: (track: AmbientTrack_Deserialize | null, options?: InvokeOptions) => __TAURI_INVOKE<void>("preview_ambient", { track }, options),
+	/**  Checks that a file decodes and copies it into the app's sounds folder. */
+	importAmbientSound: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("import_ambient_sound", { path }, options),
+	deleteAmbientSound: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<IntegrationsStatus_Serialize>("delete_ambient_sound", { name }, options),
 };
 
 /** Events */
 export const events = {
 	blockerChanged: makeEvent<BlockerChanged, BlockerChanged>("blocker-changed"),
+	integrationsChanged: makeEvent<IntegrationsChanged, IntegrationsChanged>("integrations-changed"),
 	navigate: makeEvent<Navigate_Serialize, Navigate_Deserialize>("navigate"),
 	sessionsChanged: makeEvent<SessionsChanged, SessionsChanged>("sessions-changed"),
 	systemSettingsChanged: makeEvent<SystemSettingsChanged, SystemSettingsChanged>("system-settings-changed"),
@@ -85,6 +133,16 @@ export const events = {
 };
 
 /* Types */
+/**  A connected account. The secret itself lives in the OS keychain under `keyring_ref`. */
+export type Account = {
+	id: string,
+	kind: AccountKind,
+	/**  Workspace / user name shown in Settings. */
+	label: string,
+};
+
+export type AccountKind = "slack" | "todoist" | "linear" | "github" | "google" | "outlook";
+
 export type Action = Action_Serialize | Action_Deserialize;
 
 export type Action_Deserialize = {
@@ -106,6 +164,46 @@ export type Action_Serialize = {
 ({ type: "break" }) & { target?: never } | 
 /**  Finish the focus session (→ reflection) or end the break. */
 ({ type: "finish" }) & { target?: never } | ({ type: "abandon" }) & { target?: never } | { type: "open"; target: View_Serialize } | ({ type: "toggleWindow" }) & { target?: never } | ({ type: "toggleMini" }) & { target?: never } | ({ type: "status" }) & { target?: never } | ({ type: "quit" }) & { target?: never };
+
+export type AmbientSettings = AmbientSettings_Serialize | AmbientSettings_Deserialize;
+
+export type AmbientSettings_Deserialize = {
+	enabled?: boolean,
+	/**  0.0 – 1.0, applied on top of each track's volume. */
+	master?: number | null,
+	focus?: AmbientTrack_Deserialize,
+	overtime?: AmbientTrack_Deserialize,
+	break?: AmbientTrack_Deserialize,
+	breakOvertime?: AmbientTrack_Deserialize,
+	crossfadeSec?: number | null,
+};
+
+export type AmbientSettings_Serialize = {
+	enabled: boolean,
+	/**  0.0 – 1.0, applied on top of each track's volume. */
+	master: number | null,
+	focus: AmbientTrack_Serialize,
+	overtime: AmbientTrack_Serialize,
+	break: AmbientTrack_Serialize,
+	breakOvertime: AmbientTrack_Serialize,
+	crossfadeSec: number | null,
+};
+
+export type AmbientTrack = AmbientTrack_Serialize | AmbientTrack_Deserialize;
+
+export type AmbientTrack_Deserialize = {
+	/**  A built-in id or `file:<name>`; empty = silence. */
+	sound?: string,
+	/**  0.0 – 1.0 */
+	volume?: number | null,
+};
+
+export type AmbientTrack_Serialize = {
+	/**  A built-in id or `file:<name>`; empty = silence. */
+	sound: string,
+	/**  0.0 – 1.0 */
+	volume: number | null,
+};
 
 /**  What happens to a blocked app that comes to the front. */
 export type AppAction = 
@@ -140,6 +238,69 @@ export type AppSupport_Serialize = {
 	quit: boolean,
 	/**  `wayland` when only the degraded process fallback is available. */
 	limitation: string | null,
+};
+
+/**  A webhook (or, later, any per-event action) configured by the user. */
+export type Automation = {
+	id: string,
+	event: AutomationEvent,
+	kind: AutomationKind,
+	target: string,
+	enabled: boolean,
+};
+
+/**  Events scripts and webhooks react to (`<event>.sh`, webhook per event). */
+export type AutomationEvent = "session_start" | "session_pause" | "session_unpause" | "session_went_too_long" | "session_end" | "break_start" | "break_went_too_long" | "break_end" | "stop_working";
+
+export type AutomationKind = "script" | "webhook";
+
+/**  One execution, shown in Settings › Automations. */
+export type AutomationRun = AutomationRun_Serialize | AutomationRun_Deserialize;
+
+/**  One execution, shown in Settings › Automations. */
+export type AutomationRun_Deserialize = {
+	id: string,
+	event: string,
+	/**  Script path or webhook URL. */
+	target: string,
+	startedAt: number | null,
+	durationMs?: number | null,
+	/**  Exit code, or the HTTP status for webhooks; `None` when it could not run. */
+	exitCode?: number | null,
+	ok: boolean,
+	output: string,
+};
+
+/**  One execution, shown in Settings › Automations. */
+export type AutomationRun_Serialize = {
+	id: string,
+	event: string,
+	/**  Script path or webhook URL. */
+	target: string,
+	startedAt: number | null,
+	durationMs: number | null,
+	/**  Exit code, or the HTTP status for webhooks; `None` when it could not run. */
+	exitCode: number | null,
+	ok: boolean,
+	output: string,
+};
+
+export type AutomationSettings = AutomationSettings_Serialize | AutomationSettings_Deserialize;
+
+export type AutomationSettings_Deserialize = {
+	/**  Run `<event>.<ext>` from the scripts folder. */
+	scriptsEnabled?: boolean,
+	/**  `None` = `<app data>/scripts`. */
+	scriptsDir?: string | null,
+	timeoutSec?: number,
+};
+
+export type AutomationSettings_Serialize = {
+	/**  Run `<event>.<ext>` from the scripts folder. */
+	scriptsEnabled: boolean,
+	/**  `None` = `<app data>/scripts`. */
+	scriptsDir: string | null,
+	timeoutSec: number,
 };
 
 export type BackupInfo = {
@@ -231,6 +392,41 @@ export type BlockerStatus_Serialize = {
 	policy: SitePolicy_Serialize,
 };
 
+export type CalendarKind = "ics" | "google" | "outlook";
+
+/**  A calendar shown in the day timeline, and optionally written to. */
+export type CalendarSource = CalendarSource_Serialize | CalendarSource_Deserialize;
+
+/**  A calendar shown in the day timeline, and optionally written to. */
+export type CalendarSource_Deserialize = {
+	id: string,
+	kind: CalendarKind,
+	name: string,
+	color?: string | null,
+	/**  ICS: the subscription URL. Google / Outlook: `<account id>/<calendar id>`. */
+	urlOrAccount: string,
+	enabled: boolean,
+	/**  Create an event for each finished focus session (Google / Outlook). */
+	writeEnabled: boolean,
+	/**  Only write sessions of this category (`None` = all). */
+	categoryId?: string | null,
+};
+
+/**  A calendar shown in the day timeline, and optionally written to. */
+export type CalendarSource_Serialize = {
+	id: string,
+	kind: CalendarKind,
+	name: string,
+	color: string | null,
+	/**  ICS: the subscription URL. Google / Outlook: `<account id>/<calendar id>`. */
+	urlOrAccount: string,
+	enabled: boolean,
+	/**  Create an event for each finished focus session (Google / Outlook). */
+	writeEnabled: boolean,
+	/**  Only write sessions of this category (`None` = all). */
+	categoryId: string | null,
+};
+
 export type CategoryDto = {
 	id: string,
 	title: string,
@@ -301,6 +497,33 @@ export type DndSettings_Serialize = {
 
 export type ExportFormat = "csv" | "json";
 
+/**  An event from an external calendar, as drawn in the timeline. */
+export type ExternalEvent = ExternalEvent_Serialize | ExternalEvent_Deserialize;
+
+/**  An event from an external calendar, as drawn in the timeline. */
+export type ExternalEvent_Deserialize = {
+	id: string,
+	sourceId: string,
+	title: string,
+	location: string,
+	start: number | null,
+	end: number | null,
+	allDay: boolean,
+	color?: string | null,
+};
+
+/**  An event from an external calendar, as drawn in the timeline. */
+export type ExternalEvent_Serialize = {
+	id: string,
+	sourceId: string,
+	title: string,
+	location: string,
+	start: number | null,
+	end: number | null,
+	allDay: boolean,
+	color: string | null,
+};
+
 export type ImportIssueDto = {
 	row: number,
 	reason: string,
@@ -319,6 +542,54 @@ export type ImportSummary = {
 	/**  Sessions already present (same id, or same start/end/kind/intention). */
 	duplicates: number,
 	categoriesCreated: number,
+};
+
+/**  Accounts, calendars, automations, the run log or an integration error changed. */
+export type IntegrationsChanged = null;
+
+/**  Everything Settings › Integrations shows, in one read. */
+export type IntegrationsStatus = IntegrationsStatus_Serialize | IntegrationsStatus_Deserialize;
+
+/**  Everything Settings › Integrations shows, in one read. */
+export type IntegrationsStatus_Deserialize = {
+	accounts: Account[],
+	calendars: CalendarSource_Deserialize[],
+	/**  Last error per calendar / account / `markdown` / `things`. */
+	errors: { [key in string]: string },
+	oauth: OAuthClients_Deserialize,
+	slack: SlackSettings_Deserialize,
+	tasks: TaskSettings_Deserialize,
+	/**  Things 3 is macOS-only. */
+	thingsAvailable: boolean,
+	automations: AutomationSettings_Deserialize,
+	scriptsDir: string,
+	scripts: ScriptInfo[],
+	webhooks: Automation[],
+	tracker: TrackerSettings_Deserialize,
+	trackerRules: TrackerRule_Deserialize[],
+	ambient: AmbientSettings_Deserialize,
+	ambientFiles: string[],
+};
+
+/**  Everything Settings › Integrations shows, in one read. */
+export type IntegrationsStatus_Serialize = {
+	accounts: Account[],
+	calendars: CalendarSource_Serialize[],
+	/**  Last error per calendar / account / `markdown` / `things`. */
+	errors: { [key in string]: string },
+	oauth: OAuthClients_Serialize,
+	slack: SlackSettings_Serialize,
+	tasks: TaskSettings_Serialize,
+	/**  Things 3 is macOS-only. */
+	thingsAvailable: boolean,
+	automations: AutomationSettings_Serialize,
+	scriptsDir: string,
+	scripts: ScriptInfo[],
+	webhooks: Automation[],
+	tracker: TrackerSettings_Serialize,
+	trackerRules: TrackerRule_Serialize[],
+	ambient: AmbientSettings_Serialize,
+	ambientFiles: string[],
 };
 
 export type IntentSuggestionDto = IntentSuggestionDto_Serialize | IntentSuggestionDto_Deserialize;
@@ -392,6 +663,22 @@ export type Navigate_Serialize = {
 	target: View_Serialize,
 };
 
+export type OAuthClients = OAuthClients_Serialize | OAuthClients_Deserialize;
+
+export type OAuthClients_Deserialize = {
+	googleClientId?: string,
+	/**  Google "Desktop app" clients come with a secret that is not confidential (RFC 8252). */
+	googleClientSecret?: string,
+	microsoftClientId?: string,
+};
+
+export type OAuthClients_Serialize = {
+	googleClientId: string,
+	/**  Google "Desktop app" clients come with a secret that is not confidential (RFC 8252). */
+	googleClientSecret: string,
+	microsoftClientId: string,
+};
+
 /**  A browser extension allowed to talk to the app (DESIGN §6.1, ADR-044). */
 export type Pairing = Pairing_Serialize | Pairing_Deserialize;
 
@@ -457,6 +744,27 @@ export type ReflectionInput_Serialize = {
 	startBreak: boolean | null,
 };
 
+/**  A calendar of a connected account, offered in Settings › Calendars. */
+export type RemoteCalendar = RemoteCalendar_Serialize | RemoteCalendar_Deserialize;
+
+/**  A calendar of a connected account, offered in Settings › Calendars. */
+export type RemoteCalendar_Deserialize = {
+	id: string,
+	name: string,
+	color?: string | null,
+	primary: boolean,
+	canWrite: boolean,
+};
+
+/**  A calendar of a connected account, offered in Settings › Calendars. */
+export type RemoteCalendar_Serialize = {
+	id: string,
+	name: string,
+	color: string | null,
+	primary: boolean,
+	canWrite: boolean,
+};
+
 export type RunSnapshot = RunSnapshot_Serialize | RunSnapshot_Deserialize;
 
 export type RunSnapshot_Deserialize = {
@@ -496,6 +804,11 @@ export type RunningApp = {
 	name: string,
 	/**  The value stored in the list (executable name, or bundle id on macOS). */
 	pattern: string,
+};
+
+export type ScriptInfo = {
+	event: AutomationEvent,
+	path: string,
 };
 
 /**  The editable fields of a session (the detail panel always sends all of them). */
@@ -619,6 +932,26 @@ export type SitePolicy_Serialize = {
 	emergencyUntil: number | null,
 	emergencyAvailable: boolean,
 	emergencyMinutes: number,
+};
+
+export type SlackSettings = SlackSettings_Serialize | SlackSettings_Deserialize;
+
+export type SlackSettings_Deserialize = {
+	enabled?: boolean,
+	emoji?: string,
+	/**  Add the intention to the status text. */
+	shareIntent?: boolean,
+	/**  Pause notifications until the end of the session. */
+	snooze?: boolean,
+};
+
+export type SlackSettings_Serialize = {
+	enabled: boolean,
+	emoji: string,
+	/**  Add the intention to the status text. */
+	shareIntent: boolean,
+	/**  Pause notifications until the end of the session. */
+	snooze: boolean,
 };
 
 export type Sound = "start" | "end" | "presence" | "warning" | "breakEnd" | "tooLong" | "tick";
@@ -792,6 +1125,64 @@ export type SystemStatus_Serialize = {
 	dndSupported: boolean,
 };
 
+/**  A task offered in the intention suggestions. */
+export type Task = Task_Serialize | Task_Deserialize;
+
+export type TaskSettings = TaskSettings_Serialize | TaskSettings_Deserialize;
+
+export type TaskSettings_Deserialize = {
+	/**  A Markdown / text file with `- [ ]` tasks. */
+	markdownPath?: string | null,
+	/**  Things 3 "Today" list (macOS). */
+	thingsEnabled?: boolean,
+	/**  Complete the task when its focus session ends (full or partial focus). */
+	completeOnFinish?: boolean,
+};
+
+export type TaskSettings_Serialize = {
+	/**  A Markdown / text file with `- [ ]` tasks. */
+	markdownPath: string | null,
+	/**  Things 3 "Today" list (macOS). */
+	thingsEnabled: boolean,
+	/**  Complete the task when its focus session ends (full or partial focus). */
+	completeOnFinish: boolean,
+};
+
+export type TaskSource = "todoist" | "linear" | "github" | "markdown" | "things";
+
+/**  A task offered in the intention suggestions. */
+export type Task_Deserialize = {
+	/**  Stored in `session.source_task_ref`: `<source>:<account id>:<task id>`. */
+	reference: string,
+	source: TaskSource,
+	title: string,
+	/**  Project / repository / file name. */
+	context: string,
+	url?: string | null,
+};
+
+/**  A task offered in the intention suggestions. */
+export type Task_Serialize = {
+	/**  Stored in `session.source_task_ref`: `<source>:<account id>:<task id>`. */
+	reference: string,
+	source: TaskSource,
+	title: string,
+	/**  Project / repository / file name. */
+	context: string,
+	url: string | null,
+};
+
+/**  Ready-made scripts (written to the scripts folder so they can be read and edited). */
+export type Template = 
+/**  Quit an app by name. */
+"quitApp" | 
+/**  Open an app by name. */
+"openApp" | 
+/**  Open a Spotify URI (playlist, album…). */
+"spotify" | 
+/**  Turn Do Not Disturb / Focus on or off. */
+"doNotDisturbOn" | "doNotDisturbOff";
+
 /**  UI theme preference. */
 export type Theme = "dark" | "light" | "system";
 
@@ -901,6 +1292,55 @@ export type TimerSnapshot_Serialize = {
 export type TodaySummary = {
 	focusSessions: number,
 	dailyGoal: number,
+};
+
+/**  What the prompt window shows. */
+export type TrackerPrompt = TrackerPrompt_Serialize | TrackerPrompt_Deserialize;
+
+/**  What the prompt window shows. */
+export type TrackerPrompt_Deserialize = {
+	keyword: string,
+	categoryId?: string | null,
+	/**  The window title that matched. */
+	window: string,
+};
+
+/**  What the prompt window shows. */
+export type TrackerPrompt_Serialize = {
+	keyword: string,
+	categoryId: string | null,
+	/**  The window title that matched. */
+	window: string,
+};
+
+export type TrackerRule = TrackerRule_Serialize | TrackerRule_Deserialize;
+
+export type TrackerRule_Deserialize = {
+	id: string,
+	keyword: string,
+	categoryId?: string | null,
+	enabled: boolean,
+};
+
+export type TrackerRule_Serialize = {
+	id: string,
+	keyword: string,
+	categoryId: string | null,
+	enabled: boolean,
+};
+
+export type TrackerSettings = TrackerSettings_Serialize | TrackerSettings_Deserialize;
+
+export type TrackerSettings_Deserialize = {
+	enabled?: boolean,
+	/**  Minimum minutes between two prompts for the same keyword. */
+	cooldownMin?: number,
+};
+
+export type TrackerSettings_Serialize = {
+	enabled: boolean,
+	/**  Minimum minutes between two prompts for the same keyword. */
+	cooldownMin: number,
 };
 
 /**  Where to bring the user when an action opens the main window. */

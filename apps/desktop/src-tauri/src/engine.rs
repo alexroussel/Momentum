@@ -102,6 +102,7 @@ impl Engine {
         let state = app.state::<AppState>();
         let snapshot = inner.timer.snapshot(now_ms(), &inner.config);
         let mut sessions_changed = false;
+        let mut recorded = Vec::new();
         if let Ok(mut store) = state.store.lock() {
             if let Err(e) = store.save_timer(&inner.timer) {
                 log::error!("failed to persist timer: {e}");
@@ -117,7 +118,10 @@ impl Engine {
                     }
                     let record = &record;
                     match store.insert_session(record) {
-                        Ok(()) => sessions_changed = true,
+                        Ok(()) => {
+                            sessions_changed = true;
+                            recorded.push(record.clone());
+                        }
                         Err(e) => log::error!("failed to record session {}: {e}", record.id),
                     }
                 }
@@ -125,6 +129,12 @@ impl Engine {
         }
         let _ = TimerChanged(snapshot.clone()).emit(app);
         crate::blocker::publish(app, &snapshot);
+        crate::integrations::on_snapshot(app, &snapshot);
+        state.ambient.on_snapshot(&snapshot);
+        // After the store lock is released: these read the store (on their own threads).
+        for record in &recorded {
+            crate::integrations::on_record(app, record);
+        }
         // Called on the main thread (sync commands, tray menu, shortcuts, URLs), Tauri runs this
         // closure inline — still under the engine lock — so it must not read the engine again.
         let handle = app.clone();
@@ -137,6 +147,7 @@ impl Engine {
             if let Effect::Event(event) = effect {
                 let _ = TimerEventFired { event }.emit(app);
                 react(app, event, &snapshot);
+                crate::integrations::on_event(app, event, &snapshot);
             }
         }
         self.wake.notify_one();

@@ -1,6 +1,7 @@
 //! Tauri glue for Momentum: window setup, typed commands, timer engine wiring.
 //! Domain logic lives in `momentum-core`; persistence in `momentum-store`.
 
+mod ambient;
 mod audio;
 mod backups;
 mod blocker;
@@ -11,6 +12,8 @@ mod dnd;
 mod engine;
 mod events;
 mod i18n;
+mod integration_commands;
+mod integrations;
 mod notify;
 mod presence;
 mod smoke;
@@ -72,6 +75,43 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::running_apps,
             commands::emergency_used,
             commands::open_dnd_settings,
+            integration_commands::get_integrations,
+            integration_commands::set_oauth_clients,
+            integration_commands::add_ics_calendar,
+            integration_commands::connect_calendar_account,
+            integration_commands::account_calendars,
+            integration_commands::add_account_calendar,
+            integration_commands::update_calendar_source,
+            integration_commands::delete_calendar_source,
+            integration_commands::test_calendar,
+            integration_commands::external_events,
+            integration_commands::export_calendar,
+            integration_commands::remove_account,
+            integration_commands::connect_slack,
+            integration_commands::test_slack,
+            integration_commands::set_slack_settings,
+            integration_commands::connect_task_account,
+            integration_commands::test_task_source,
+            integration_commands::set_task_settings,
+            integration_commands::task_suggestions,
+            integration_commands::set_automation_settings,
+            integration_commands::add_webhook,
+            integration_commands::set_automation_enabled,
+            integration_commands::delete_automation,
+            integration_commands::automation_runs,
+            integration_commands::test_automation,
+            integration_commands::write_automation_template,
+            integration_commands::open_scripts_folder,
+            integration_commands::set_tracker_settings,
+            integration_commands::add_tracker_rule,
+            integration_commands::delete_tracker_rule,
+            integration_commands::tracker_prompt,
+            integration_commands::respond_tracker_prompt,
+            integration_commands::test_tracker_prompt,
+            integration_commands::set_ambient_settings,
+            integration_commands::preview_ambient,
+            integration_commands::import_ambient_sound,
+            integration_commands::delete_ambient_sound,
         ])
         .events(tauri_specta::collect_events![
             events::TimerChanged,
@@ -80,6 +120,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             events::BlockerChanged,
             events::Navigate,
             events::SystemSettingsChanged,
+            events::IntegrationsChanged,
         ])
 }
 
@@ -102,6 +143,7 @@ pub fn run() {
     app = app
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_deep_link::init());
     if !smoke_test {
         // Remembers window sizes and positions (main and mini player). Visibility is ours to
@@ -153,6 +195,11 @@ pub fn run() {
             }
             blocker::ws::serve(app.handle());
             blocker::apps::spawn_watcher(app.handle());
+            integrations::tracker::spawn(app.handle());
+            // Slack: restore a status left over by a crash, or show the running session.
+            let snapshot = app.state::<AppState>().engine.snapshot();
+            integrations::on_snapshot(app.handle(), &snapshot);
+            app.state::<AppState>().ambient.on_snapshot(&snapshot);
             // Daily backup off the main thread so it never delays the first frame.
             let handle = app.handle().clone();
             std::thread::spawn(move || {

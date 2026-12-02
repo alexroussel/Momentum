@@ -46,7 +46,9 @@
   [data-window="mini"],
   [data-window="mini"] body,
   [data-window="overlay"],
-  [data-window="overlay"] body {
+  [data-window="overlay"] body,
+  [data-window="prompt"],
+  [data-window="prompt"] body {
     background: transparent;
   }
 

@@ -14,6 +14,8 @@ export interface Draft {
   categoryId: string | null;
   /** Signed minutes from the dial: positive = focus, negative = break. */
   minutes: number;
+  /** The to-do task the intention came from (`<source>:<account>:<id>`), if any. */
+  taskRef?: string | null;
 }
 
 interface TimerStore {
@@ -96,6 +98,7 @@ export const useTimerStore = create<TimerStore>((set, get) => ({
       intent: isFocus ? draft.intent : "",
       categoryId: isFocus ? draft.categoryId : null,
       plannedSec: Math.abs(draft.minutes) * 60,
+      sourceTaskRef: isFocus ? (draft.taskRef ?? null) : null,
     });
   },
 

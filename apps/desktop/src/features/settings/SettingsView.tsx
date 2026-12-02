@@ -11,12 +11,25 @@ import {
   Workflow,
   Globe,
   AppWindow,
+  CalendarDays,
+  Hash,
+  ListTodo,
+  ScanEye,
+  Waves,
 } from "lucide-react";
 import { acceleratorFromEvent, formatAccelerator } from "@/lib/accelerator";
 import { ipc, type SystemSettings } from "@/lib/ipc";
 import { useAppStore } from "@/stores/app";
 import { CodeBlock, Row, Rows, TextRow, Toggle } from "./controls";
 import { AppBlockerSection, SiteBlockerSection } from "./BlockerSections";
+import {
+  AmbientSection,
+  CalendarsSection,
+  ScriptsAndWebhooks,
+  SlackSection,
+  TodoSection,
+  WindowTrackerSection,
+} from "./IntegrationSections";
 import { SETTINGS_SECTIONS, useSettingsStore, type SettingsSection } from "@/stores/settings";
 
 const ICONS: Record<SettingsSection, typeof Info> = {
@@ -24,7 +37,12 @@ const ICONS: Record<SettingsSection, typeof Info> = {
   shortcuts: Keyboard,
   menubar: PanelTop,
   window: MonitorSmartphone,
+  ambient: Waves,
+  calendars: CalendarDays,
+  slack: Hash,
+  todo: ListTodo,
   automations: Workflow,
+  "window-tracker": ScanEye,
   "site-blocker": Globe,
   "app-blocker": AppWindow,
   developer: Code2,
@@ -126,8 +144,18 @@ function Section({ section }: { section: SettingsSection }) {
       return <MenuBarSection />;
     case "window":
       return <WindowSection />;
+    case "ambient":
+      return <AmbientSection />;
+    case "calendars":
+      return <CalendarsSection />;
+    case "slack":
+      return <SlackSection />;
+    case "todo":
+      return <TodoSection />;
     case "automations":
       return <AutomationsSection />;
+    case "window-tracker":
+      return <WindowTrackerSection />;
     case "site-blocker":
       return <SiteBlockerSection />;
     case "app-blocker":
@@ -444,6 +472,7 @@ function AutomationsSection() {
           ]}
         />
       </div>
+      <ScriptsAndWebhooks />
     </div>
   );
 }

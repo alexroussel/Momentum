@@ -1,6 +1,12 @@
 import { create } from "zustand";
 import { addDays, startOfDay, startOfWeek } from "@/lib/date";
-import { ipc, type ManualSession, type SessionEdit, type StoredSession } from "@/lib/ipc";
+import {
+  ipc,
+  type ExternalEvent,
+  type ManualSession,
+  type SessionEdit,
+  type StoredSession,
+} from "@/lib/ipc";
 
 export type Sheet =
   { mode: "edit"; id: string } | { mode: "add"; startedAt: number; endedAt: number };
@@ -13,6 +19,8 @@ interface CalendarStore {
   locale: string;
   /** Sessions of the whole visible week, oldest first. */
   sessions: StoredSession[];
+  /** Events of the subscribed calendars for the visible week (DESIGN §6.3). */
+  external: ExternalEvent[];
   sheet: Sheet | null;
   /** Last deleted session, restorable until `expiresAt`. */
   deleted: { session: StoredSession; expiresAt: number } | null;
@@ -23,6 +31,7 @@ interface CalendarStore {
   setDay: (day: number) => void;
   shiftWeek: (weeks: number) => void;
   refresh: () => Promise<void>;
+  refreshExternal: () => Promise<void>;
   /** Moves/resizes a block; applied optimistically, reverted if the backend refuses. */
   reschedule: (id: string, startedAt: number, endedAt: number) => Promise<boolean>;
   save: (id: string, edit: SessionEdit) => Promise<boolean>;
@@ -53,6 +62,7 @@ export const useCalendarStore = create<CalendarStore>((set, get) => ({
   weekStart: startOfWeek(startOfDay(Date.now()), "en"),
   locale: "en",
   sessions: [],
+  external: [],
   sheet: null,
   deleted: null,
   error: null,
@@ -60,8 +70,22 @@ export const useCalendarStore = create<CalendarStore>((set, get) => ({
   async init(locale) {
     get().setLocale(locale);
     await get().refresh();
-    const unlisten = await ipc.onSessionsChanged(() => void get().refresh());
-    return unlisten;
+    const unlisteners = await Promise.all([
+      ipc.onSessionsChanged(() => void get().refresh()),
+      ipc.onIntegrationsChanged(() => void get().refreshExternal()),
+    ]);
+    return () => unlisteners.forEach((u) => u());
+  },
+
+  async refreshExternal() {
+    const { weekStart } = get();
+    try {
+      // Network-backed and cached on the Rust side; failures stay in Settings › Calendars.
+      const external = await ipc.externalEvents(weekStart, addDays(weekStart, 7));
+      if (get().weekStart === weekStart) set({ external });
+    } catch {
+      set({ external: [] });
+    }
   },
 
   setLocale(locale) {
@@ -83,6 +107,7 @@ export const useCalendarStore = create<CalendarStore>((set, get) => ({
   async refresh() {
     const seq = ++loadSeq;
     const { weekStart } = get();
+    void get().refreshExternal();
     try {
       const sessions = await ipc.listSessions(weekStart, addDays(weekStart, 7));
       // Ignore stale responses when the user navigates quickly.

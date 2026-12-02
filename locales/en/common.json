@@ -35,6 +35,13 @@
       "finish": "Enter",
       "break": "B",
       "abandon": "Ctrl+⌫"
+    },
+    "taskSource": {
+      "todoist": "Todoist",
+      "linear": "Linear",
+      "github": "GitHub",
+      "markdown": "Markdown",
+      "things": "Things"
     }
   },
   "breathing": {
@@ -174,7 +181,12 @@
     "deleted": "Session deleted",
     "errors": {
       "tooShort": "A session lasts at least one minute."
-    }
+    },
+    "allDay": "All-day events",
+    "busy": "Busy",
+    "startOnSlot": "Start a {{minutes}} min session on this slot",
+    "slotOver": "This slot is over.",
+    "sessionRunning": "A session is already running."
   },
   "journal": {
     "title": "Journal",
@@ -296,7 +308,12 @@
       "site-blocker": "Site blocker",
       "app-blocker": "App blocker",
       "developer": "Developer",
-      "about": "About"
+      "about": "About",
+      "ambient": "Ambient sounds",
+      "calendars": "Calendars",
+      "slack": "Slack",
+      "todo": "To-dos",
+      "window-tracker": "Window tracker"
     },
     "general": {
       "launchAtLogin": "Launch at login",
@@ -362,6 +379,179 @@
     "about": {
       "tagline": "Focus in sessions. See your progress.",
       "license": "Free and open source, MIT License."
+    },
+    "integrations": {
+      "test": "Test",
+      "testing": "Testing…",
+      "remove": "Remove",
+      "disconnect": "Disconnect",
+      "connect": "Connect",
+      "save": "Save"
+    },
+    "calendars": {
+      "shown": "Calendars",
+      "none": "No calendar yet. Subscribe to an ICS feed or connect an account below.",
+      "kind": {
+        "ics": "ICS",
+        "google": "Google",
+        "outlook": "Outlook"
+      },
+      "testOk_one": "OK · {{count}} event in the next 7 days",
+      "testOk_other": "OK · {{count}} events in the next 7 days",
+      "showInTimeline": "Show in the timeline",
+      "write": "Add finished sessions",
+      "writeCategory": "Category written to this calendar",
+      "allCategories": "All categories",
+      "ics": "ICS subscription",
+      "icsIntro": "Paste the secret address (iCal / ICS) of any calendar. No account needed; refreshed every few minutes.",
+      "icsUrl": "Calendar address",
+      "icsName": "Name (optional)",
+      "subscribe": "Subscribe",
+      "accounts": "Google & Outlook",
+      "accountsIntro": "Sign in in your browser; tokens are kept in the system keychain. Momentum can then write one event per finished session.",
+      "connect": {
+        "google": "Google Calendar",
+        "outlook": "Outlook / Microsoft 365"
+      },
+      "connectHint": "Opens your browser to sign in.",
+      "needClient": "Add an OAuth client ID below first.",
+      "signIn": "Sign in",
+      "waiting": "Waiting for the browser…",
+      "addCalendar": "Add a calendar",
+      "clients": "OAuth clients (bring your own)",
+      "clientsIntro": "Momentum has no shared OAuth app yet: create a “Desktop app” client in Google Cloud and a public client in Microsoft Entra (redirect http://localhost), then paste their IDs here.",
+      "googleClientId": "Google client ID",
+      "googleClientSecret": "Google client secret",
+      "microsoftClientId": "Microsoft client ID",
+      "export": "Export",
+      "exportLabel": "Export your focus sessions as an .ics file",
+      "exportButton": "Export .ics",
+      "exported_one": "{{count}} session exported.",
+      "exported_other": "{{count}} sessions exported."
+    },
+    "slack": {
+      "enabled": "Update my Slack status during focus",
+      "enabledHint": "“Focusing until 16:27”, then your previous status comes back.",
+      "shareIntent": "Add my intention to the status",
+      "snooze": "Pause notifications until the end of the session",
+      "emoji": "Status emoji",
+      "workspaces": "Workspaces",
+      "tokenIntro": "Create a Slack app with the user scopes users.profile:read, users.profile:write and dnd:write, install it, then paste its User OAuth Token. Repeat for each workspace.",
+      "token": "User OAuth Token"
+    },
+    "todo": {
+      "intro": "Open tasks show up in the intention suggestions with their source; pick one to start a session on it.",
+      "complete": "Complete the task when its session ends",
+      "completeHint": "Only for sessions finished with full or partial focus.",
+      "services": "Services",
+      "service": "Service",
+      "kind": {
+        "todoist": "Todoist",
+        "linear": "Linear",
+        "github": "GitHub"
+      },
+      "token": "API token",
+      "tokenHint": {
+        "todoist": "Todoist › Settings › Integrations › Developer › API token.",
+        "linear": "Linear › Settings › Security & access › Personal API keys.",
+        "github": "A fine-grained token with Issues: read & write. Shows the issues assigned to you."
+      },
+      "testOk_one": "OK · {{count}} open task",
+      "testOk_other": "OK · {{count}} open tasks",
+      "local": "On this computer",
+      "markdown": "Markdown file",
+      "markdownHint": "Lines like “- [ ] Write the report” become tasks.",
+      "choose": "Choose…",
+      "things": "Things 3 (Today list)"
+    },
+    "scripts": {
+      "title": "Scripts",
+      "intro": "Put a script named after an event (session_start.sh, break_end.ps1…) in the scripts folder. It receives MOMENTUM_EVENT, MOMENTUM_INTENT, MOMENTUM_CATEGORY, MOMENTUM_CATEGORY_COLOR, MOMENTUM_DURATION_SEC, MOMENTUM_ELAPSED_SEC and MOMENTUM_SESSION_ID.",
+      "enabled": "Run scripts",
+      "enabledHint": "Scripts run with your user rights; only put files you trust there.",
+      "folder": "Scripts folder",
+      "open": "Open",
+      "timeout": "Stop a script after",
+      "events": {
+        "session_start": "Session start",
+        "session_pause": "Session paused",
+        "session_unpause": "Session resumed",
+        "session_went_too_long": "Session went too long",
+        "session_end": "Session end",
+        "break_start": "Break start",
+        "break_went_too_long": "Break went too long",
+        "break_end": "Break end",
+        "stop_working": "Stop working"
+      },
+      "webhookCount_one": "{{count}} webhook",
+      "webhookCount_other": "{{count}} webhooks",
+      "testOk_one": "{{count}} automation ran — see the log",
+      "testOk_other": "{{count}} automations ran — see the log",
+      "templates": "Templates",
+      "templatesIntro": "Writes a ready-to-edit script for an event (never overwrites an existing one).",
+      "event": "Event",
+      "template": "Template",
+      "tpl": {
+        "quitApp": "Quit an app",
+        "openApp": "Open an app",
+        "spotify": "Play a Spotify URI",
+        "doNotDisturbOn": "Turn Do Not Disturb on",
+        "doNotDisturbOff": "Turn Do Not Disturb off"
+      },
+      "argument": "App name or URI",
+      "appPlaceholder": "App name, e.g. Slack",
+      "uriPlaceholder": "spotify:playlist:…",
+      "create": "Create script",
+      "webhooks": "Webhooks",
+      "webhooksIntro": "Momentum POSTs a JSON body with the event and the session to each address.",
+      "webhookEnabled": "Enabled",
+      "webhookUrl": "Webhook address",
+      "addWebhook": "Add",
+      "log": "Recent runs",
+      "logEmpty": "Nothing has run yet.",
+      "noOutput": "(no output)"
+    },
+    "tracker": {
+      "intro": "When no session is running and a window whose title or app contains a keyword comes to the front, Momentum offers to start a session on it.",
+      "enabled": "Watch the active window",
+      "cooldown": "Ask again for the same keyword after",
+      "cooldownHint": "Between 5 minutes and 8 hours.",
+      "keywords": "Keywords",
+      "keyword": "Keyword",
+      "keywordPlaceholder": "e.g. report, Figma, invoice",
+      "category": "Category",
+      "noCategory": "No category",
+      "add": "Add",
+      "shown": "Prompt shown"
+    },
+    "ambient": {
+      "intro": "Background sound while you work: one track per phase, crossfaded. Built-in sounds are generated on your computer.",
+      "enabled": "Play ambient sounds",
+      "master": "Volume",
+      "crossfade": "Crossfade",
+      "phases": "Tracks",
+      "phase": {
+        "focus": "Focus",
+        "overtime": "Focus overtime",
+        "break": "Break",
+        "breakOvertime": "Break overtime"
+      },
+      "volume": "Track volume",
+      "preview": "Preview",
+      "stop": "Stop preview",
+      "sounds": {
+        "none": "Silence",
+        "white": "White noise",
+        "pink": "Pink noise",
+        "brown": "Brown noise",
+        "rain": "Rain",
+        "cafe": "Café",
+        "forest": "Forest",
+        "waves": "Waves"
+      },
+      "files": "Your sounds",
+      "filesIntro": "Import MP3, WAV, FLAC or Ogg files (up to 10 minutes, looped).",
+      "import": "Import…"
     }
   },
   "blocker": {
@@ -414,5 +604,16 @@
     "noRunning": "No other app with a window.",
     "waylandNote": "On Wayland, apps cannot see or hide other apps' windows. Momentum falls back to closing listed apps while focus runs (the Quit action) and cannot show the overlay over them.",
     "overlayLabel": "Focused on"
+  },
+  "integrations": {
+    "focusEventTitle": "Focus session",
+    "slackStatus": "Focusing until {{time}}",
+    "testIntent": "Automation test"
+  },
+  "prompt": {
+    "title": "Start a session on “{{keyword}}”?",
+    "hint": "Momentum noticed this window.",
+    "start": "Start",
+    "dismiss": "Not now"
   }
 }

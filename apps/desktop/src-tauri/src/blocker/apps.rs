@@ -46,6 +46,13 @@ pub struct Foreground {
     pub identity: AppIdentity,
     /// Window handle (Windows HWND / X11 window id); 0 when not applicable.
     pub window: u64,
+    /// Window title (Windows, X11); the app name on macOS, where titles need extra permissions.
+    pub title: String,
+}
+
+/// The app in front, for the window tracker (ADR-051).
+pub fn foreground() -> Option<Foreground> {
+    os::frontmost()
 }
 
 pub fn support() -> AppSupport {
@@ -211,7 +218,7 @@ mod os {
         PROCESS_QUERY_LIMITED_INFORMATION,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetForegroundWindow, GetWindow, GetWindowTextLengthW,
+        EnumWindows, GetForegroundWindow, GetWindow, GetWindowTextLengthW, GetWindowTextW,
         GetWindowThreadProcessId, IsWindowVisible, PostMessageW, ShowWindow, GW_OWNER, SW_MINIMIZE,
         WM_CLOSE,
     };
@@ -254,10 +261,15 @@ mod os {
             GetWindowThreadProcessId(hwnd, &mut pid);
             (hwnd, pid)
         };
+        let mut buf = [0u16; 512];
+        // SAFETY: the buffer length is passed and outlives the call.
+        let len = unsafe { GetWindowTextW(hwnd, buf.as_mut_ptr(), buf.len() as i32) };
+        let title = String::from_utf16_lossy(&buf[..usize::try_from(len).unwrap_or(0)]);
         Some(Foreground {
             pid,
             identity: identity(pid)?,
             window: hwnd as u64,
+            title,
         })
     }
 
@@ -343,9 +355,11 @@ mod os {
     pub fn frontmost() -> Option<Foreground> {
         let app = NSWorkspace::sharedWorkspace().frontmostApplication()?;
         let pid = u32::try_from(app.processIdentifier()).ok()?;
+        let identity = identity(&app);
         Some(Foreground {
             pid,
-            identity: identity(&app),
+            title: identity.name.clone(),
+            identity,
             window: 0,
         })
     }
@@ -442,10 +456,21 @@ mod os {
             .ok()?
             .value32()?
             .next()?;
+        let title = atom(&conn, b"_NET_WM_NAME")
+            .zip(atom(&conn, b"UTF8_STRING"))
+            .and_then(|(name, utf8)| {
+                conn.get_property(false, window, name, utf8, 0, 256)
+                    .ok()?
+                    .reply()
+                    .ok()
+            })
+            .map(|r| String::from_utf8_lossy(&r.value).into_owned())
+            .unwrap_or_default();
         Some(Foreground {
             pid,
             identity: identity(pid)?,
             window: u64::from(window),
+            title,
         })
     }
 

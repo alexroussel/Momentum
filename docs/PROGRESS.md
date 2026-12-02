@@ -1,8 +1,55 @@
 # Progress
 
-## Current phase: 6 — Blockers
+## Current phase: 7 — Integrations
 
 ### Done
+- **Calendars** (ADR-047, ADR-048): ICS subscriptions (`https`/`webcal`, our own reader with recurrence,
+  exceptions and time zones), Google and Outlook through browser sign-in (loopback + PKCE, tokens in the
+  OS keychain, bring-your-own OAuth client for now). Events of the visible week appear muted in the
+  timeline, all-day ones in a strip; clicking one offers "Start a session on this slot". Optional writing
+  of finished focus sessions to Google / Outlook (per calendar, optionally one category). Export of all
+  sessions as `.ics`.
+- **Slack** (ADR-049): several workspaces with a pasted user token; "🎯 Focusing until 16:27"
+  (+ intention if wanted) during focus, notifications snoozed until the end, previous status restored
+  afterwards (also after a crash).
+- **To-dos** (ADR-050): Todoist, Linear, GitHub assigned issues, a Markdown file, Things 3 (macOS). Tasks
+  appear in the intention suggestions with their source; a session started from one keeps the reference;
+  optional completion at the end.
+- **Automations** (ADR-050): scripts folder with one script per event and the `MOMENTUM_*` variables,
+  timeout, run log with output, webhooks per event (JSON), templates (quit/open an app, Spotify URI, Do
+  Not Disturb), "Test" per event.
+- **Window tracker** (ADR-051): keywords (+ category), a small "Start a session on …?" window,
+  rate-limited.
+- **Ambient sounds** (ADR-052): 7 generated ambiences + imported files, one track per phase with volumes,
+  master volume and crossfade, preview in Settings.
+- Settings sections with deep links: `calendars`, `slack`, `todo`, `automations` (extended),
+  `window-tracker`, `ambient`. Every source has a Test button and shows its last error.
+
+### Verified locally (Windows 11 x64)
+- Rust: unit tests for the ICS reader (recurrence, exceptions, zones, export), automation contexts and
+  script names, Markdown tasks, Slack status text, tracker matching, OAuth helpers (PKCE, redirect
+  parsing), HTTP helpers, script templates and the ambient mixer (every ambience audible, bounded, no DC;
+  a crossfade to silence ends the stream); clippy `-D warnings`, fmt: green.
+- Frontend: Vitest flows for an ICS subscription with errors and Test, starting a session from a calendar
+  event, task suggestions starting a linked session, webhooks + Test + log, tracker keyword + prompt
+  window, ambient preview; ESLint, typecheck, locale check, Prettier: green.
+- Browser preview of the new Settings sections and the prompt window (`?prompt`).
+- Production build: smoke test ok (the keychain is replaced by an in-memory store in smoke mode).
+- Live test against the real app: scripts enabled and a webhook added for `session_start`, a session
+  started from the CLI → after breathing, `session_start.ps1` ran with all `MOMENTUM_*` variables and the
+  local webhook received the JSON body (`application/json`, intent, category, color, duration, session id).
+
+### Not yet verified
+- Google / Outlook sign-in and event writing, Slack, Todoist, Linear and GitHub against the real services
+  (they need the user's own client IDs and tokens); Things 3 (macOS only).
+- Ambient sounds listened to on real speakers on macOS and Linux.
+
+### Next — Phase 8
+- Polish, accessibility pass, packaging, auto-update, documentation and release.
+
+## Phase 6 — Blockers (done)
+
+#### Done
 - **Site blocker** — a browser extension in `extension/` (Manifest V3, TypeScript, esbuild), one code base
   built twice: `dist/chromium` (Chrome, Edge, Brave, Opera, Vivaldi) and `dist/firefox`.
   - Talks to the app over a local WebSocket on `127.0.0.1:47390` (ADR-044): extension origins only, pairing
@@ -27,7 +74,7 @@
   (connected or not, forget), focus/break lists with mode, suggestions, emergency options; Settings › **App
   blocker** (`…/app-blocker`): on/off, hide/quit, overlay, list with a running-apps picker.
 
-### Verified locally (Windows 11 x64)
+#### Verified locally (Windows 11 x64)
 - Rust: 67 tests (matching cases shared with the extension, list/pairing storage, policy computation,
   pairing codes, origin check), clippy `-D warnings`, fmt: green.
 - Frontend: 61 Vitest tests (site and app blocker settings flows); extension: 28 tests (matching, policy,
@@ -38,21 +85,17 @@
   with the token, focus started from the CLI → policy pushed with the intention and `youtube.com`,
   emergency → blocking lifted with an end time, abandon → nothing blocked; Settings lists the paired browser.
 
-### Verified in CI (runs 46864825245 / 46864825242)
+#### Verified in CI (runs 46864825245 / 46864825242)
 - Lint/test/bindings check green, extension built and uploaded as an artifact; all 5 build jobs green with
   smoke test (macOS universal, Windows x64/ARM64, Linux x64/ARM64), so the macOS (objc2) and Linux (x11rb)
   blocker code compiles.
 
-### Not yet verified
+#### Not yet verified
 - The extension loaded in a real browser (blocked page, tab restore, popup) — exercised through the
   protocol only. To try: build it (`pnpm --filter @momentum/extension build`), then load `dist/chromium`
   as an unpacked extension (or `dist/firefox/manifest.json` as a temporary add-on).
 - The app blocker acting on real windows on any OS (macOS and Linux code is compiled in CI only); app icons
   in the picker are not shown yet.
-
-### Next — Phase 7
-- Integrations: calendars (ICS, Google, Outlook), Slack, to-dos, automations (scripts, webhooks), window
-  tracker, ambient sound mixer — each with a "Test" button.
 
 ## Phase 5 — System presence (done)
 

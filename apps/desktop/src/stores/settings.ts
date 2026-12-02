@@ -7,7 +7,12 @@ export const SETTINGS_SECTIONS = [
   "shortcuts",
   "menubar",
   "window",
+  "ambient",
+  "calendars",
+  "slack",
+  "todo",
   "automations",
+  "window-tracker",
   "site-blocker",
   "app-blocker",
   "developer",
@@ -15,7 +20,7 @@ export const SETTINGS_SECTIONS = [
 ] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
-/** Unknown or not-yet-built slugs (`sounds`, `slack`, …) fall back to General. */
+/** Unknown or not-yet-built slugs (`sounds`, …) fall back to General. */
 export function sectionOf(slug: string | null | undefined): SettingsSection {
   return (SETTINGS_SECTIONS as readonly string[]).includes(slug ?? "")
     ? (slug as SettingsSection)

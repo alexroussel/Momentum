@@ -4,6 +4,7 @@ mod blocklist;
 mod categories;
 mod data;
 mod history;
+mod integrations;
 mod migrations;
 mod sessions;
 mod settings;

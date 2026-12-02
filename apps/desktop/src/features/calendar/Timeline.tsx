@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { NotebookPen } from "lucide-react";
 import { addDays, HOUR, MINUTE, snapTo } from "@/lib/date";
 import { formatMinutes, formatTimeOfDay } from "@/lib/time";
-import type { StoredSession } from "@/lib/ipc";
+import { ipc, type ExternalEvent, type StoredSession } from "@/lib/ipc";
 import { useCalendarStore } from "@/stores/calendar";
 import { categoryById, useTimerStore } from "@/stores/timer";
 import { layoutDay, type Placed, type Span } from "./dayModel";
@@ -15,7 +15,7 @@ const SNAP = 15 * MINUTE;
 const DRAG_THRESHOLD = 4;
 
 type LiveSpan = Span & { kind: string; intent: string; categoryId: string | null };
-type Item = Span & { session?: StoredSession; live?: LiveSpan };
+type Item = Span & { session?: StoredSession; live?: LiveSpan; external?: ExternalEvent };
 
 interface Props {
   now: number;
@@ -27,6 +27,7 @@ export function Timeline({ now, live }: Props) {
   const { t, i18n } = useTranslation();
   const day = useCalendarStore((s) => s.day);
   const sessions = useCalendarStore((s) => s.sessions);
+  const external = useCalendarStore((s) => s.external);
   const sheet = useCalendarStore((s) => s.sheet);
   const openSheet = useCalendarStore((s) => s.openSheet);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -41,6 +42,13 @@ export function Timeline({ now, live }: Props) {
     session: s,
   }));
   if (live) items.push({ ...live, live });
+  const dayEvents = external.filter(
+    (e) => e.start !== null && e.end !== null && e.end > day && e.start < dayEnd,
+  );
+  const allDay = dayEvents.filter((e) => e.allDay);
+  for (const e of dayEvents) {
+    if (!e.allDay) items.push({ id: `ext:${e.id}`, start: e.start!, end: e.end!, external: e });
+  }
   const placed = layoutDay(items, day, dayEnd);
 
   // Bring the interesting part of the day into view when the day changes.
@@ -72,57 +80,171 @@ export function Timeline({ now, live }: Props) {
   const hourLabel = new Intl.DateTimeFormat(i18n.language, { hour: "numeric" });
 
   return (
-    <div
-      ref={scrollRef}
-      className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2"
-    >
-      <div
-        ref={gridRef}
-        className="relative"
-        style={{ height: 24 * HOUR_PX + 12 }}
-        onDoubleClick={onDoubleClick}
-        aria-label={t("calendar.timeline")}
-        role="group"
-      >
-        {Array.from({ length: 24 }, (_, h) => (
-          <div
-            key={h}
-            className="pointer-events-none absolute right-0 left-0"
-            style={{ top: h * HOUR_PX }}
-          >
-            <span
-              className="absolute -translate-y-1/2 font-mono text-[10px] text-3 tabular-nums"
-              style={{ left: 0, width: GUTTER - 10, textAlign: "right" }}
+    <>
+      {allDay.length > 0 && (
+        <ul
+          aria-label={t("calendar.allDay")}
+          className="flex flex-wrap gap-1 pb-2"
+          style={{ paddingLeft: GUTTER + 4 }}
+        >
+          {allDay.map((e) => (
+            <li
+              key={e.id}
+              title={e.title}
+              className="max-w-48 truncate rounded px-1.5 py-0.5 text-[11px] text-2"
+              style={{
+                background: `color-mix(in oklch, ${e.color ?? "var(--text-3)"} 14%, var(--bg-panel))`,
+              }}
             >
-              {h === 0 ? "" : hourLabel.format(new Date(day).setHours(h, 0, 0, 0))}
-            </span>
-            <div className="absolute right-0 border-t border-line/60" style={{ left: GUTTER }} />
-          </div>
-        ))}
+              {e.title}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div
+        ref={scrollRef}
+        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2"
+      >
+        <div
+          ref={gridRef}
+          className="relative"
+          style={{ height: 24 * HOUR_PX + 12 }}
+          onDoubleClick={onDoubleClick}
+          aria-label={t("calendar.timeline")}
+          role="group"
+        >
+          {Array.from({ length: 24 }, (_, h) => (
+            <div
+              key={h}
+              className="pointer-events-none absolute right-0 left-0"
+              style={{ top: h * HOUR_PX }}
+            >
+              <span
+                className="absolute -translate-y-1/2 font-mono text-[10px] text-3 tabular-nums"
+                style={{ left: 0, width: GUTTER - 10, textAlign: "right" }}
+              >
+                {h === 0 ? "" : hourLabel.format(new Date(day).setHours(h, 0, 0, 0))}
+              </span>
+              <div className="absolute right-0 border-t border-line/60" style={{ left: GUTTER }} />
+            </div>
+          ))}
 
-        {placed.map((p) =>
-          p.item.live ? (
-            <LiveBlock key={p.item.id} placed={p as Placed<Item>} span={p.item.live} />
-          ) : (
-            <SessionBlock
-              key={p.item.id}
-              placed={p as Placed<Item>}
-              session={p.item.session!}
-              day={day}
-              dayEnd={dayEnd}
-              now={now}
-              selected={sheet?.mode === "edit" && sheet.id === p.item.id}
+          {placed.map((p) =>
+            p.item.live ? (
+              <LiveBlock key={p.item.id} placed={p as Placed<Item>} span={p.item.live} />
+            ) : p.item.external ? (
+              <ExternalBlock
+                key={p.item.id}
+                placed={p as Placed<Item>}
+                event={p.item.external}
+                day={day}
+                dayEnd={dayEnd}
+                now={now}
+              />
+            ) : (
+              <SessionBlock
+                key={p.item.id}
+                placed={p as Placed<Item>}
+                session={p.item.session!}
+                day={day}
+                dayEnd={dayEnd}
+                now={now}
+                selected={sheet?.mode === "edit" && sheet.id === p.item.id}
+              />
+            ),
+          )}
+
+          {isToday && (
+            <NowLine
+              top={((now - day) / HOUR) * HOUR_PX}
+              label={formatTimeOfDay(now, i18n.language)}
             />
-          ),
-        )}
-
-        {isToday && (
-          <NowLine
-            top={((now - day) / HOUR) * HOUR_PX}
-            label={formatTimeOfDay(now, i18n.language)}
-          />
-        )}
+          )}
+        </div>
       </div>
+    </>
+  );
+}
+
+/**
+ * An event of a subscribed calendar: muted, read-only. Clicking it offers to start a focus
+ * session for the rest of the slot (DESIGN §6.3).
+ */
+function ExternalBlock({
+  placed,
+  event,
+  day,
+  dayEnd,
+  now,
+}: {
+  placed: Placed<Item>;
+  event: ExternalEvent;
+  day: number;
+  dayEnd: number;
+  now: number;
+}) {
+  const { t, i18n } = useTranslation();
+  const idle = useTimerStore((s) => s.snapshot?.phase === "idle");
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const start = event.start!;
+  const end = event.end!;
+  const top = (Math.max(start, day) - day) / HOUR;
+  const height = (Math.min(end, dayEnd) - Math.max(start, day)) / HOUR;
+  const color = event.color ?? "var(--text-3)";
+  const range = `${formatTimeOfDay(start, i18n.language)} – ${formatTimeOfDay(end, i18n.language)}`;
+  const minutes = Math.min(240, Math.round((end - Math.max(now, start)) / MINUTE));
+  const canStart = idle && minutes >= 1;
+  return (
+    <div className="absolute z-[5]" style={blockBox(placed, top, height)}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        onDoubleClick={(e) => e.stopPropagation()}
+        aria-expanded={open}
+        aria-label={`${event.title}, ${range}`}
+        title={[event.title, range, event.location].filter(Boolean).join(" · ")}
+        className="h-full w-full overflow-hidden rounded-md border border-dashed px-2 py-0.5 text-left text-[11px] text-2 outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]"
+        style={{
+          borderColor: `color-mix(in oklch, ${color} 55%, transparent)`,
+          background: `color-mix(in oklch, ${color} 12%, var(--bg-panel))`,
+        }}
+      >
+        <span className="line-clamp-2">{event.title || t("calendar.busy")}</span>
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label={event.title}
+          className="absolute top-full left-0 z-40 mt-1 w-60 rounded-[var(--radius-popover)] border border-line bg-panel p-3 shadow-[var(--shadow-popover)]"
+        >
+          <p className="truncate text-[13px] font-medium text-1">{event.title}</p>
+          <p className="pb-2 font-mono text-[11px] text-3 tabular-nums">{range}</p>
+          <button
+            type="button"
+            disabled={!canStart}
+            onClick={() =>
+              ipc.performAction({ type: "start", intent: event.title, durationMin: minutes }).then(
+                () => setOpen(false),
+                (e) => setError(String(e)),
+              )
+            }
+            className="h-8 w-full rounded-lg bg-[color:var(--cat)] px-3 text-xs font-medium text-white disabled:opacity-40"
+          >
+            {t("calendar.startOnSlot", { minutes })}
+          </button>
+          {!canStart && (
+            <p className="pt-1.5 text-[11px] text-3">
+              {t(idle ? "calendar.slotOver" : "calendar.sessionRunning")}
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="pt-1.5 text-[11px] text-[color:var(--bad)]">
+              {error}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

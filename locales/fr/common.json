@@ -35,6 +35,13 @@
       "finish": "Entrée",
       "break": "B",
       "abandon": "Ctrl+⌫"
+    },
+    "taskSource": {
+      "todoist": "Todoist",
+      "linear": "Linear",
+      "github": "GitHub",
+      "markdown": "Markdown",
+      "things": "Things"
     }
   },
   "breathing": {
@@ -174,7 +181,12 @@
     "deleted": "Session supprimée",
     "errors": {
       "tooShort": "Une session dure au moins une minute."
-    }
+    },
+    "allDay": "Événements sur la journée",
+    "busy": "Occupé",
+    "startOnSlot": "Démarrer une session de {{minutes}} min sur ce créneau",
+    "slotOver": "Ce créneau est passé.",
+    "sessionRunning": "Une session est déjà en cours."
   },
   "journal": {
     "title": "Journal",
@@ -296,7 +308,12 @@
       "site-blocker": "Bloqueur de sites",
       "app-blocker": "Bloqueur d'apps",
       "developer": "Développeur",
-      "about": "À propos"
+      "about": "À propos",
+      "ambient": "Sons d’ambiance",
+      "calendars": "Calendriers",
+      "slack": "Slack",
+      "todo": "Tâches",
+      "window-tracker": "Suivi des fenêtres"
     },
     "general": {
       "launchAtLogin": "Lancer à l'ouverture de session",
@@ -362,6 +379,179 @@
     "about": {
       "tagline": "Concentrez-vous par sessions. Suivez vos progrès.",
       "license": "Libre et gratuit, licence MIT."
+    },
+    "integrations": {
+      "test": "Tester",
+      "testing": "Test…",
+      "remove": "Supprimer",
+      "disconnect": "Déconnecter",
+      "connect": "Connecter",
+      "save": "Enregistrer"
+    },
+    "calendars": {
+      "shown": "Calendriers",
+      "none": "Aucun calendrier. Abonnez-vous à un flux ICS ou connectez un compte ci-dessous.",
+      "kind": {
+        "ics": "ICS",
+        "google": "Google",
+        "outlook": "Outlook"
+      },
+      "testOk_one": "OK · {{count}} événement dans les 7 prochains jours",
+      "testOk_other": "OK · {{count}} événements dans les 7 prochains jours",
+      "showInTimeline": "Afficher dans la timeline",
+      "write": "Ajouter les sessions terminées",
+      "writeCategory": "Catégorie écrite dans ce calendrier",
+      "allCategories": "Toutes les catégories",
+      "ics": "Abonnement ICS",
+      "icsIntro": "Collez l’adresse secrète (iCal / ICS) de n’importe quel calendrier. Aucun compte nécessaire ; actualisé toutes les quelques minutes.",
+      "icsUrl": "Adresse du calendrier",
+      "icsName": "Nom (facultatif)",
+      "subscribe": "S’abonner",
+      "accounts": "Google et Outlook",
+      "accountsIntro": "Connexion dans votre navigateur ; les jetons sont gardés dans le trousseau du système. Momentum peut alors écrire un événement par session terminée.",
+      "connect": {
+        "google": "Google Agenda",
+        "outlook": "Outlook / Microsoft 365"
+      },
+      "connectHint": "Ouvre votre navigateur pour vous connecter.",
+      "needClient": "Ajoutez d’abord un identifiant client OAuth ci-dessous.",
+      "signIn": "Se connecter",
+      "waiting": "En attente du navigateur…",
+      "addCalendar": "Ajouter un calendrier",
+      "clients": "Clients OAuth (les vôtres)",
+      "clientsIntro": "Momentum n’a pas encore d’application OAuth partagée : créez un client « Application de bureau » dans Google Cloud et un client public dans Microsoft Entra (redirection http://localhost), puis collez leurs identifiants ici.",
+      "googleClientId": "ID client Google",
+      "googleClientSecret": "Secret client Google",
+      "microsoftClientId": "ID client Microsoft",
+      "export": "Export",
+      "exportLabel": "Exporter vos sessions de focus en fichier .ics",
+      "exportButton": "Exporter en .ics",
+      "exported_one": "{{count}} session exportée.",
+      "exported_other": "{{count}} sessions exportées."
+    },
+    "slack": {
+      "enabled": "Mettre à jour mon statut Slack pendant le focus",
+      "enabledHint": "« En focus jusqu’à 16:27 », puis votre statut précédent revient.",
+      "shareIntent": "Ajouter mon intention au statut",
+      "snooze": "Suspendre les notifications jusqu’à la fin de la session",
+      "emoji": "Emoji du statut",
+      "workspaces": "Espaces de travail",
+      "tokenIntro": "Créez une app Slack avec les scopes utilisateur users.profile:read, users.profile:write et dnd:write, installez-la, puis collez son User OAuth Token. Recommencez pour chaque espace de travail.",
+      "token": "User OAuth Token"
+    },
+    "todo": {
+      "intro": "Les tâches ouvertes apparaissent dans les suggestions d’intention avec leur source ; choisissez-en une pour lancer une session dessus.",
+      "complete": "Terminer la tâche à la fin de sa session",
+      "completeHint": "Seulement pour les sessions terminées avec un focus total ou partiel.",
+      "services": "Services",
+      "service": "Service",
+      "kind": {
+        "todoist": "Todoist",
+        "linear": "Linear",
+        "github": "GitHub"
+      },
+      "token": "Jeton d’API",
+      "tokenHint": {
+        "todoist": "Todoist › Paramètres › Intégrations › Développeur › Jeton d’API.",
+        "linear": "Linear › Settings › Security & access › Personal API keys.",
+        "github": "Un jeton « fine-grained » avec Issues en lecture et écriture. Affiche les issues qui vous sont assignées."
+      },
+      "testOk_one": "OK · {{count}} tâche ouverte",
+      "testOk_other": "OK · {{count}} tâches ouvertes",
+      "local": "Sur cet ordinateur",
+      "markdown": "Fichier Markdown",
+      "markdownHint": "Les lignes comme « - [ ] Écrire le rapport » deviennent des tâches.",
+      "choose": "Choisir…",
+      "things": "Things 3 (liste Aujourd’hui)"
+    },
+    "scripts": {
+      "title": "Scripts",
+      "intro": "Placez dans le dossier des scripts un fichier nommé d’après un événement (session_start.sh, break_end.ps1…). Il reçoit MOMENTUM_EVENT, MOMENTUM_INTENT, MOMENTUM_CATEGORY, MOMENTUM_CATEGORY_COLOR, MOMENTUM_DURATION_SEC, MOMENTUM_ELAPSED_SEC et MOMENTUM_SESSION_ID.",
+      "enabled": "Exécuter les scripts",
+      "enabledHint": "Les scripts tournent avec vos droits ; n’y mettez que des fichiers de confiance.",
+      "folder": "Dossier des scripts",
+      "open": "Ouvrir",
+      "timeout": "Arrêter un script après",
+      "events": {
+        "session_start": "Début de session",
+        "session_pause": "Session en pause",
+        "session_unpause": "Reprise de session",
+        "session_went_too_long": "Session trop longue",
+        "session_end": "Fin de session",
+        "break_start": "Début de pause",
+        "break_went_too_long": "Pause trop longue",
+        "break_end": "Fin de pause",
+        "stop_working": "Fin de journée"
+      },
+      "webhookCount_one": "{{count}} webhook",
+      "webhookCount_other": "{{count}} webhooks",
+      "testOk_one": "{{count}} automatisation lancée — voir le journal",
+      "testOk_other": "{{count}} automatisations lancées — voir le journal",
+      "templates": "Modèles",
+      "templatesIntro": "Écrit un script prêt à modifier pour un événement (n’écrase jamais un script existant).",
+      "event": "Événement",
+      "template": "Modèle",
+      "tpl": {
+        "quitApp": "Quitter une app",
+        "openApp": "Ouvrir une app",
+        "spotify": "Lire une URI Spotify",
+        "doNotDisturbOn": "Activer Ne pas déranger",
+        "doNotDisturbOff": "Désactiver Ne pas déranger"
+      },
+      "argument": "Nom d’app ou URI",
+      "appPlaceholder": "Nom de l’app, ex. Slack",
+      "uriPlaceholder": "spotify:playlist:…",
+      "create": "Créer le script",
+      "webhooks": "Webhooks",
+      "webhooksIntro": "Momentum envoie (POST) un JSON avec l’événement et la session à chaque adresse.",
+      "webhookEnabled": "Activé",
+      "webhookUrl": "Adresse du webhook",
+      "addWebhook": "Ajouter",
+      "log": "Exécutions récentes",
+      "logEmpty": "Rien n’a encore été exécuté.",
+      "noOutput": "(aucune sortie)"
+    },
+    "tracker": {
+      "intro": "Quand aucune session n’est en cours et qu’une fenêtre dont le titre ou l’app contient un mot-clé passe au premier plan, Momentum propose de lancer une session dessus.",
+      "enabled": "Surveiller la fenêtre active",
+      "cooldown": "Redemander pour le même mot-clé après",
+      "cooldownHint": "Entre 5 minutes et 8 heures.",
+      "keywords": "Mots-clés",
+      "keyword": "Mot-clé",
+      "keywordPlaceholder": "ex. rapport, Figma, facture",
+      "category": "Catégorie",
+      "noCategory": "Sans catégorie",
+      "add": "Ajouter",
+      "shown": "Invite affichée"
+    },
+    "ambient": {
+      "intro": "Un fond sonore pendant le travail : une piste par phase, avec fondu enchaîné. Les sons intégrés sont générés sur votre ordinateur.",
+      "enabled": "Jouer des sons d’ambiance",
+      "master": "Volume",
+      "crossfade": "Fondu enchaîné",
+      "phases": "Pistes",
+      "phase": {
+        "focus": "Focus",
+        "overtime": "Focus en dépassement",
+        "break": "Pause",
+        "breakOvertime": "Pause en dépassement"
+      },
+      "volume": "Volume de la piste",
+      "preview": "Écouter",
+      "stop": "Arrêter l’écoute",
+      "sounds": {
+        "none": "Silence",
+        "white": "Bruit blanc",
+        "pink": "Bruit rose",
+        "brown": "Bruit brun",
+        "rain": "Pluie",
+        "cafe": "Café",
+        "forest": "Forêt",
+        "waves": "Vagues"
+      },
+      "files": "Vos sons",
+      "filesIntro": "Importez des fichiers MP3, WAV, FLAC ou Ogg (10 minutes max., en boucle).",
+      "import": "Importer…"
     }
   },
   "blocker": {
@@ -414,5 +604,16 @@
     "noRunning": "Aucune autre app avec une fenêtre.",
     "waylandNote": "Sous Wayland, une app ne peut ni voir ni masquer les fenêtres des autres. Momentum ferme alors les apps listées pendant le focus (action Quitter) et ne peut pas afficher le bandeau par-dessus.",
     "overlayLabel": "Concentré sur"
+  },
+  "integrations": {
+    "focusEventTitle": "Session de focus",
+    "slackStatus": "En focus jusqu’à {{time}}",
+    "testIntent": "Test d’automatisation"
+  },
+  "prompt": {
+    "title": "Lancer une session sur « {{keyword}} » ?",
+    "hint": "Momentum a repéré cette fenêtre.",
+    "start": "Démarrer",
+    "dismiss": "Pas maintenant"
   }
 }

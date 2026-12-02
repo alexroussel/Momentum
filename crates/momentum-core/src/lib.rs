@@ -6,7 +6,9 @@
 pub mod automation;
 pub mod blocking;
 pub mod domain;
+pub mod ical;
 pub mod id;
+pub mod integrations;
 pub mod interchange;
 pub mod timer;
 

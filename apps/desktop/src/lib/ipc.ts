@@ -40,6 +40,24 @@ import {
   type TimerEvent,
   type TimerSnapshot_Serialize,
   type TodaySummary,
+  type AccountKind,
+  type AmbientSettings_Serialize,
+  type AmbientTrack_Serialize,
+  type AutomationEvent,
+  type AutomationRun_Serialize,
+  type AutomationSettings_Serialize,
+  type CalendarSource_Serialize,
+  type ExternalEvent_Serialize,
+  type IntegrationsStatus_Serialize,
+  type OAuthClients_Serialize,
+  type RemoteCalendar_Serialize,
+  type SlackSettings_Serialize,
+  type Task_Serialize,
+  type TaskSettings_Serialize,
+  type TaskSource,
+  type Template,
+  type TrackerPrompt_Serialize,
+  type TrackerSettings_Serialize,
 } from "@/bindings";
 import { createMockBackend } from "./mockBackend";
 
@@ -74,6 +92,22 @@ export type {
   TimerEvent,
   TodaySummary,
 };
+
+export type IntegrationsStatus = IntegrationsStatus_Serialize;
+export type CalendarSource = CalendarSource_Serialize;
+export type RemoteCalendar = RemoteCalendar_Serialize;
+export type ExternalEvent = ExternalEvent_Serialize;
+export type OAuthClients = OAuthClients_Serialize;
+export type SlackSettings = SlackSettings_Serialize;
+export type TaskSettings = TaskSettings_Serialize;
+export type Task = Task_Serialize;
+export type AutomationSettings = AutomationSettings_Serialize;
+export type AutomationRun = AutomationRun_Serialize;
+export type TrackerSettings = TrackerSettings_Serialize;
+export type TrackerPrompt = TrackerPrompt_Serialize;
+export type AmbientSettings = AmbientSettings_Serialize;
+export type AmbientTrack = AmbientTrack_Serialize;
+export type { AccountKind, AutomationEvent, TaskSource, Template };
 
 type Unlisten = () => void;
 
@@ -153,6 +187,58 @@ export interface Backend {
   /** The emergency unblock was used during this run (the reflection preselects "distracted"). */
   emergencyUsed(runId: string): Promise<boolean>;
   onBlockerChanged(cb: () => void): Promise<Unlisten>;
+
+  /** Calendars, Slack, to-dos, automations, window tracker and ambient sounds (phase 7). */
+  integrations(): Promise<IntegrationsStatus>;
+  onIntegrationsChanged(cb: () => void): Promise<Unlisten>;
+  setOAuthClients(clients: OAuthClients): Promise<IntegrationsStatus>;
+  addIcsCalendar(url: string, name: string): Promise<IntegrationsStatus>;
+  /** Opens the browser and waits for the sign-in (up to 5 minutes). */
+  connectCalendarAccount(kind: AccountKind): Promise<IntegrationsStatus>;
+  accountCalendars(accountId: string): Promise<RemoteCalendar[]>;
+  addAccountCalendar(accountId: string, calendar: RemoteCalendar): Promise<IntegrationsStatus>;
+  updateCalendarSource(source: CalendarSource): Promise<IntegrationsStatus>;
+  deleteCalendarSource(id: string): Promise<IntegrationsStatus>;
+  /** Number of events in the next 7 days. */
+  testCalendar(id: string): Promise<number>;
+  externalEvents(from: number, to: number): Promise<ExternalEvent[]>;
+  /** Asks where to save, then exports sessions as .ics. Null when the user cancels. */
+  exportCalendar(): Promise<number | null>;
+  removeAccount(id: string): Promise<IntegrationsStatus>;
+  connectSlack(token: string): Promise<IntegrationsStatus>;
+  testSlack(accountId: string): Promise<string>;
+  setSlackSettings(settings: SlackSettings): Promise<IntegrationsStatus>;
+  connectTaskAccount(kind: AccountKind, token: string): Promise<IntegrationsStatus>;
+  /** `source` is an account id, `markdown` or `things`; returns the number of open tasks. */
+  testTaskSource(source: string): Promise<number>;
+  setTaskSettings(settings: TaskSettings): Promise<IntegrationsStatus>;
+  /** Asks for a Markdown file; null when the user cancels. */
+  pickMarkdownFile(): Promise<string | null>;
+  taskSuggestions(query: string): Promise<Task[]>;
+  setAutomationSettings(settings: AutomationSettings): Promise<IntegrationsStatus>;
+  addWebhook(event: AutomationEvent, url: string): Promise<IntegrationsStatus>;
+  setAutomationEnabled(id: string, enabled: boolean): Promise<IntegrationsStatus>;
+  deleteAutomation(id: string): Promise<IntegrationsStatus>;
+  automationRuns(): Promise<AutomationRun[]>;
+  /** Runs the event's script and webhooks with sample values; returns how many ran. */
+  testAutomation(event: AutomationEvent): Promise<number>;
+  writeAutomationTemplate(
+    event: AutomationEvent,
+    template: Template,
+    arg: string,
+  ): Promise<IntegrationsStatus>;
+  openScriptsFolder(): Promise<void>;
+  setTrackerSettings(settings: TrackerSettings): Promise<IntegrationsStatus>;
+  addTrackerRule(keyword: string, categoryId: string | null): Promise<IntegrationsStatus>;
+  deleteTrackerRule(id: string): Promise<IntegrationsStatus>;
+  trackerPrompt(): Promise<TrackerPrompt | null>;
+  respondTrackerPrompt(start: boolean): Promise<void>;
+  testTrackerPrompt(keyword: string, categoryId: string | null): Promise<void>;
+  setAmbientSettings(settings: AmbientSettings): Promise<IntegrationsStatus>;
+  previewAmbient(track: AmbientTrack | null): Promise<void>;
+  /** Asks for an audio file and imports it; returns its sound id, null when cancelled. */
+  importAmbientSound(): Promise<string | null>;
+  deleteAmbientSound(name: string): Promise<IntegrationsStatus>;
 }
 
 const tauriBackend: Backend = {
@@ -232,6 +318,69 @@ const tauriBackend: Backend = {
   runningApps: () => commands.runningApps(),
   emergencyUsed: (id) => commands.emergencyUsed(id),
   onBlockerChanged: (cb) => events.blockerChanged.listen(() => cb()),
+
+  integrations: () => commands.getIntegrations(),
+  onIntegrationsChanged: (cb) => events.integrationsChanged.listen(() => cb()),
+  setOAuthClients: (c) => commands.setOauthClients(c),
+  addIcsCalendar: (u, n) => commands.addIcsCalendar(u, n),
+  connectCalendarAccount: (k) => commands.connectCalendarAccount(k),
+  accountCalendars: (id) => commands.accountCalendars(id),
+  addAccountCalendar: (id, c) => commands.addAccountCalendar(id, c),
+  updateCalendarSource: (s) => commands.updateCalendarSource(s),
+  deleteCalendarSource: (id) => commands.deleteCalendarSource(id),
+  testCalendar: (id) => commands.testCalendar(id),
+  externalEvents: (from, to) => commands.externalEvents(from, to),
+  exportCalendar: async () => {
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const path = await save({
+      defaultPath: "momentum-sessions.ics",
+      filters: [{ name: "iCalendar", extensions: ["ics"] }],
+    });
+    return path ? commands.exportCalendar(path) : null;
+  },
+  removeAccount: (id) => commands.removeAccount(id),
+  connectSlack: (t) => commands.connectSlack(t),
+  testSlack: (id) => commands.testSlack(id),
+  setSlackSettings: (s) => commands.setSlackSettings(s),
+  connectTaskAccount: (k, t) => commands.connectTaskAccount(k, t),
+  testTaskSource: (s) => commands.testTaskSource(s),
+  setTaskSettings: (s) => commands.setTaskSettings(s),
+  pickMarkdownFile: async () => {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const path = await open({
+      multiple: false,
+      directory: false,
+      filters: [{ name: "Markdown", extensions: ["md", "markdown", "txt"] }],
+    });
+    return typeof path === "string" ? path : null;
+  },
+  taskSuggestions: (q) => commands.taskSuggestions(q),
+  setAutomationSettings: (s) => commands.setAutomationSettings(s),
+  addWebhook: (e, u) => commands.addWebhook(e, u),
+  setAutomationEnabled: (id, on) => commands.setAutomationEnabled(id, on),
+  deleteAutomation: (id) => commands.deleteAutomation(id),
+  automationRuns: () => commands.automationRuns(),
+  testAutomation: (e) => commands.testAutomation(e),
+  writeAutomationTemplate: (e, t, a) => commands.writeAutomationTemplate(e, t, a),
+  openScriptsFolder: () => commands.openScriptsFolder().then(() => {}),
+  setTrackerSettings: (s) => commands.setTrackerSettings(s),
+  addTrackerRule: (k, c) => commands.addTrackerRule(k, c),
+  deleteTrackerRule: (id) => commands.deleteTrackerRule(id),
+  trackerPrompt: () => commands.trackerPrompt(),
+  respondTrackerPrompt: (s) => commands.respondTrackerPrompt(s).then(() => {}),
+  testTrackerPrompt: (k, c) => commands.testTrackerPrompt(k, c).then(() => {}),
+  setAmbientSettings: (s) => commands.setAmbientSettings(s),
+  previewAmbient: (t) => commands.previewAmbient(t).then(() => {}),
+  importAmbientSound: async () => {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const path = await open({
+      multiple: false,
+      directory: false,
+      filters: [{ name: "Audio", extensions: ["mp3", "wav", "flac", "ogg", "oga"] }],
+    });
+    return typeof path === "string" ? commands.importAmbientSound(path) : null;
+  },
+  deleteAmbientSound: (n) => commands.deleteAmbientSound(n),
 };
 
 export const inTauri = isTauri();

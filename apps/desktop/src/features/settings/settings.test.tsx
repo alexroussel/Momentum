@@ -10,7 +10,8 @@ import { useTimerStore } from "@/stores/timer";
 describe("settings", () => {
   it("maps deep-link slugs to sections, falling back to General", () => {
     expect(sectionOf("shortcuts")).toBe("shortcuts");
-    expect(sectionOf("slack")).toBe("general");
+    expect(sectionOf("slack")).toBe("slack");
+    expect(sectionOf("sounds")).toBe("general");
     expect(sectionOf(null)).toBe("general");
   });
 

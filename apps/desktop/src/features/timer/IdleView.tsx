@@ -64,10 +64,15 @@ export function IdleView({
         ref={intentRef}
         value={draft.intent}
         categoryId={draft.categoryId}
-        onChange={(intent) => setDraft({ intent })}
+        onChange={(intent) => setDraft({ intent, taskRef: null })}
         onAccept={(s) =>
-          setDraft({ intent: s.intent, categoryId: s.categoryId ?? draft.categoryId })
+          setDraft({
+            intent: s.intent,
+            categoryId: s.categoryId ?? draft.categoryId,
+            taskRef: null,
+          })
         }
+        onAcceptTask={(task) => setDraft({ intent: task.title, taskRef: task.reference })}
         onSubmit={() => void startFromDraft()}
       />
 
@@ -76,7 +81,11 @@ export function IdleView({
           <button
             type="button"
             onClick={() => {
-              setDraft({ intent: last.intent, categoryId: last.categoryId ?? draft.categoryId });
+              setDraft({
+                intent: last.intent,
+                categoryId: last.categoryId ?? draft.categoryId,
+                taskRef: null,
+              });
               intentRef.current?.focus();
             }}
             className="group inline-flex max-w-[380px] items-center gap-1.5 text-[12px] text-3 hover:text-2"

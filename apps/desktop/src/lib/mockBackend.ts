@@ -5,6 +5,7 @@
  * Add `?demo` to the URL to start with a plausible day of sessions.
  */
 import { createMockBlocker } from "./mockBlocker";
+import { createMockIntegrations } from "./mockIntegrations";
 import { parseExportJson, toExport } from "./mockInterchange";
 import type {
   Action,
@@ -813,5 +814,6 @@ export function createMockBackend(): Backend {
       return () => systemListeners.delete(cb);
     },
     ...createMockBlocker(),
+    ...createMockIntegrations(),
   };
 }

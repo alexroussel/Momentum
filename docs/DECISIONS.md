@@ -372,3 +372,82 @@ Format: context → options → decision → consequences. All ADRs below were a
   and the reflection preselects *distracted* (the user can still change it). Honest data beats a clean
   streak, and it keeps the button from being free.
 - Only during focus: breaks have nothing to protect.
+
+## ADR-047 — Calendars: our own ICS reader, read-through cache, one event per session
+- **Reading:** ICS feeds (`https://` or `webcal://`, no account) and Google / Outlook calendars. ICS is parsed
+  by a small reader in `momentum-core::ical` (unfolding, escapes, `TZID` with IANA and Windows zone names,
+  all-day dates, `DURATION`, `RRULE` daily/weekly/monthly/yearly with `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`
+  incl. ordinals, `BYMONTHDAY`, `EXDATE`, `RECURRENCE-ID` overrides, cancelled events; bounded expansion).
+  Existing crates either pull a large dependency tree or skip recurrence and time zones, which are what
+  real feeds use.
+- Events are fetched for the visible week only, cached per source for a few minutes, and drawn muted in
+  the timeline (dashed border, calendar color at low opacity); all-day events are a strip above it. Errors
+  stay per source in Settings, never in the timeline.
+- Clicking an event offers "Start a session on this slot": a focus session titled like the event, planned
+  until its end (max 4 h), only when idle and the slot is not over.
+- **Writing** (opt-in per Google / Outlook calendar, optionally for one category): one event per finished
+  focus session (not abandoned), created off the engine thread after the session is stored. **Export**
+  writes all focus sessions as an `.ics` file (UTC, stable `UID`s so a re-import updates instead of
+  duplicating).
+
+## ADR-048 — OAuth: loopback + PKCE, tokens in the OS keychain, bring your own client ID
+- Google and Microsoft sign-in use the system browser, a one-shot `127.0.0.1` / `localhost` loopback
+  redirect on a random port and PKCE (RFC 8252); no embedded web view (both providers block them, and it
+  would see the password).
+- Access and refresh tokens are stored in the OS keychain (`keyring`: Keychain, Credential Manager, Secret
+  Service) under the service `app.momentum.desktop`, never in SQLite or backups; the database only keeps
+  the account id, kind and label. Disconnecting deletes the secret, the account's calendars and the cached
+  tasks.
+- **Client IDs:** Momentum has no verified OAuth apps yet (Google requires a security review for calendar
+  write scopes, which needs a published app and domain). Until then users paste their own "Desktop app"
+  client (Google: id + non-confidential secret) and a public client (Microsoft Entra) in Settings ›
+  Calendars › OAuth clients. Shipping official client IDs later only fills the defaults.
+- HTTP uses `ureq` with the platform's TLS (`native-tls`): no `ring` / `aws-lc` build on Windows ARM64, and
+  the OS certificate store is used.
+
+## ADR-049 — Slack: a pasted user token, status restored after focus
+- Slack OAuth requires an `https` redirect and a client secret, which a desktop app cannot keep. The user
+  creates a Slack app with the user scopes `users.profile:read`, `users.profile:write`, `dnd:write`,
+  installs it in each workspace and pastes the `xoxp-` token (checked with `auth.test` before saving; kept
+  in the keychain). Several workspaces are supported.
+- When focus starts (after breathing): the current status is saved (in the database, so a crash cannot
+  lose it), then set to "<emoji> Focusing until 16:27" (+ the intention if the user opted in), expiring at
+  the planned end; notifications are snoozed until then if enabled. When the run leaves focus (pause,
+  break, reflection, abandon) the saved status is put back and the snooze ended. Calls run on a thread,
+  never under the engine lock; at launch a leftover status is restored.
+
+## ADR-050 — Tasks and automations
+- **Tasks:** Todoist (API v1), Linear (GraphQL, assigned and not completed), GitHub (open issues assigned
+  to the user), a Markdown file (`- [ ]` lines) and Things 3 "Today" (macOS, JXA). Personal tokens, kept in
+  the keychain. Tasks are cached 2 minutes and refreshed in the background so typing never waits on the
+  network; they appear in the intention suggestions with their source, and picking one stores
+  `source:account:id` in `session.source_task_ref`. Optionally the task is completed when its session ends
+  with full or partial focus (Markdown: the line is ticked only if its text still matches).
+- **Scripts:** one optional script per event, named after it (`session_start.ps1`, `break_end.sh`…:
+  `.ps1`, `.bat`, `.cmd` on Windows; `.sh`, `.scpt`, `.applescript` on macOS; `.sh` on Linux) in a scripts
+  folder (default `<app data>/scripts`). Off by default; they run with the user's rights, without a console
+  window, with the `MOMENTUM_*` variables, a timeout (default 30 s, then killed) and their output (4 000
+  chars) kept in a 200-entry run log shown in Settings.
+- **Webhooks:** per event, a JSON `POST` of the same context (10 s timeout); the status code is logged.
+- **Templates** (quit / open an app, Spotify URI, Do Not Disturb) write a commented script into the
+  folder, never over an existing one, so what runs is always a file the user can read. "Test" runs an
+  event's script and webhooks with sample values (`MOMENTUM_TEST=1`).
+
+## ADR-051 — Window tracker prompt is a small window of our own
+- While idle and enabled, the foreground window's title and app name are checked every 4 s against the
+  user's keywords (case-insensitive substring). A match shows "Start a session on “report”?" with Start /
+  Not now, at most once per keyword per cooldown (5 min – 8 h, default 30), and never over Momentum itself.
+- System notifications cannot carry an action button on every OS (Windows needs a registered COM
+  activator, Linux depends on the daemon), so the prompt is a 360×96 always-on-top window (`prompt`) that
+  does not take focus and closes itself after 20 s. Start uses the keyword as the intention and the rule's
+  category.
+- Window titles never leave the machine and are not stored.
+
+## ADR-052 — Ambient sounds are generated, not shipped
+- Built-in ambiences (white, pink, brown noise, rain, café, forest, waves) are synthesized in real time
+  (filtered noise, envelopes, random drops, chirps and clinks): no audio files to license or download, a
+  few KB of code. Users can import their own MP3 / WAV / FLAC / Ogg files (decoded, resampled to 44.1 kHz
+  stereo, looped, max 10 min) into `<app data>/sounds`.
+- One track per phase (focus, focus overtime, break, break overtime) with its own volume, a master volume
+  and a crossfade (default 3 s); pauses and the reflection fade to silence. The output stream only exists
+  while something plays, so the audio device is released when silent.

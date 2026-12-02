@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { History } from "lucide-react";
-import { ipc, type IntentSuggestion } from "@/lib/ipc";
+import { CheckSquare, History } from "lucide-react";
+import { ipc, type IntentSuggestion, type Task } from "@/lib/ipc";
 import { categoryById, useTimerStore } from "@/stores/timer";
 
 interface Props {
@@ -10,20 +10,24 @@ interface Props {
   onChange: (intent: string) => void;
   /** A suggestion was accepted (may switch category). */
   onAccept: (s: IntentSuggestion) => void;
+  /** A task from a connected to-do source was picked (DESIGN §6.6). */
+  onAcceptTask: (task: Task) => void;
   onSubmit: () => void;
 }
+
+type Item = { kind: "history"; s: IntentSuggestion } | { kind: "task"; task: Task };
 
 /**
  * Auto-growing intention field with history suggestions.
  * Tab accepts the highlighted suggestion, Enter starts, ↑/↓ navigate, Esc closes.
  */
 export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function IntentField(
-  { value, categoryId, onChange, onAccept, onSubmit },
+  { value, categoryId, onChange, onAccept, onAcceptTask, onSubmit },
   forwardedRef,
 ) {
   const { t } = useTranslation();
   const categories = useTimerStore((s) => s.categories);
-  const [suggestions, setSuggestions] = useState<IntentSuggestion[]>([]);
+  const [suggestions, setSuggestions] = useState<Item[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const localRef = useRef<HTMLTextAreaElement | null>(null);
@@ -37,20 +41,24 @@ export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function Inten
   useEffect(() => {
     let cancelled = false;
     const id = setTimeout(() => {
-      ipc
-        .intentSuggestions(value, null)
-        .then((list) => {
-          if (cancelled) return;
-          // Prefer the current category, hide an exact match of what's typed.
-          const filtered = list
-            .filter((s) => s.intent !== value.trim())
-            .sort(
-              (a, b) => Number(b.categoryId === categoryId) - Number(a.categoryId === categoryId),
-            );
-          setSuggestions(filtered.slice(0, 5));
-          setActive(0);
-        })
-        .catch(() => setSuggestions([]));
+      void Promise.all([
+        ipc.intentSuggestions(value, null).catch(() => [] as IntentSuggestion[]),
+        ipc.taskSuggestions(value).catch(() => [] as Task[]),
+      ]).then(([list, tasks]) => {
+        if (cancelled) return;
+        // Prefer the current category, hide an exact match of what's typed.
+        const history = list
+          .filter((s) => s.intent !== value.trim())
+          .sort((a, b) => Number(b.categoryId === categoryId) - Number(a.categoryId === categoryId))
+          .slice(0, tasks.length ? 3 : 5)
+          .map((s): Item => ({ kind: "history", s }));
+        const open = tasks
+          .filter((task) => task.title !== value.trim())
+          .slice(0, 7 - history.length)
+          .map((task): Item => ({ kind: "task", task }));
+        setSuggestions([...history, ...open]);
+        setActive(0);
+      });
     }, 80);
     return () => {
       cancelled = true;
@@ -80,6 +88,8 @@ export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function Inten
   }, [value]);
 
   const showList = open && suggestions.length > 0;
+  const accept = (item: Item) =>
+    item.kind === "history" ? onAccept(item.s) : onAcceptTask(item.task);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -88,7 +98,7 @@ export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function Inten
       onSubmit();
     } else if (e.key === "Tab" && !e.shiftKey && showList) {
       e.preventDefault();
-      onAccept(suggestions[active]!);
+      accept(suggestions[active]!);
       setOpen(false);
     } else if (e.key === "ArrowDown" && showList) {
       e.preventDefault();
@@ -129,16 +139,17 @@ export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function Inten
           role="listbox"
           className="absolute top-full right-0 left-0 z-40 mt-1.5 overflow-hidden rounded-[var(--radius-popover)] border border-line bg-panel p-1 shadow-[var(--shadow-popover)]"
         >
-          {suggestions.map((s, i) => {
-            const cat = categoryById(categories, s.categoryId);
+          {suggestions.map((item, i) => {
+            const cat =
+              item.kind === "history" ? categoryById(categories, item.s.categoryId) : null;
             return (
               <div
-                key={s.intent}
+                key={item.kind === "history" ? `h:${item.s.intent}` : `t:${item.task.reference}`}
                 role="option"
                 aria-selected={i === active}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  onAccept(s);
+                  accept(item);
                   setOpen(false);
                 }}
                 onMouseEnter={() => setActive(i)}
@@ -146,12 +157,27 @@ export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function Inten
                   i === active ? "bg-hover text-1" : "text-2"
                 }`}
               >
-                <History size={13} className="shrink-0 text-3" />
-                <span className="flex-1 truncate">{s.intent}</span>
+                {item.kind === "history" ? (
+                  <History size={13} className="shrink-0 text-3" />
+                ) : (
+                  <CheckSquare size={13} className="shrink-0 text-3" />
+                )}
+                <span className="flex-1 truncate">
+                  {item.kind === "history" ? item.s.intent : item.task.title}
+                </span>
                 {cat && (
                   <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-3">
                     <span className="size-2 rounded-full" style={{ background: cat.hexColor }} />
                     <span className="max-w-24 truncate">{cat.title}</span>
+                  </span>
+                )}
+                {item.kind === "task" && (
+                  <span
+                    className="max-w-36 shrink-0 truncate text-[12px] text-3"
+                    title={item.task.context}
+                  >
+                    {t(`timer.taskSource.${item.task.source}`)}
+                    {item.task.context ? ` · ${item.task.context}` : ""}
                   </span>
                 )}
               </div>

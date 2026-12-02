@@ -1,7 +1,10 @@
+use crate::ambient::Ambient;
 use crate::audio::{Audio, Sound, SoundSettings};
 use crate::blocker::BlockerState;
 use crate::engine::Engine;
+use crate::integrations::Integrations;
 use crate::system::{SystemSettings, KEY_SYSTEM_SETTINGS};
+use momentum_core::integrations::{AmbientSettings, KEY_AMBIENT_SETTINGS};
 use momentum_core::timer::{Timer, TimerConfig};
 use momentum_store::{Store, DB_FILE_NAME};
 use std::sync::atomic::AtomicBool;
@@ -30,10 +33,17 @@ pub struct AppState {
     pub quitting: AtomicBool,
     /// Site and app blockers.
     pub blocker: BlockerState,
+    /// Calendars, Slack, to-dos, automations and window tracker caches.
+    pub integrations: Integrations,
+    pub ambient: Ambient,
 }
 
 impl AppState {
     pub fn init(app: &AppHandle, smoke_test: bool) -> Result<Self, Box<dyn std::error::Error>> {
+        if smoke_test {
+            // Never touch the real OS keychain from the smoke test.
+            crate::integrations::secrets::use_memory_store();
+        }
         let store = if smoke_test {
             Store::open_in_memory()?
         } else {
@@ -51,6 +61,15 @@ impl AppState {
             .unwrap_or_default()
             .normalized();
         let blocker = BlockerState::load(&store);
+        let ambient_settings: AmbientSettings = store
+            .get_setting(KEY_AMBIENT_SETTINGS)
+            .ok()
+            .flatten()
+            .unwrap_or_default();
+        let ambient = Ambient::spawn(ambient_settings);
+        if let Ok(dir) = app.path().app_data_dir() {
+            ambient.set_sounds_dir(dir.join("sounds"));
+        }
         Ok(Self {
             blocker,
             store: Mutex::new(store),
@@ -63,6 +82,8 @@ impl AppState {
             pending_notes: Mutex::new(None),
             auto_mini: AtomicBool::new(false),
             quitting: AtomicBool::new(false),
+            integrations: Integrations::default(),
+            ambient,
         })
     }
 

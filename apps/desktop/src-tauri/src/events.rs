@@ -32,3 +32,7 @@ pub struct SystemSettingsChanged;
 /// Blocker settings, lists, pairings or connected browsers changed.
 #[derive(Debug, Clone, Serialize, Type, tauri_specta::Event)]
 pub struct BlockerChanged;
+
+/// Accounts, calendars, automations, the run log or an integration error changed.
+#[derive(Debug, Clone, Serialize, Type, tauri_specta::Event)]
+pub struct IntegrationsChanged;

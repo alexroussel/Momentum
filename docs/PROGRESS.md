@@ -29,7 +29,7 @@
   tester), About.
 
 ### Verified locally (Windows 11 x64)
-- Rust: 53 tests (URL / CLI / duration parsing, settings defaults, tray rendering, CLI round trip), clippy
+- Rust: 54 tests (URL / CLI / duration parsing, link restrictions, settings defaults, tray rendering, CLI round trip), clippy
   `-D warnings`, fmt: green.
 - Frontend: 58 Vitest tests (accelerator recording, settings flow and deep links, URL-started session, mini
   player), ESLint, typecheck, locale check, Prettier: green.

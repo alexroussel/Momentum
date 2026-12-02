@@ -115,6 +115,30 @@ fn percent_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// Longest intention, category name and notes accepted from a link or the command line.
+pub const MAX_INTENT_CHARS: usize = 200;
+pub const MAX_CATEGORY_CHARS: usize = 64;
+pub const MAX_NOTES_CHARS: usize = 10_000;
+
+fn truncate_chars(s: Option<String>, max: usize) -> Option<String> {
+    s.map(|s| match s.char_indices().nth(max) {
+        Some((i, _)) => s[..i].trim_end().to_owned(),
+        None => s,
+    })
+}
+
+impl StartParams {
+    /// Caps free text so a link cannot stuff megabytes into the database.
+    pub fn bounded(self) -> Self {
+        Self {
+            intent: truncate_chars(self.intent, MAX_INTENT_CHARS),
+            category_name: truncate_chars(self.category_name, MAX_CATEGORY_CHARS),
+            notes: truncate_chars(self.notes, MAX_NOTES_CHARS),
+            ..self
+        }
+    }
+}
+
 fn non_empty(s: String) -> Option<String> {
     let t = s.trim();
     (!t.is_empty()).then(|| t.to_owned())
@@ -122,7 +146,7 @@ fn non_empty(s: String) -> Option<String> {
 
 fn command(name: &str, params: StartParams, rest: &[&str]) -> Result<Action, ParseError> {
     Ok(match name {
-        "start" => Action::Start(params),
+        "start" => Action::Start(params.bounded()),
         "start-previous" | "previous" => Action::StartPrevious,
         "pause" => Action::Pause,
         "toggle" => Action::TogglePause,
@@ -176,6 +200,11 @@ pub fn parse_url(url: &str) -> Result<Action, ParseError> {
             "notes" => params.notes = non_empty(v),
             _ => {}
         }
+    }
+    // Any web page can open a `momentum://` link: links may drive the timer and open views, but
+    // not quit the app (and `status` has no output channel here).
+    if matches!(name.as_str(), "quit" | "status") {
+        return Err(ParseError::Unknown(name));
     }
     command(&name, params, &parts[1.min(parts.len())..])
 }
@@ -387,5 +416,20 @@ mod tests {
         for c in CLI_COMMANDS {
             assert!(parse_cli(&args(&[c])).is_ok(), "{c}");
         }
+    }
+
+    #[test]
+    fn links_cannot_quit_and_text_is_capped() {
+        assert!(parse_url("momentum://quit").is_err());
+        assert!(parse_url("momentum://status").is_err());
+        let long = "x".repeat(500);
+        let Action::Start(p) = parse_url(&format!(
+            "momentum://start?intent={long}&categoryName={long}"
+        ))
+        .unwrap() else {
+            panic!("expected start");
+        };
+        assert_eq!(p.intent.unwrap().chars().count(), MAX_INTENT_CHARS);
+        assert_eq!(p.category_name.unwrap().chars().count(), MAX_CATEGORY_CHARS);
     }
 }

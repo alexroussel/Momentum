@@ -235,6 +235,29 @@ pub fn status(app: &AppHandle) -> CmdResult<Status> {
 pub fn handle_url(app: &AppHandle, url: &str) {
     match momentum_core::automation::parse_url(url) {
         Ok(action) => {
+            // OS links can come from any web page: they may pick an existing category but never
+            // create one (the CLI, the Developer tester and Shortcuts-by-CLI still can).
+            let action = match action {
+                Action::Start(mut params) => {
+                    if let Some(name) = params.category_name.take() {
+                        let state = app.state::<AppState>();
+                        let exists = state
+                            .store
+                            .lock()
+                            .ok()
+                            .and_then(|s| s.list_categories().ok())
+                            .is_some_and(|cats| {
+                                cats.iter()
+                                    .any(|c| c.title.eq_ignore_ascii_case(name.trim()))
+                            });
+                        if exists {
+                            params.category_name = Some(name);
+                        }
+                    }
+                    Action::Start(params)
+                }
+                other => other,
+            };
             if let Err(e) = perform(app, action) {
                 log::warn!("{url}: {e}");
             }

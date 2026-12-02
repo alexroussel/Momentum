@@ -241,6 +241,10 @@ Format: context → options → decision → consequences. All ADRs below were a
 - `start` resolves the category by id, then by title (case-insensitive; created with the next palette color
   if missing), then falls back to the first active category. `notes` are held in memory for that run and
   prefill the reflection once (`take_pending_notes`).
+- Links are untrusted (any web page can open one, usually after a browser prompt): `momentum://` cannot
+  `quit` or `status`, a link's `categoryName` only matches an existing category (no creation — the CLI can
+  create one), and intention / category / notes are capped at 200 / 64 / 10 000 characters. `abandon`
+  stays available as the spec requires; it can be undone for 5 s.
 - Actions that need the window (`open` a view, the reflection) show the main window and emit a `navigate`
   event; the frontend maps it to its views (`main`, `analytics` = journal, `calendar`, `settings/<section>`).
 

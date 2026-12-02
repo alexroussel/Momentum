@@ -30,6 +30,10 @@
   filters, tooltips, dark and light themes.
 - Production build: smoke test ok; a normal launch writes `backups/auto-YYYYMMDD-HHMMSS.sqlite3`.
 
+### Verified in CI (runs 46807374349 / 46807374317)
+- Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows x64/ARM64,
+  Linux x64/ARM64).
+
 ### Not yet verified
 - Native save/open dialogs and the restore confirmation on macOS/Linux (checked on Windows only).
 - Importing a real export from Session (no sample available; the importer follows the documented field list).

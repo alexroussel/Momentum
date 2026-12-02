@@ -28,6 +28,10 @@
 - Production build smoke test: ok in < 1 s.
 - Keyboard flow and layout at 760×820 checked visually in the browser preview.
 
+### Verified in CI (runs 46776148053 / 46776147891)
+- Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows x64/ARM64,
+  Linux x64/ARM64).
+
 ### Not yet verified
 - Restart/sleep survival is covered by store + engine tests (save/load + tick on launch), not by a manual
   sleep/resume on real hardware.

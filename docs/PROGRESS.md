@@ -41,6 +41,10 @@
   under `HKCU\Software\Classes`. Found and fixed on the way: a main-thread deadlock (tray refresh re-reading
   the engine inside its lock) and `status` reporting the reflection as running.
 
+### Verified in CI (runs 46813274355 / 46813274359)
+- Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows x64/ARM64,
+  Linux x64/ARM64).
+
 ### Not yet verified
 - The tray icon, its menu and global shortcuts were exercised through the same action layer but not
   clicked by hand on any OS yet.

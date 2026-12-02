@@ -39,6 +39,10 @@
   started from the CLI → after breathing, `session_start.ps1` ran with all `MOMENTUM_*` variables and the
   local webhook received the JSON body (`application/json`, intent, category, color, duration, session id).
 
+### Verified in CI (runs 46876936855 / 46876936702)
+- Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows
+  x64/ARM64, Linux x64/ARM64), so `native-tls`, `keyring` and the per-OS window titles compile everywhere.
+
 ### Not yet verified
 - Google / Outlook sign-in and event writing, Slack, Todoist, Linear and GitHub against the real services
   (they need the user's own client IDs and tokens); Things 3 (macOS only).

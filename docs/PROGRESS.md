@@ -38,6 +38,11 @@
   with the token, focus started from the CLI → policy pushed with the intention and `youtube.com`,
   emergency → blocking lifted with an end time, abandon → nothing blocked; Settings lists the paired browser.
 
+### Verified in CI (runs 46864825245 / 46864825242)
+- Lint/test/bindings check green, extension built and uploaded as an artifact; all 5 build jobs green with
+  smoke test (macOS universal, Windows x64/ARM64, Linux x64/ARM64), so the macOS (objc2) and Linux (x11rb)
+  blocker code compiles.
+
 ### Not yet verified
 - The extension loaded in a real browser (blocked page, tab restore, popup) — exercised through the
   protocol only. To try: build it (`pnpm --filter @momentum/extension build`), then load `dist/chromium`

@@ -302,3 +302,73 @@ Format: context → options → decision → consequences. All ADRs below were a
   returned and shown next to the setting instead of pretending it worked.
 - Global shortcuts are recorded from the physical key (`KeyboardEvent.code`) so they survive layout changes;
   a modifier is required except for F-keys.
+
+## ADR-043 — Block lists, matching and blocker settings
+- One table (`blocklist_entry`) holds sites and apps, each in the **focus** or **break** list. Site lists
+  work either as a block list or as an allow list (everything else is blocked), chosen per list; entries
+  remember the mode they were added in, so switching modes never mixes the two sets. Apps only support block
+  lists: an allow list of apps would push away the user's own tools (terminals, editors, the OS shell).
+- Site patterns are normalized (no scheme, no `www.`, lower case, no query or trailing slash) and match the
+  host and its subdomains, an optional path prefix (`youtube.com/shorts`) and `*` wildcards. Non-web URLs
+  (`chrome://`, `about:`, extension pages, `file://`) are never blocked so the browser stays usable. The
+  matcher exists twice (Rust for the app, TypeScript in the extension) and both run the same cases from
+  `extension/src/match.cases.json`.
+- Nothing is blocked by default: new users get one-click suggestions (YouTube, Reddit, X…), not a list.
+- Breathing counts as focus; a paused focus session keeps blocking (pausing is not a way around it).
+- Blocker settings are one JSON value (`blocker.settings`) read tolerantly, like the system settings.
+
+## ADR-044 — Browser extension talks to the app over a local WebSocket
+- **Choice:** a WebSocket server on `127.0.0.1:47390` (fixed port) inside the app, instead of Native
+  Messaging. Native Messaging needs a host manifest installed per browser and per OS (registry keys on
+  Windows, a different folder for each of Chrome, Edge, Brave, Opera, Vivaldi, Firefox, Flatpak/Snap
+  browsers…) and launches a new process per connection; a loopback socket works identically everywhere and
+  lets the extension notice when the app starts or quits. Cost: a fixed port that may be taken (the error is
+  shown in Settings › Site blocker).
+- **Who may connect:** only loopback, only browser-extension origins (`chrome-extension://`,
+  `moz-extension://`, `safari-web-extension://`) — web pages are refused at the handshake (HTTP 403) since
+  any site could otherwise open `ws://127.0.0.1`.
+- **Pairing:** the app shows an 8-character code (`ABCD-EFGH`, unambiguous alphabet) that the user types
+  once in the extension popup. It is single-use (rotated after a success) and rotates after 5 wrong attempts.
+  The extension receives a random 256-bit token; the app stores only its SHA-256. Unauthenticated sockets
+  are closed after 10 s; forgetting a browser in Settings disconnects it within 5 s.
+- **Protocol:** JSON messages. The app pushes a `state` (is blocking active, list, mode, patterns,
+  intention, category color, planned/remaining time and server clock, emergency availability) on every
+  change; the extension computes the countdown locally and sends `ping` every 30 s (`alarms`) to keep MV3
+  service workers alive and to reconnect.
+- **Offline behaviour:** if the app disappears mid-session the extension keeps blocking until the session's
+  planned end (+ a grace period), then restores tabs, so quitting the app is not a bypass and a crash never
+  blocks forever.
+- **Tabs:** a blocked tab is navigated to the extension's own page with the original URL in the query; when
+  blocking stops (end of session, emergency, list change) every such tab is sent back to its URL. Same code
+  for all browsers, built twice (`dist/chromium` with a service worker, `dist/firefox` with an event page and
+  a gecko id).
+
+## ADR-045 — App blocker: polling the foreground app per OS
+- A background thread checks the foreground app every 600 ms during focus (no event hooks: they differ per
+  OS, need a message loop or run loop on a specific thread, and 600 ms is fast enough to push an app away
+  before it is used).
+  - Windows: `GetForegroundWindow` → process image name; **hide** = `ShowWindow(SW_MINIMIZE)`,
+    **quit** = `WM_CLOSE` to the window (the app can still ask to save).
+  - macOS: `NSWorkspace.frontmostApplication` (objc2); hide / terminate through `NSRunningApplication`
+    (the polite terminate, not force).
+  - Linux X11: `_NET_ACTIVE_WINDOW` + `_NET_WM_PID` (x11rb); hide = `WM_CHANGE_STATE` iconic, quit =
+    `_NET_CLOSE_WINDOW`.
+  - Linux **Wayland**: no protocol lets an app see or act on another app's windows. Momentum degrades to a
+    process fallback: with the *Quit* action, listed processes (from `/proc`) get `SIGTERM` during focus;
+    *Hide* and the overlay are unavailable, and Settings says so.
+- **Never touches system processes:** a protected list (Explorer, dwm, winlogon, Finder, Dock, loginwindow,
+  SystemUIServer, gnome-shell, plasmashell, Xorg, Xwayland, systemd…) and Momentum itself are skipped even if
+  listed, and they cannot be added.
+- Apps are identified by executable name (or bundle id on macOS) and display name; the picker lists apps
+  that currently have a window. Icons are not shown in this phase (each OS needs its own icon extraction);
+  names and executables are.
+- When an app is pushed away, an optional "Focused on: <intention>" pill appears for 2.5 s at the top of the
+  primary screen (`overlay` window: always on top, no focus, no taskbar entry).
+
+## ADR-046 — Emergency unblock counts as distracted
+- The blocked page offers "Unblock for N min" (1–30, default 5, can be turned off). It lifts site *and* app
+  blocking for that time, then blocking resumes by itself.
+- Using it is recorded for the run; when the session is saved without a mood, it is saved as *distracted*,
+  and the reflection preselects *distracted* (the user can still change it). Honest data beats a clean
+  streak, and it keeps the button from being free.
+- Only during focus: breaks have nothing to protect.

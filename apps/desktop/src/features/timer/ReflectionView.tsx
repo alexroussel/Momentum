@@ -58,6 +58,13 @@ export function ReflectionView({ snapshot }: { snapshot: TimerSnapshot }) {
         if (alive && n) setNotes((cur) => cur || n);
       })
       .catch(() => {});
+    // Using the site blocker's emergency unblock counts as a distracted session (ADR-046).
+    void ipc
+      .emergencyUsed(run.id)
+      .then((used) => {
+        if (alive && used) setMood((cur) => cur ?? "distracted");
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };

@@ -1,0 +1,50 @@
+{
+  "normalize": [
+    ["youtube.com", "youtube.com"],
+    ["  YouTube.com  ", "youtube.com"],
+    ["https://www.reddit.com/r/", "reddit.com/r"],
+    ["http://user@news.ycombinator.com:443/item", "news.ycombinator.com/item"],
+    ["*.slack.com", "*.slack.com"],
+    ["youtube.com/shorts/", "youtube.com/shorts"],
+    ["www.x.com", "x.com"]
+  ],
+  "matching": [
+    { "pattern": "youtube.com", "url": "https://www.youtube.com/watch?v=abc", "matches": true },
+    { "pattern": "youtube.com", "url": "https://m.youtube.com/", "matches": true },
+    { "pattern": "youtube.com", "url": "https://youtube.com", "matches": true },
+    { "pattern": "youtube.com", "url": "https://notyoutube.com/", "matches": false },
+    { "pattern": "youtube.com", "url": "https://youtube.com.evil.example/", "matches": false },
+    { "pattern": "youtube.com", "url": "chrome://extensions", "matches": false },
+    { "pattern": "youtube.com", "url": "file:///C:/youtube.com", "matches": false },
+    {
+      "pattern": "youtube.com/shorts",
+      "url": "https://www.youtube.com/shorts/xyz",
+      "matches": true
+    },
+    {
+      "pattern": "youtube.com/shorts",
+      "url": "https://www.youtube.com/watch?v=1",
+      "matches": false
+    },
+    { "pattern": "*.slack.com", "url": "https://acme.slack.com/messages", "matches": true },
+    { "pattern": "*.slack.com", "url": "https://slack.com/", "matches": false },
+    {
+      "pattern": "reddit.com/r/*/comments",
+      "url": "https://old.reddit.com/r/rust/comments/1",
+      "matches": true
+    },
+    { "pattern": "reddit.com/r/*/comments", "url": "https://reddit.com/r/rust/", "matches": false },
+    {
+      "pattern": "news.ycombinator.com",
+      "url": "HTTPS://News.YCombinator.com/item?id=1",
+      "matches": true
+    },
+    {
+      "pattern": "mail.google.com",
+      "url": "https://mail.google.com:443/mail/u/0",
+      "matches": true
+    },
+    { "pattern": "mail.google.com", "url": "https://google.com/", "matches": false },
+    { "pattern": "example.com/?q", "url": "https://example.com?q=1", "matches": true }
+  ]
+}

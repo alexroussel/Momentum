@@ -293,6 +293,8 @@
       "menubar": "Menu bar & Dock",
       "window": "Window",
       "automations": "Automations",
+      "site-blocker": "Site blocker",
+      "app-blocker": "App blocker",
       "developer": "Developer",
       "about": "About"
     },
@@ -361,5 +363,56 @@
       "tagline": "Focus in sessions. See your progress.",
       "license": "Free and open source, MIT License."
     }
+  },
+  "blocker": {
+    "serverError": "The browser extension cannot connect: port {{port}} is unavailable ({{error}}).",
+    "sitesEnabled": "Block sites during sessions",
+    "sitesEnabledHint": "Needs the Momentum browser extension in each browser.",
+    "extensionTitle": "Browser extension",
+    "extensionIntro": "Install the extension (Chrome, Edge, Brave, Opera, Vivaldi or Firefox), open it from the toolbar and type this code once. It talks to Momentum on this computer only.",
+    "pairingCode": "Pairing code",
+    "newCode": "New code",
+    "noBrowser": "No browser paired yet.",
+    "connected": "connected",
+    "notConnected": "not connected",
+    "forget": "Forget",
+    "listsTitle": "Lists",
+    "lists": {
+      "focus": "During focus",
+      "break": "During breaks"
+    },
+    "modeLabel": "How the list works",
+    "mode": {
+      "block": "Block these sites",
+      "allow": "Allow only these sites"
+    },
+    "modeBlockHint": "Listed sites and their subdomains are blocked. Use a path to block part of a site (youtube.com/shorts) or * as a wildcard.",
+    "modeAllowHint": "Every site is blocked except the ones listed.",
+    "addSite": "Add a site",
+    "addApp": "Add an app",
+    "add": "Add",
+    "remove": "Remove {{pattern}}",
+    "emptyList": "The list is empty.",
+    "suggestions": "Suggestions:",
+    "emergency": "Emergency unblock",
+    "emergencyHint": "The blocked page offers to unblock everything for a few minutes. The session is then marked distracted.",
+    "emergencyMinutes": "Unblock for (minutes)",
+    "appsEnabled": "Block apps during focus",
+    "appsEnabledHint": "When a listed app comes to the front, Momentum pushes it away. System apps are never touched.",
+    "appAction": "What to do with a blocked app",
+    "appActionHint": "Quitting asks the app to close, like closing its window; unsaved work may prompt.",
+    "action": {
+      "hide": "Hide",
+      "quit": "Quit"
+    },
+    "appOverlay": "Show “Focused on” when an app is pushed away",
+    "appsTitle": "Blocked apps",
+    "appsIntro": "Type an executable or app name (discord.exe, Slack, com.tinyspeck.slackmacgap) or pick from the running apps.",
+    "appPlaceholder": "discord.exe",
+    "pickRunning": "Pick from running apps",
+    "runningApps": "Running apps",
+    "noRunning": "No other app with a window.",
+    "waylandNote": "On Wayland, apps cannot see or hide other apps' windows. Momentum falls back to closing listed apps while focus runs (the Quit action) and cannot show the overlay over them.",
+    "overlayLabel": "Focused on"
   }
 }

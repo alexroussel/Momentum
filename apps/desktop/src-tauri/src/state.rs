@@ -1,4 +1,5 @@
 use crate::audio::{Audio, Sound, SoundSettings};
+use crate::blocker::BlockerState;
 use crate::engine::Engine;
 use crate::system::{SystemSettings, KEY_SYSTEM_SETTINGS};
 use momentum_core::timer::{Timer, TimerConfig};
@@ -27,6 +28,8 @@ pub struct AppState {
     pub auto_mini: AtomicBool,
     /// Set by "Quit" so the close-to-tray handler lets the window close.
     pub quitting: AtomicBool,
+    /// Site and app blockers.
+    pub blocker: BlockerState,
 }
 
 impl AppState {
@@ -47,7 +50,9 @@ impl AppState {
             .flatten()
             .unwrap_or_default()
             .normalized();
+        let blocker = BlockerState::load(&store);
         Ok(Self {
+            blocker,
             store: Mutex::new(store),
             engine: Engine::new(timer, config),
             audio: Audio::spawn(),

@@ -659,3 +659,99 @@ pub fn take_pending_notes(state: State<'_, AppState>, run_id: String) -> Option<
 pub fn open_dnd_settings() {
     crate::dnd::open_system_settings();
 }
+
+// ---------------------------------------------------------------------------------------------
+// Blockers (phase 6)
+// ---------------------------------------------------------------------------------------------
+
+/// Settings, lists, pairings, connection state and what this OS supports.
+#[tauri::command]
+#[specta::specta]
+pub fn get_blocker(app: AppHandle) -> CmdResult<crate::blocker::BlockerStatus> {
+    crate::blocker::status(&app)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn set_blocker_settings(
+    app: AppHandle,
+    settings: momentum_core::blocking::BlockerSettings,
+) -> CmdResult<crate::blocker::BlockerStatus> {
+    crate::blocker::save_settings(&app, settings)?;
+    crate::blocker::status(&app)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn add_block_entry(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    list: momentum_core::blocking::BlockList,
+    kind: momentum_core::blocking::BlockKind,
+    pattern: String,
+    mode: momentum_core::blocking::BlockMode,
+) -> CmdResult<crate::blocker::BlockerStatus> {
+    state
+        .store
+        .lock()
+        .map_err(err)?
+        .add_block_entry(list, kind, &pattern, mode)
+        .map_err(err)?;
+    crate::blocker::reload_entries(&app)?;
+    crate::blocker::status(&app)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn delete_block_entry(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> CmdResult<crate::blocker::BlockerStatus> {
+    state
+        .store
+        .lock()
+        .map_err(err)?
+        .delete_block_entry(&id)
+        .map_err(err)?;
+    crate::blocker::reload_entries(&app)?;
+    crate::blocker::status(&app)
+}
+
+/// Forgets a paired browser (it is disconnected within a few seconds).
+#[tauri::command]
+#[specta::specta]
+pub fn remove_pairing(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> CmdResult<crate::blocker::BlockerStatus> {
+    state
+        .store
+        .lock()
+        .map_err(err)?
+        .delete_pairing(&id)
+        .map_err(err)?;
+    crate::blocker::status(&app)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn new_pairing_code(app: AppHandle) -> CmdResult<crate::blocker::BlockerStatus> {
+    crate::blocker::ws::rotate_code(&app);
+    crate::blocker::status(&app)
+}
+
+/// Apps with a window, to pick from in the App blocker settings.
+#[tauri::command(async)]
+#[specta::specta]
+pub fn running_apps() -> Vec<crate::blocker::apps::RunningApp> {
+    crate::blocker::apps::running_apps()
+}
+
+/// Whether the emergency unblock was used during this run (the reflection preselects "distracted").
+#[tauri::command]
+#[specta::specta]
+pub fn emergency_used(state: State<'_, AppState>, run_id: String) -> bool {
+    state.blocker.emergency_used(&run_id)
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Momentum</title>
+    <link rel="icon" href="icons/32.png" />
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body class="blocked">
+    <main>
+      <p class="label" id="label"></p>
+      <h1 id="intent"></h1>
+      <div class="dial" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <circle class="track" cx="60" cy="60" r="52" />
+          <circle class="progress" id="progress" cx="60" cy="60" r="52" />
+          <g class="ticks" id="ticks"></g>
+        </svg>
+        <span class="time" id="time" role="timer" aria-live="off"></span>
+      </div>
+      <p class="restore" id="restore"></p>
+      <p class="site" id="site"></p>
+      <button type="button" id="emergency" hidden></button>
+      <p class="note" id="note" role="status"></p>
+    </main>
+    <script src="blocked.js"></script>
+  </body>
+</html>

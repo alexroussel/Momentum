@@ -10,6 +10,13 @@ import {
   type Action_Deserialize,
   type AppInfo,
   type BackupInfo,
+  type BlockEntry,
+  type BlockKind,
+  type BlockList,
+  type BlockMode,
+  type BlockerSettings_Serialize,
+  type BlockerStatus_Serialize,
+  type RunningApp,
   type CategoryDto,
   type ExportFormat,
   type ImportReport,
@@ -50,6 +57,9 @@ export type Action = Action_Deserialize;
 export type SystemSettings = SystemSettings_Serialize;
 export type SystemStatus = SystemStatus_Serialize;
 export type NavTarget = View_Serialize;
+export type BlockerSettings = BlockerSettings_Serialize;
+export type BlockerStatus = BlockerStatus_Serialize;
+export type { BlockEntry, BlockKind, BlockList, BlockMode, RunningApp };
 export type {
   AppInfo,
   BackupInfo,
@@ -126,6 +136,23 @@ export interface Backend {
   openDndSettings(): Promise<void>;
   onNavigate(cb: (target: NavTarget) => void): Promise<Unlisten>;
   onSystemSettingsChanged(cb: () => void): Promise<Unlisten>;
+
+  /** Site and app blocker: settings, lists, pairings and what the OS allows (DESIGN §6). */
+  blocker(): Promise<BlockerStatus>;
+  setBlockerSettings(settings: BlockerSettings): Promise<BlockerStatus>;
+  addBlockEntry(
+    list: BlockList,
+    kind: BlockKind,
+    pattern: string,
+    mode: BlockMode,
+  ): Promise<BlockerStatus>;
+  deleteBlockEntry(id: string): Promise<BlockerStatus>;
+  removePairing(id: string): Promise<BlockerStatus>;
+  newPairingCode(): Promise<BlockerStatus>;
+  runningApps(): Promise<RunningApp[]>;
+  /** The emergency unblock was used during this run (the reflection preselects "distracted"). */
+  emergencyUsed(runId: string): Promise<boolean>;
+  onBlockerChanged(cb: () => void): Promise<Unlisten>;
 }
 
 const tauriBackend: Backend = {
@@ -195,6 +222,16 @@ const tauriBackend: Backend = {
   openDndSettings: () => commands.openDndSettings().then(() => {}),
   onNavigate: (cb) => events.navigate.listen((e) => cb(e.payload.target as NavTarget)),
   onSystemSettingsChanged: (cb) => events.systemSettingsChanged.listen(() => cb()),
+
+  blocker: () => commands.getBlocker(),
+  setBlockerSettings: (s) => commands.setBlockerSettings(s),
+  addBlockEntry: (l, k, p, m) => commands.addBlockEntry(l, k, p, m),
+  deleteBlockEntry: (id) => commands.deleteBlockEntry(id),
+  removePairing: (id) => commands.removePairing(id),
+  newPairingCode: () => commands.newPairingCode(),
+  runningApps: () => commands.runningApps(),
+  emergencyUsed: (id) => commands.emergencyUsed(id),
+  onBlockerChanged: (cb) => events.blockerChanged.listen(() => cb()),
 };
 
 export const inTauri = isTauri();

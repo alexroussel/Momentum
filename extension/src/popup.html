@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Momentum</title>
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body class="popup">
+    <header>
+      <img src="icons/32.png" alt="" width="20" height="20" />
+      <strong>Momentum</strong>
+      <span class="status" id="status"></span>
+    </header>
+    <p id="summary"></p>
+    <form id="pair" hidden>
+      <label for="code" id="codeLabel"></label>
+      <div class="row">
+        <input
+          id="code"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="ABCD-EFGH"
+          maxlength="12"
+        />
+        <button type="submit" id="pairButton"></button>
+      </div>
+      <p class="hint" id="hint"></p>
+    </form>
+    <p class="note" id="note" role="status"></p>
+    <script src="popup.js"></script>
+  </body>
+</html>

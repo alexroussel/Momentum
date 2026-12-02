@@ -293,6 +293,8 @@
       "menubar": "Barre des menus et Dock",
       "window": "Fenêtre",
       "automations": "Automatisations",
+      "site-blocker": "Bloqueur de sites",
+      "app-blocker": "Bloqueur d'apps",
       "developer": "Développeur",
       "about": "À propos"
     },
@@ -361,5 +363,56 @@
       "tagline": "Concentrez-vous par sessions. Suivez vos progrès.",
       "license": "Libre et gratuit, licence MIT."
     }
+  },
+  "blocker": {
+    "serverError": "L'extension ne peut pas se connecter : le port {{port}} est indisponible ({{error}}).",
+    "sitesEnabled": "Bloquer des sites pendant les sessions",
+    "sitesEnabledHint": "Nécessite l'extension Momentum dans chaque navigateur.",
+    "extensionTitle": "Extension de navigateur",
+    "extensionIntro": "Installe l'extension (Chrome, Edge, Brave, Opera, Vivaldi ou Firefox), ouvre-la depuis la barre d'outils et saisis ce code une fois. Elle ne parle qu'à Momentum, sur cet ordinateur.",
+    "pairingCode": "Code d'appairage",
+    "newCode": "Nouveau code",
+    "noBrowser": "Aucun navigateur appairé.",
+    "connected": "connecté",
+    "notConnected": "non connecté",
+    "forget": "Oublier",
+    "listsTitle": "Listes",
+    "lists": {
+      "focus": "Pendant le focus",
+      "break": "Pendant les pauses"
+    },
+    "modeLabel": "Fonctionnement de la liste",
+    "mode": {
+      "block": "Bloquer ces sites",
+      "allow": "N'autoriser que ces sites"
+    },
+    "modeBlockHint": "Les sites listés et leurs sous-domaines sont bloqués. Ajoute un chemin pour une partie d'un site (youtube.com/shorts) ou * comme joker.",
+    "modeAllowHint": "Tous les sites sont bloqués sauf ceux de la liste.",
+    "addSite": "Ajouter un site",
+    "addApp": "Ajouter une app",
+    "add": "Ajouter",
+    "remove": "Retirer {{pattern}}",
+    "emptyList": "La liste est vide.",
+    "suggestions": "Suggestions :",
+    "emergency": "Déblocage d'urgence",
+    "emergencyHint": "La page de blocage propose de tout débloquer quelques minutes. La session est alors marquée distraite.",
+    "emergencyMinutes": "Débloquer pendant (minutes)",
+    "appsEnabled": "Bloquer des apps pendant le focus",
+    "appsEnabledHint": "Quand une app listée passe au premier plan, Momentum l'écarte. Les apps système ne sont jamais touchées.",
+    "appAction": "Que faire d'une app bloquée",
+    "appActionHint": "Quitter demande à l'app de se fermer, comme en fermant sa fenêtre ; un travail non enregistré peut afficher une demande.",
+    "action": {
+      "hide": "Masquer",
+      "quit": "Quitter"
+    },
+    "appOverlay": "Afficher « Concentré sur » quand une app est écartée",
+    "appsTitle": "Apps bloquées",
+    "appsIntro": "Saisis un exécutable ou un nom d'app (discord.exe, Slack, com.tinyspeck.slackmacgap) ou choisis parmi les apps ouvertes.",
+    "appPlaceholder": "discord.exe",
+    "pickRunning": "Choisir parmi les apps ouvertes",
+    "runningApps": "Apps ouvertes",
+    "noRunning": "Aucune autre app avec une fenêtre.",
+    "waylandNote": "Sous Wayland, une app ne peut ni voir ni masquer les fenêtres des autres. Momentum ferme alors les apps listées pendant le focus (action Quitter) et ne peut pas afficher le bandeau par-dessus.",
+    "overlayLabel": "Concentré sur"
   }
 }

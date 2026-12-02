@@ -42,9 +42,11 @@
     transition: background-color 2s var(--ease-in-out);
   }
 
-  /* The mini player window is transparent around its rounded pill. */
+  /* The mini player and overlay windows are transparent around their rounded pill. */
   [data-window="mini"],
-  [data-window="mini"] body {
+  [data-window="mini"] body,
+  [data-window="overlay"],
+  [data-window="overlay"] body {
     background: transparent;
   }
 
@@ -120,5 +122,12 @@
 @keyframes hatch-drift {
   to {
     background-position: 17px 0;
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
   }
 }

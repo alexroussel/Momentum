@@ -4,6 +4,7 @@
  * reminders, persistence and edge cases are only implemented there.
  * Add `?demo` to the URL to start with a plausible day of sessions.
  */
+import { createMockBlocker } from "./mockBlocker";
 import { parseExportJson, toExport } from "./mockInterchange";
 import type {
   Action,
@@ -811,5 +812,6 @@ export function createMockBackend(): Backend {
       systemListeners.add(cb);
       return () => systemListeners.delete(cb);
     },
+    ...createMockBlocker(),
   };
 }

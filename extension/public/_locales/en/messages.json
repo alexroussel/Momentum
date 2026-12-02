@@ -1,0 +1,93 @@
+{
+  "extName": {
+    "message": "Momentum — site blocker"
+  },
+  "extDescription": {
+    "message": "Blocks distracting sites while a Momentum focus session runs, then restores your tabs."
+  },
+  "blockedFocusedOn": {
+    "message": "Focused on"
+  },
+  "blockedOnBreak": {
+    "message": "On a break"
+  },
+  "blockedBreakTitle": {
+    "message": "Time to rest"
+  },
+  "blockedNoIntent": {
+    "message": "Untitled session"
+  },
+  "blockedRestore": {
+    "message": "This tab will be restored at the end of your session."
+  },
+  "blockedEmergency": {
+    "message": "Unblock for $ARG1$ min (counts as distracted)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "blockedEmergencyFailed": {
+    "message": "Could not unblock — is Momentum running?"
+  },
+  "blockedOffline": {
+    "message": "Momentum is not reachable; blocking continues until the session should end."
+  },
+  "popupCodeLabel": {
+    "message": "Pairing code (Momentum › Settings › Site blocker)"
+  },
+  "popupPair": {
+    "message": "Pair"
+  },
+  "popupHint": {
+    "message": "The code is shown in the app. Pairing is needed once per browser."
+  },
+  "popupPairing": {
+    "message": "Pairing…"
+  },
+  "popupPaired": {
+    "message": "Paired with Momentum."
+  },
+  "popupWrongCode": {
+    "message": "Wrong code. Check the code shown in Momentum."
+  },
+  "popupAppNotRunning": {
+    "message": "Momentum is not running. Open it and try again."
+  },
+  "popupUnpaired": {
+    "message": "Not paired yet."
+  },
+  "popupOffline": {
+    "message": "Momentum is not running."
+  },
+  "popupBlocking": {
+    "message": "Blocking distractions — $ARG1$ · $ARG2$ left",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupEmergency": {
+    "message": "Unblocked for a few minutes."
+  },
+  "popupIdle": {
+    "message": "Nothing is blocked right now."
+  },
+  "status_connected": {
+    "message": "Connected"
+  },
+  "status_connecting": {
+    "message": "Connecting…"
+  },
+  "status_offline": {
+    "message": "Offline"
+  },
+  "status_unpaired": {
+    "message": "Not paired"
+  }
+}

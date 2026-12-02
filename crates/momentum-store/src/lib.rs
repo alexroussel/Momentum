@@ -1,5 +1,6 @@
 //! SQLite persistence for Momentum.
 
+mod blocklist;
 mod categories;
 mod data;
 mod history;
@@ -7,6 +8,7 @@ mod migrations;
 mod sessions;
 mod settings;
 
+pub use blocklist::Pairing;
 pub use categories::Category;
 pub use data::ImportSummary;
 pub use history::{ManualSession, PauseSpan, SessionEdit, StoredSession, MAX_SESSION_MS};

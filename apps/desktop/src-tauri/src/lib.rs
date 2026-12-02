@@ -3,6 +3,7 @@
 
 mod audio;
 mod backups;
+mod blocker;
 pub mod cli;
 mod commands;
 mod control;
@@ -62,12 +63,21 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::perform_action,
             commands::run_url,
             commands::take_pending_notes,
+            commands::get_blocker,
+            commands::set_blocker_settings,
+            commands::add_block_entry,
+            commands::delete_block_entry,
+            commands::remove_pairing,
+            commands::new_pairing_code,
+            commands::running_apps,
+            commands::emergency_used,
             commands::open_dnd_settings,
         ])
         .events(tauri_specta::collect_events![
             events::TimerChanged,
             events::TimerEventFired,
             events::SessionsChanged,
+            events::BlockerChanged,
             events::Navigate,
             events::SystemSettingsChanged,
         ])
@@ -141,6 +151,8 @@ pub fn run() {
             if let Err(e) = cli::serve(app.handle()) {
                 log::warn!("command-line control unavailable: {e}");
             }
+            blocker::ws::serve(app.handle());
+            blocker::apps::spawn_watcher(app.handle());
             // Daily backup off the main thread so it never delays the first frame.
             let handle = app.handle().clone();
             std::thread::spawn(move || {

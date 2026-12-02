@@ -59,11 +59,24 @@ export const commands = {
 	runUrl: (url: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("run_url", { url }, options),
 	/**  Notes passed with the start request for this run (consumed once by the reflection). */
 	takePendingNotes: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("take_pending_notes", { runId }, options),
+	/**  Settings, lists, pairings, connection state and what this OS supports. */
+	getBlocker: (options?: InvokeOptions) => __TAURI_INVOKE<BlockerStatus_Serialize>("get_blocker", undefined, options),
+	setBlockerSettings: (settings: BlockerSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<BlockerStatus_Serialize>("set_blocker_settings", { settings }, options),
+	addBlockEntry: (list: BlockList, kind: BlockKind, pattern: string, mode: BlockMode, options?: InvokeOptions) => __TAURI_INVOKE<BlockerStatus_Serialize>("add_block_entry", { list, kind, pattern, mode }, options),
+	deleteBlockEntry: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<BlockerStatus_Serialize>("delete_block_entry", { id }, options),
+	/**  Forgets a paired browser (it is disconnected within a few seconds). */
+	removePairing: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<BlockerStatus_Serialize>("remove_pairing", { id }, options),
+	newPairingCode: (options?: InvokeOptions) => __TAURI_INVOKE<BlockerStatus_Serialize>("new_pairing_code", undefined, options),
+	/**  Apps with a window, to pick from in the App blocker settings. */
+	runningApps: (options?: InvokeOptions) => __TAURI_INVOKE<RunningApp[]>("running_apps", undefined, options),
+	/**  Whether the emergency unblock was used during this run (the reflection preselects "distracted"). */
+	emergencyUsed: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("emergency_used", { runId }, options),
 	openDndSettings: (options?: InvokeOptions) => __TAURI_INVOKE<void>("open_dnd_settings", undefined, options),
 };
 
 /** Events */
 export const events = {
+	blockerChanged: makeEvent<BlockerChanged, BlockerChanged>("blocker-changed"),
 	navigate: makeEvent<Navigate_Serialize, Navigate_Deserialize>("navigate"),
 	sessionsChanged: makeEvent<SessionsChanged, SessionsChanged>("sessions-changed"),
 	systemSettingsChanged: makeEvent<SystemSettingsChanged, SystemSettingsChanged>("system-settings-changed"),
@@ -94,6 +107,13 @@ export type Action_Serialize = {
 /**  Finish the focus session (→ reflection) or end the break. */
 ({ type: "finish" }) & { target?: never } | ({ type: "abandon" }) & { target?: never } | { type: "open"; target: View_Serialize } | ({ type: "toggleWindow" }) & { target?: never } | ({ type: "toggleMini" }) & { target?: never } | ({ type: "status" }) & { target?: never } | ({ type: "quit" }) & { target?: never };
 
+/**  What happens to a blocked app that comes to the front. */
+export type AppAction = 
+/**  Minimize / hide it (default, nothing is lost). */
+"hide" | 
+/**  Ask it to quit (a normal close: unsaved work prompts as usual). */
+"quit";
+
 export type AppInfo = {
 	version: string,
 	/**  `macos`, `windows`, `linux`. */
@@ -103,11 +123,112 @@ export type AppInfo = {
 	vibrancy: boolean,
 };
 
+/**  What the app blocker can do on this system. */
+export type AppSupport = AppSupport_Serialize | AppSupport_Deserialize;
+
+/**  What the app blocker can do on this system. */
+export type AppSupport_Deserialize = {
+	hide: boolean,
+	quit: boolean,
+	/**  `wayland` when only the degraded process fallback is available. */
+	limitation?: string | null,
+};
+
+/**  What the app blocker can do on this system. */
+export type AppSupport_Serialize = {
+	hide: boolean,
+	quit: boolean,
+	/**  `wayland` when only the degraded process fallback is available. */
+	limitation: string | null,
+};
+
 export type BackupInfo = {
 	name: string,
 	createdAt: number,
 	sizeBytes: number,
 	automatic: boolean,
+};
+
+export type BlockEntry = {
+	id: string,
+	list: BlockList,
+	kind: BlockKind,
+	pattern: string,
+	mode: BlockMode,
+};
+
+export type BlockKind = "site" | "app";
+
+/**  Which part of the cycle a list applies to. */
+export type BlockList = "focus" | "break";
+
+/**  `block` entries are used in block-list mode, `allow` entries in allow-list mode. */
+export type BlockMode = "block" | "allow";
+
+/**  Blocker settings, lists, pairings or connected browsers changed. */
+export type BlockerChanged = null;
+
+export type BlockerSettings = BlockerSettings_Serialize | BlockerSettings_Deserialize;
+
+export type BlockerSettings_Deserialize = {
+	sitesEnabled?: boolean,
+	appsEnabled?: boolean,
+	/**  Block-list (`block`) or allow-list (`allow`: everything else is blocked) per list. */
+	focusSitesMode?: BlockMode,
+	breakSitesMode?: BlockMode,
+	appAction?: AppAction,
+	/**  "Unblock for N minutes" on the blocked page; marks the session distracted. */
+	emergencyEnabled?: boolean,
+	emergencyMinutes?: number,
+	/**  Show "Focused on: …" when a blocked app is pushed away. */
+	appOverlay?: boolean,
+};
+
+export type BlockerSettings_Serialize = {
+	sitesEnabled: boolean,
+	appsEnabled: boolean,
+	/**  Block-list (`block`) or allow-list (`allow`: everything else is blocked) per list. */
+	focusSitesMode: BlockMode,
+	breakSitesMode: BlockMode,
+	appAction: AppAction,
+	/**  "Unblock for N minutes" on the blocked page; marks the session distracted. */
+	emergencyEnabled: boolean,
+	emergencyMinutes: number,
+	/**  Show "Focused on: …" when a blocked app is pushed away. */
+	appOverlay: boolean,
+};
+
+/**  Everything the Site / App blocker settings show. */
+export type BlockerStatus = BlockerStatus_Serialize | BlockerStatus_Deserialize;
+
+/**  Everything the Site / App blocker settings show. */
+export type BlockerStatus_Deserialize = {
+	settings: BlockerSettings_Deserialize,
+	entries: BlockEntry[],
+	pairings: Pairing_Deserialize[],
+	connected: ConnectedBrowser[],
+	/**  Typed once in the extension to pair it (`ABCD-EFGH`). */
+	pairingCode: string,
+	port: number,
+	/**  The local server could not start (port taken…). */
+	serverError?: string | null,
+	apps: AppSupport_Deserialize,
+	policy: SitePolicy_Deserialize,
+};
+
+/**  Everything the Site / App blocker settings show. */
+export type BlockerStatus_Serialize = {
+	settings: BlockerSettings_Serialize,
+	entries: BlockEntry[],
+	pairings: Pairing_Serialize[],
+	connected: ConnectedBrowser[],
+	/**  Typed once in the extension to pair it (`ABCD-EFGH`). */
+	pairingCode: string,
+	port: number,
+	/**  The local server could not start (port taken…). */
+	serverError: string | null,
+	apps: AppSupport_Serialize,
+	policy: SitePolicy_Serialize,
 };
 
 export type CategoryDto = {
@@ -151,6 +272,13 @@ export type Command_Serialize = {
 } & ReflectionInput_Serialize | 
 /**  End the break (or break overtime) and go back to idle. */
 ({ type: "endBreak" }) & { plannedSec?: never };
+
+/**  A browser currently connected and authenticated. */
+export type ConnectedBrowser = {
+	pairingId: string,
+	browser: string,
+	version: string,
+};
 
 /**  Do Not Disturb templates (ADR-041): best effort per OS, never a core promise. */
 export type DndSettings = DndSettings_Serialize | DndSettings_Deserialize;
@@ -264,6 +392,25 @@ export type Navigate_Serialize = {
 	target: View_Serialize,
 };
 
+/**  A browser extension allowed to talk to the app (DESIGN §6.1, ADR-044). */
+export type Pairing = Pairing_Serialize | Pairing_Deserialize;
+
+/**  A browser extension allowed to talk to the app (DESIGN §6.1, ADR-044). */
+export type Pairing_Deserialize = {
+	id: string,
+	browser: string,
+	createdAt: number | null,
+	lastSeenAt?: number | null,
+};
+
+/**  A browser extension allowed to talk to the app (DESIGN §6.1, ADR-044). */
+export type Pairing_Serialize = {
+	id: string,
+	browser: string,
+	createdAt: number | null,
+	lastSeenAt: number | null,
+};
+
 /**  A pause inside a recorded session (absolute ms). */
 export type PauseSpan = {
 	startedAt: number,
@@ -344,6 +491,13 @@ export type RunSnapshot_Serialize = {
 	endedAt: number | null,
 };
 
+/**  An app the user can add to a list (from the running apps). */
+export type RunningApp = {
+	name: string,
+	/**  The value stored in the list (executable name, or bundle id on macOS). */
+	pattern: string,
+};
+
 /**  The editable fields of a session (the detail panel always sends all of them). */
 export type SessionEdit = SessionEdit_Serialize | SessionEdit_Deserialize;
 
@@ -411,6 +565,60 @@ export type Shortcuts_Serialize = {
 	startPrevious: string | null,
 	toggleWindow: string | null,
 	toggleMini: string | null,
+};
+
+/**
+ *  What the browser extension enforces right now. Times are epoch milliseconds of the app's
+ *  clock (`server_now`), so the blocked page can count down without a round trip.
+ */
+export type SitePolicy = SitePolicy_Serialize | SitePolicy_Deserialize;
+
+/**
+ *  What the browser extension enforces right now. Times are epoch milliseconds of the app's
+ *  clock (`server_now`), so the blocked page can count down without a round trip.
+ */
+export type SitePolicy_Deserialize = {
+	/**  Pages matching the rules are blocked now. */
+	active: boolean,
+	list?: BlockList | null,
+	mode?: BlockMode | null,
+	patterns: string[],
+	intent: string,
+	categoryColor?: string | null,
+	kind?: SessionKind | null,
+	paused: boolean,
+	plannedMs: number | null,
+	/**  Remaining at `server_now` (negative in overtime). */
+	remainingMs: number | null,
+	serverNow: number | null,
+	/**  Blocking is lifted until then by the emergency button (the session is marked distracted). */
+	emergencyUntil?: number | null,
+	emergencyAvailable: boolean,
+	emergencyMinutes: number,
+};
+
+/**
+ *  What the browser extension enforces right now. Times are epoch milliseconds of the app's
+ *  clock (`server_now`), so the blocked page can count down without a round trip.
+ */
+export type SitePolicy_Serialize = {
+	/**  Pages matching the rules are blocked now. */
+	active: boolean,
+	list: BlockList | null,
+	mode: BlockMode | null,
+	patterns: string[],
+	intent: string,
+	categoryColor: string | null,
+	kind: SessionKind | null,
+	paused: boolean,
+	plannedMs: number | null,
+	/**  Remaining at `server_now` (negative in overtime). */
+	remainingMs: number | null,
+	serverNow: number | null,
+	/**  Blocking is lifted until then by the emergency button (the session is marked distracted). */
+	emergencyUntil: number | null,
+	emergencyAvailable: boolean,
+	emergencyMinutes: number,
 };
 
 export type Sound = "start" | "end" | "presence" | "warning" | "breakEnd" | "tooLong" | "tick";

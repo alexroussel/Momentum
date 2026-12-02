@@ -1,0 +1,93 @@
+{
+  "extName": {
+    "message": "Momentum — bloqueur de sites"
+  },
+  "extDescription": {
+    "message": "Bloque les sites qui distraient pendant une session Momentum, puis restaure vos onglets."
+  },
+  "blockedFocusedOn": {
+    "message": "Concentré sur"
+  },
+  "blockedOnBreak": {
+    "message": "En pause"
+  },
+  "blockedBreakTitle": {
+    "message": "C'est l'heure de souffler"
+  },
+  "blockedNoIntent": {
+    "message": "Session sans titre"
+  },
+  "blockedRestore": {
+    "message": "Cet onglet sera restauré à la fin de ta session."
+  },
+  "blockedEmergency": {
+    "message": "Débloquer $ARG1$ min (compte comme distrait)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "blockedEmergencyFailed": {
+    "message": "Impossible de débloquer — Momentum est-il lancé ?"
+  },
+  "blockedOffline": {
+    "message": "Momentum est injoignable ; le blocage continue jusqu'à la fin prévue de la session."
+  },
+  "popupCodeLabel": {
+    "message": "Code d'appairage (Momentum › Réglages › Bloqueur de sites)"
+  },
+  "popupPair": {
+    "message": "Appairer"
+  },
+  "popupHint": {
+    "message": "Le code est affiché dans l'app. L'appairage se fait une fois par navigateur."
+  },
+  "popupPairing": {
+    "message": "Appairage…"
+  },
+  "popupPaired": {
+    "message": "Appairé avec Momentum."
+  },
+  "popupWrongCode": {
+    "message": "Code incorrect. Vérifie le code affiché dans Momentum."
+  },
+  "popupAppNotRunning": {
+    "message": "Momentum n'est pas lancé. Ouvre-le et réessaie."
+  },
+  "popupUnpaired": {
+    "message": "Pas encore appairé."
+  },
+  "popupOffline": {
+    "message": "Momentum n'est pas lancé."
+  },
+  "popupBlocking": {
+    "message": "Distractions bloquées — $ARG1$ · encore $ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupEmergency": {
+    "message": "Débloqué pour quelques minutes."
+  },
+  "popupIdle": {
+    "message": "Rien n'est bloqué pour le moment."
+  },
+  "status_connected": {
+    "message": "Connecté"
+  },
+  "status_connecting": {
+    "message": "Connexion…"
+  },
+  "status_offline": {
+    "message": "Hors ligne"
+  },
+  "status_unpaired": {
+    "message": "Non appairé"
+  }
+}

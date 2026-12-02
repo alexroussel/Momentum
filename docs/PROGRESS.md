@@ -1,8 +1,57 @@
 # Progress
 
-## Current phase: 5 — System presence
+## Current phase: 6 — Blockers
 
 ### Done
+- **Site blocker** — a browser extension in `extension/` (Manifest V3, TypeScript, esbuild), one code base
+  built twice: `dist/chromium` (Chrome, Edge, Brave, Opera, Vivaldi) and `dist/firefox`.
+  - Talks to the app over a local WebSocket on `127.0.0.1:47390` (ADR-044): extension origins only, pairing
+  with a one-time code shown in Settings › Site blocker, hashed tokens, state pushed on every change.
+  - Blocked tabs show the extension's page: "Focused on" + the intention in large type, a live dial with
+  the time left (ticks turning, frozen while paused), "This tab will be restored at the end of your
+  session", the blocked host and the emergency button. Every blocked tab goes back to its URL when blocking
+  stops.
+  - Block-list or allow-list mode, separate **focus** and **break** lists, subdomains, path prefixes and `*`
+  wildcards (ADR-043); the same matching cases run in Rust and TypeScript.
+  - Keeps blocking if the app disappears mid-session, until the planned end (+2 min), then restores tabs.
+  - Toolbar popup: connection status, pairing form, what is blocked now. EN/FR (`_locales`).
+- **Emergency unblock** (ADR-046): "Unblock for N min" (1–30, default 5) lifts site and app blocking, then
+  blocking resumes; the session is saved as *distracted* unless another mood is picked, and the reflection
+  preselects *distracted*.
+- **App blocker** (ADR-045): during focus, a listed app that comes to the front is hidden (minimized) or
+  asked to quit, with an optional "Focused on: <intention>" pill on top of the screen. Windows (Win32
+  foreground window), macOS (NSWorkspace via objc2), Linux X11 (`_NET_ACTIVE_WINDOW`), Wayland process
+  fallback (quit only, explained in Settings). System apps and Momentum are never touched and cannot be
+  added.
+- Settings › **Site blocker** (`momentum://settings/site-blocker`): on/off, pairing code + paired browsers
+  (connected or not, forget), focus/break lists with mode, suggestions, emergency options; Settings › **App
+  blocker** (`…/app-blocker`): on/off, hide/quit, overlay, list with a running-apps picker.
+
+### Verified locally (Windows 11 x64)
+- Rust: 67 tests (matching cases shared with the extension, list/pairing storage, policy computation,
+  pairing codes, origin check), clippy `-D warnings`, fmt: green.
+- Frontend: 61 Vitest tests (site and app blocker settings flows); extension: 28 tests (matching, policy,
+  restore URLs); ESLint, typecheck (both), locale check, Prettier: green. Extension builds for both targets.
+- Browser preview: both settings sections and the overlay pill (`?overlay`).
+- Production build: smoke test ok. Live test against the real app with a scripted extension client: web
+  origin refused (403), wrong code refused, pairing with the code read from the Settings window, reconnect
+  with the token, focus started from the CLI → policy pushed with the intention and `youtube.com`,
+  emergency → blocking lifted with an end time, abandon → nothing blocked; Settings lists the paired browser.
+
+### Not yet verified
+- The extension loaded in a real browser (blocked page, tab restore, popup) — exercised through the
+  protocol only. To try: build it (`pnpm --filter @momentum/extension build`), then load `dist/chromium`
+  as an unpacked extension (or `dist/firefox/manifest.json` as a temporary add-on).
+- The app blocker acting on real windows on any OS (macOS and Linux code is compiled in CI only); app icons
+  in the picker are not shown yet.
+
+### Next — Phase 7
+- Integrations: calendars (ICS, Google, Outlook), Slack, to-dos, automations (scripts, webhooks), window
+  tracker, ambient sound mixer — each with a "Test" button.
+
+## Phase 5 — System presence (done)
+
+#### Done
 - Everything is controllable without the main window, through one action layer (ADR-037) shared by:
   - **Tray / menu bar** (ADR-038): a runtime-drawn ring that empties in the category color (dot when running,
     bars when paused, full in overtime), tooltip with intention + time left, remaining time as menu bar text
@@ -28,7 +77,7 @@
   shortcuts (recorder), Menu bar & Dock, Window, Automations (DND + URL/CLI reference), Developer (URL
   tester), About.
 
-### Verified locally (Windows 11 x64)
+#### Verified locally (Windows 11 x64)
 - Rust: 54 tests (URL / CLI / duration parsing, link restrictions, settings defaults, tray rendering, CLI round trip), clippy
   `-D warnings`, fmt: green.
 - Frontend: 58 Vitest tests (accelerator recording, settings flow and deep links, URL-started session, mini
@@ -41,19 +90,15 @@
   under `HKCU\Software\Classes`. Found and fixed on the way: a main-thread deadlock (tray refresh re-reading
   the engine inside its lock) and `status` reporting the reflection as running.
 
-### Verified in CI (runs 46813274355 / 46813274359)
+#### Verified in CI (runs 46813274355 / 46813274359)
 - Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows x64/ARM64,
   Linux x64/ARM64).
 
-### Not yet verified
+#### Not yet verified
 - The tray icon, its menu and global shortcuts were exercised through the same action layer but not
   clicked by hand on any OS yet.
 - macOS menu bar text, Dock hiding and Shortcuts-based DND; Linux AppIndicator menu and GNOME DND; URL
   scheme registration from an installed bundle on macOS/Linux (checked on Windows only).
-
-### Next — Phase 6
-- Blockers: browser extension (Chromium + Firefox) with pairing, blocked page and tab restore; app blocker
-  per OS; focus / break lists.
 
 ## Phase 4 — Journal & analytics (done)
 

@@ -14,7 +14,7 @@ A local-first focus timer for Windows, macOS and Linux — native on x64 and ARM
 
 </div>
 
-> **Status: early development (phase 5 of 8 — system presence).** Not ready for daily use yet.
+> **Status: early development (phase 6 of 8 — blockers).** Not ready for daily use yet.
 > See [docs/PLAN.md](docs/PLAN.md) and [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Build from source
@@ -34,6 +34,21 @@ Checks:
 pnpm lint && pnpm typecheck && pnpm test
 cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
 ```
+
+## Browser extension (site blocker)
+
+The site blocker is a browser extension in [`extension/`](extension/) that talks to the app on this computer
+only. Until it is published in the stores, build and load it yourself:
+
+```sh
+pnpm --filter @momentum/extension build
+```
+
+- Chrome, Edge, Brave, Opera, Vivaldi: open the extensions page, enable developer mode, "Load unpacked" and
+  pick `extension/dist/chromium`.
+- Firefox: `about:debugging` → This Firefox → "Load Temporary Add-on…" → `extension/dist/firefox/manifest.json`.
+
+Then open the extension from the toolbar and type the pairing code shown in Momentum › Settings › Site blocker.
 
 ## License
 

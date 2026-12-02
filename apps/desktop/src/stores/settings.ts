@@ -8,6 +8,8 @@ export const SETTINGS_SECTIONS = [
   "menubar",
   "window",
   "automations",
+  "site-blocker",
+  "app-blocker",
   "developer",
   "about",
 ] as const;

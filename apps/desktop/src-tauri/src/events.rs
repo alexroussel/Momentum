@@ -28,3 +28,7 @@ pub struct Navigate {
 /// System settings changed elsewhere (another window): re-read them.
 #[derive(Debug, Clone, Serialize, Type, tauri_specta::Event)]
 pub struct SystemSettingsChanged;
+
+/// Blocker settings, lists, pairings or connected browsers changed.
+#[derive(Debug, Clone, Serialize, Type, tauri_specta::Event)]
+pub struct BlockerChanged;

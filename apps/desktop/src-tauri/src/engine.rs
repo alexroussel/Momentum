@@ -108,6 +108,14 @@ impl Engine {
             }
             for effect in &effects {
                 if let Effect::Record(record) = effect {
+                    // The emergency unblock was used: the session counts as distracted unless
+                    // the user picked a mood in the reflection (ADR-046).
+                    let mut record = record.clone();
+                    if record.mood.is_none() && state.blocker.emergency_used(&record.id.to_string())
+                    {
+                        record.mood = Some(momentum_core::Mood::Distracted);
+                    }
+                    let record = &record;
                     match store.insert_session(record) {
                         Ok(()) => sessions_changed = true,
                         Err(e) => log::error!("failed to record session {}: {e}", record.id),
@@ -116,6 +124,7 @@ impl Engine {
             }
         }
         let _ = TimerChanged(snapshot.clone()).emit(app);
+        crate::blocker::publish(app, &snapshot);
         // Called on the main thread (sync commands, tray menu, shortcuts, URLs), Tauri runs this
         // closure inline — still under the engine lock — so it must not read the engine again.
         let handle = app.clone();

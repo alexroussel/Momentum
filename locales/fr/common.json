@@ -259,5 +259,107 @@
       "demoConfirm": "Ajouter environ trois mois de sessions de démo réalistes à votre journal ? Vous pourrez les retirer en restaurant une sauvegarde.",
       "failed": "Une erreur est survenue : {{error}}"
     }
+  },
+  "tray": {
+    "idle": "Prêt à se concentrer",
+    "breathing": "Respiration…",
+    "reflection": "Session terminée — bilan",
+    "overtime": "Dépassement +{{time}}",
+    "breakLeft": "Pause · encore {{time}}",
+    "breakPaused": "Pause suspendue · encore {{time}}",
+    "focusLeft": "{{category}} · encore {{time}}",
+    "focusPaused": "{{category}} · en pause · encore {{time}}",
+    "start": "Démarrer une session",
+    "endBreak": "Terminer la pause",
+    "startPrevious": "Relancer la session précédente",
+    "open": "Ouvrir Momentum",
+    "settings": "Réglages…",
+    "quit": "Quitter Momentum"
+  },
+  "mini": {
+    "idle": "Prêt à se concentrer",
+    "breathing": "Respirez",
+    "reflection": "Bilan",
+    "finish": "Terminer la session",
+    "endBreak": "Terminer la pause",
+    "open": "Ouvrir Momentum",
+    "doubleClick": "Double-cliquez pour ouvrir Momentum"
+  },
+  "settings": {
+    "title": "Réglages",
+    "sections": {
+      "general": "Général",
+      "shortcuts": "Raccourcis clavier",
+      "menubar": "Barre des menus et Dock",
+      "window": "Fenêtre",
+      "automations": "Automatisations",
+      "developer": "Développeur",
+      "about": "À propos"
+    },
+    "general": {
+      "launchAtLogin": "Lancer à l'ouverture de session",
+      "autostartError": "Le système a refusé : {{error}}",
+      "startHidden": "Démarrer en arrière-plan",
+      "startHiddenHint": "Au lancement automatique, rester dans la zone de notification / barre des menus.",
+      "closeToTray": "Continuer quand la fenêtre est fermée",
+      "closeToTrayHint": "Fermer la fenêtre la masque ; quittez depuis l'icône de la zone de notification / barre des menus."
+    },
+    "shortcuts": {
+      "intro": "Les raccourcis globaux fonctionnent partout, même Momentum masqué. Cliquez sur un raccourci puis appuyez sur les nouvelles touches (Retour arrière pour le retirer).",
+      "actions": {
+        "togglePause": "Démarrer / pause / reprendre",
+        "finish": "Terminer la session / la pause",
+        "startBreak": "Faire une pause",
+        "startPrevious": "Relancer la session précédente",
+        "toggleWindow": "Afficher / masquer Momentum",
+        "toggleMini": "Afficher / masquer le mini lecteur"
+      },
+      "recording": "Appuyez sur les touches…",
+      "needModifier": "Ajoutez Ctrl, Alt ou ⌘",
+      "none": "Aucun",
+      "clear": "Retirer",
+      "conflict": "Indisponible : {{error}}"
+    },
+    "menubar": {
+      "menuBarText": "Afficher le temps restant dans la barre des menus",
+      "hideDockIcon": "Masquer l'icône du Dock",
+      "hideTaskbar": "Masquer le bouton de la barre des tâches",
+      "hideDockIconHint": "Momentum reste accessible depuis l'icône de la zone de notification / barre des menus.",
+      "hideDuringFocus": "Masquer la fenêtre pendant la concentration",
+      "hideDuringFocusHint": "Hors de la barre des tâches et d'Alt-Tab jusqu'au bilan."
+    },
+    "window": {
+      "miniOnFocus": "Ouvrir le mini lecteur au début d'une session",
+      "miniOpacity": "Opacité du mini lecteur",
+      "miniPlayer": "Mini lecteur",
+      "toggleMini": "Afficher / masquer"
+    },
+    "automations": {
+      "dndTitle": "Ne pas déranger",
+      "dnd": "Activer Ne pas déranger pendant la concentration",
+      "dndHintMac": "Exécute les Raccourcis ci-dessous au début et à la fin de la concentration (par ex. un raccourci qui active une Concentration).",
+      "dndHintLinux": "Masque les bannières de notification sous GNOME pendant la concentration.",
+      "dndHintUnsupported": "Windows ne permet pas aux applications d'activer Ne pas déranger ; configurez-le dans les paramètres système.",
+      "macOn": "Raccourci au début de la concentration",
+      "macOff": "Raccourci à la fin de la concentration",
+      "macOnPlaceholder": "par ex. Concentration on",
+      "macOffPlaceholder": "par ex. Concentration off",
+      "systemSettings": "Paramètres de notification du système",
+      "openSystemSettings": "Ouvrir",
+      "urlTitle": "Schéma d'URL",
+      "urlIntro": "Pilotez Momentum depuis d'autres apps, scripts et lanceurs avec des liens momentum://.",
+      "cliTitle": "Ligne de commande",
+      "cliIntro": "L'exécutable momentum sert aussi de client en ligne de commande de l'app lancée."
+    },
+    "developer": {
+      "intro": "Exécutez un lien momentum:// comme si une autre app l'avait ouvert.",
+      "url": "URL",
+      "run": "Exécuter",
+      "ok": "Fait."
+    },
+    "about": {
+      "tagline": "Concentrez-vous par sessions. Suivez vos progrès.",
+      "license": "Libre et gratuit, licence MIT."
+    }
   }
 }

@@ -3,6 +3,7 @@
 //! This crate deliberately has no Tauri dependency so that the timer state machine and the
 //! analytics can be unit-tested quickly and reused by other binaries.
 
+pub mod automation;
 pub mod domain;
 pub mod id;
 pub mod interchange;

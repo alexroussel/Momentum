@@ -1,8 +1,59 @@
 # Progress
 
-## Current phase: 4 — Journal & analytics
+## Current phase: 5 — System presence
 
 ### Done
+- Everything is controllable without the main window, through one action layer (ADR-037) shared by:
+  - **Tray / menu bar** (ADR-038): a runtime-drawn ring that empties in the category color (dot when running,
+    bars when paused, full in overtime), tooltip with intention + time left, remaining time as menu bar text
+    on macOS (option); menu with status, Start/Pause/Resume, Finish (or End break), Take a break, Start
+    previous session, Open, Mini player, Settings, Quit — with the global shortcuts shown as accelerators.
+  - **Global shortcuts** (configurable, conflicts reported): start/pause/resume, finish, break, start
+    previous, show/hide window, mini player. Defaults `Ctrl/⌘+Alt+P/F/B/R/O/M`.
+  - **URL scheme** `momentum://`: `start?intent=&duration=&categoryId=&categoryName=&notes=`, `start-previous`,
+    `pause`, `break`, `finish`, `abandon`, and `main`, `analytics`, `calendar`, `settings/<section>`.
+    Registered at runtime on Windows/Linux (dev builds too) and through the bundle on macOS; single instance
+    forwards URLs and re-launches to the running app.
+  - **CLI** (ADR-040): `momentum start --intent "…" --duration 45`, `status [--json]`, `pause`, `resume`,
+    `break`, `finish`, `abandon`, `settings <section>`, `mini`, `quit`… — the app binary in client mode over
+    an authenticated loopback socket; launches the app if needed.
+  - **Mini player**: 260×56 always-on-top, draggable pill (dot, intention, time left, progress ring,
+    pause/resume, finish); double-click opens the main window; opacity 40–100 %; optional auto-open at focus.
+- Window presence (ADR-039): launch at login (autostart), start in the background at login, keep running
+  when the window is closed, hide the Dock icon / taskbar button, hide the window during focus (out of the
+  taskbar and Alt-Tab until the reflection).
+- Do Not Disturb templates (ADR-041): macOS Shortcuts at focus start/end, GNOME notification banners;
+  Windows explains it has no API and opens the system notification settings.
+- Settings view (ADR-042, `Ctrl/⌘+,`, deep links `momentum://settings/<section>`): General, Keyboard
+  shortcuts (recorder), Menu bar & Dock, Window, Automations (DND + URL/CLI reference), Developer (URL
+  tester), About.
+
+### Verified locally (Windows 11 x64)
+- Rust: 53 tests (URL / CLI / duration parsing, settings defaults, tray rendering, CLI round trip), clippy
+  `-D warnings`, fmt: green.
+- Frontend: 58 Vitest tests (accelerator recording, settings flow and deep links, URL-started session, mini
+  player), ESLint, typecheck, locale check, Prettier: green.
+- Browser preview: settings sections, shortcut recorder, mini player (`?mini`) idle / breathing / running /
+  paused.
+- Production build: smoke test ok. Real launch: `control.json` written; CLI `status [--json]`, `start -i … -d …
+  -n …`, `pause` (also during breathing), `resume`, `finish`, `quit` and unknown-command errors;
+  `momentum://pause|toggle|finish|break|settings/…` forwarded by the single instance; `momentum://` registered
+  under `HKCU\Software\Classes`. Found and fixed on the way: a main-thread deadlock (tray refresh re-reading
+  the engine inside its lock) and `status` reporting the reflection as running.
+
+### Not yet verified
+- The tray icon, its menu and global shortcuts were exercised through the same action layer but not
+  clicked by hand on any OS yet.
+- macOS menu bar text, Dock hiding and Shortcuts-based DND; Linux AppIndicator menu and GNOME DND; URL
+  scheme registration from an installed bundle on macOS/Linux (checked on Windows only).
+
+### Next — Phase 6
+- Blockers: browser extension (Chromium + Firefox) with pairing, blocked page and tab restore; app blocker
+  per OS; focus / break lists.
+
+## Phase 4 — Journal & analytics (done)
+
+#### Done
 - Journal view (toolbar chart icon or `Ctrl/⌘+J`, `Esc` goes back): Day / Week / Month tabs, a periods column
   (sparkline of daily focus + mono line `84 ↑ · 0 → · 0 ↓ · 24H42M FOCUS`), a days column with a Timeline mode
   (24 h barcode per day — one bar per 15 minutes in the dominant category's color, opacity = focused share —
@@ -21,7 +72,7 @@
   through the real JSON import).
 - Daily automatic backup at launch (`backups/auto-*.sqlite3`, at most one per 20 h, 7 kept) via `VACUUM INTO`.
 
-### Verified locally (Windows 11 x64)
+#### Verified locally (Windows 11 x64)
 - Rust: 44 tests (interchange round trips and tolerant parsing, import/dedup/category matching, FTS search,
   backup/restore), clippy `-D warnings`, fmt: green.
 - Frontend: 49 Vitest tests (periods, report, filters, barcode, streaks, demo data, journal flow, search),
@@ -30,17 +81,13 @@
   filters, tooltips, dark and light themes.
 - Production build: smoke test ok; a normal launch writes `backups/auto-YYYYMMDD-HHMMSS.sqlite3`.
 
-### Verified in CI (runs 46807374349 / 46807374317)
+#### Verified in CI (runs 46807374349 / 46807374317)
 - Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows x64/ARM64,
   Linux x64/ARM64).
 
-### Not yet verified
+#### Not yet verified
 - Native save/open dialogs and the restore confirmation on macOS/Linux (checked on Windows only).
 - Importing a real export from Session (no sample available; the importer follows the documented field list).
-
-### Next — Phase 5
-- System presence: dynamic tray / menu bar, mini player, global shortcuts, autostart, single instance, URL
-  scheme, CLI sidecar, Do-Not-Disturb templates, hide-from-Dock/taskbar options.
 
 ## Phase 3 — Dual panel & day calendar (done)
 

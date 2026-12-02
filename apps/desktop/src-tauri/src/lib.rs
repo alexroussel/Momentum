@@ -3,13 +3,19 @@
 
 mod audio;
 mod backups;
+pub mod cli;
 mod commands;
+mod control;
+mod dnd;
 mod engine;
 mod events;
 mod i18n;
 mod notify;
+mod presence;
 mod smoke;
 mod state;
+mod system;
+mod tray;
 mod window;
 
 use state::AppState;
@@ -51,52 +57,142 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::play_sound,
             commands::get_sound_settings,
             commands::set_sound_settings,
+            commands::get_system_settings,
+            commands::set_system_settings,
+            commands::perform_action,
+            commands::run_url,
+            commands::take_pending_notes,
+            commands::open_dnd_settings,
         ])
         .events(tauri_specta::collect_events![
             events::TimerChanged,
             events::TimerEventFired,
             events::SessionsChanged,
+            events::Navigate,
+            events::SystemSettingsChanged,
         ])
 }
 
 pub fn run() {
     let smoke_test = std::env::args().any(|a| a == "--smoke-test");
+    // Launched at login: stay in the tray if the user asked for it (DESIGN §4.8 General).
+    let autostarted = std::env::args().any(|a| a == "--autostart");
     let builder = specta_builder();
 
-    let mut app = tauri::Builder::default()
-        .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_dialog::init());
+    let mut app = tauri::Builder::default();
     if !smoke_test {
-        // Remembers the window size and position (DESIGN §4.1); off in smoke tests so CI runs
-        // never depend on, or overwrite, a saved state.
-        app = app.plugin(tauri_plugin_window_state::Builder::default().build());
+        // Must be the first plugin: a second launch (or a `momentum://` link on Windows/Linux)
+        // is forwarded here, and the deep-link feature hands URLs to `on_open_url`.
+        app = app.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            if !argv.iter().any(|a| a.starts_with("momentum:")) {
+                presence::show_main(app);
+            }
+        }));
     }
-    app.invoke_handler(builder.invoke_handler())
+    app = app
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_deep_link::init());
+    if !smoke_test {
+        // Remembers window sizes and positions (main and mini player). Visibility is ours to
+        // decide (start hidden at login, hidden to the tray), so it is not restored.
+        app = app
+            .plugin(
+                tauri_plugin_window_state::Builder::default()
+                    .with_state_flags(
+                        tauri_plugin_window_state::StateFlags::all()
+                            & !tauri_plugin_window_state::StateFlags::VISIBLE,
+                    )
+                    .build(),
+            )
+            .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+            .plugin(tauri_plugin_autostart::init(
+                tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+                Some(vec!["--autostart"]),
+            ));
+    }
+    let app = app
+        .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app);
             let state = AppState::init(app.handle(), smoke_test)?;
+            let start_hidden =
+                autostarted && state.system.lock().map(|s| s.start_hidden).unwrap_or(false);
             app.manage(state);
             if let Some(main) = app.get_webview_window("main") {
                 window::apply_platform_style(&main);
+                if !start_hidden {
+                    let _ = main.show();
+                }
             }
             // Resume the persisted timer (possibly straight into overtime) and start the loop.
             app.state::<AppState>().engine.tick(app.handle());
             engine::spawn_loop(app.handle().clone());
             if smoke_test {
                 smoke::arm_timeout(app.handle().clone());
-            } else {
-                // Daily backup off the main thread so it never delays the first frame.
-                let handle = app.handle().clone();
-                std::thread::spawn(move || {
-                    if let Err(e) = backups::auto_backup(&handle, &handle.state::<AppState>()) {
-                        log::warn!("automatic backup failed: {e}");
-                    }
-                });
+                return Ok(());
             }
+            if let Err(e) = tray::setup(app.handle()) {
+                log::warn!("tray unavailable: {e}");
+                presence::show_main(app.handle());
+            }
+            presence::apply(app.handle());
+            setup_deep_links(app.handle());
+            if let Err(e) = cli::serve(app.handle()) {
+                log::warn!("command-line control unavailable: {e}");
+            }
+            // Daily backup off the main thread so it never delays the first frame.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                if let Err(e) = backups::auto_backup(&handle, &handle.state::<AppState>()) {
+                    log::warn!("automatic backup failed: {e}");
+                }
+            });
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running Momentum");
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" {
+                    presence::on_main_close_requested(window.app_handle(), api);
+                }
+            }
+        })
+        .build(tauri::generate_context!())
+        .expect("error while building Momentum");
+
+    app.run(|handle, event| match event {
+        // macOS: clicking the Dock icon brings the hidden window back.
+        #[cfg(target_os = "macos")]
+        tauri::RunEvent::Reopen { .. } => presence::show_main(handle),
+        tauri::RunEvent::Exit => cli::cleanup(handle),
+        _ => {}
+    });
+}
+
+/// `momentum://` links: registered with the OS at runtime on Windows/Linux (installers do it
+/// too), handled while running, and the link that launched the app is replayed once the UI has
+/// had time to load.
+fn setup_deep_links(app: &tauri::AppHandle) {
+    use tauri_plugin_deep_link::DeepLinkExt;
+    #[cfg(any(windows, target_os = "linux"))]
+    if let Err(e) = app.deep_link().register_all() {
+        log::warn!("could not register the momentum:// scheme: {e}");
+    }
+    let handle = app.clone();
+    app.deep_link().on_open_url(move |event| {
+        for url in event.urls() {
+            control::handle_url(&handle, url.as_str());
+        }
+    });
+    if let Ok(Some(urls)) = app.deep_link().get_current() {
+        let handle = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(1500));
+            for url in urls {
+                control::handle_url(&handle, url.as_str());
+            }
+        });
+    }
 }
 
 #[cfg(test)]

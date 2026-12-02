@@ -18,7 +18,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 momentum-core = { path = "../../../crates/momentum-core", features = ["specta"] }
 momentum-store = { path = "../../../crates/momentum-store", features = ["specta"] }
-tauri = { version = "2", features = ["macos-private-api"] }
+tauri = { version = "2", features = ["macos-private-api", "tray-icon", "image-png"] }
 tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
 specta = { version = "=2.0.0-rc.28", features = ["derive"] }
 specta-typescript = "0.0.15"
@@ -30,9 +30,18 @@ rodio = { version = "0.23", default-features = false, features = ["playback"] }
 tokio = { version = "1", features = ["sync", "time", "macros"] }
 jiff = "1"
 tauri-plugin-notification = "2"
-uuid = "1"
+uuid = { version = "1", features = ["v4"] }
 tauri-plugin-window-state = "2"
 tauri-plugin-dialog = "2"
+tauri-plugin-deep-link = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
+
+[target.'cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))'.dependencies]
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
 
 [features]
 # Passed by the Tauri CLI for production builds.

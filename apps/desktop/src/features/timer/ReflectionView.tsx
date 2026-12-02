@@ -4,8 +4,9 @@ import { Check, Copy } from "lucide-react";
 import { formatClock } from "@/lib/time";
 import { useNow } from "@/hooks/useNow";
 import { useJournalStore } from "@/stores/journal";
+import { useSettingsStore } from "@/stores/settings";
 import { useTimerStore } from "@/stores/timer";
-import type { Mood, TimerSnapshot } from "@/lib/ipc";
+import { ipc, type Mood, type TimerSnapshot } from "@/lib/ipc";
 import { CategoryPicker } from "./CategoryPicker";
 
 const MOODS: { mood: Mood; emoji: string; arrow: string; key: string }[] = [
@@ -48,9 +49,23 @@ export function ReflectionView({ snapshot }: { snapshot: TimerSnapshot }) {
     validateRef.current?.focus();
   }, []);
 
+  // Notes passed with a `momentum://start?notes=` or CLI start prefill the reflection (once).
+  useEffect(() => {
+    let alive = true;
+    void ipc
+      .takePendingNotes(run.id)
+      .then((n) => {
+        if (alive && n) setNotes((cur) => cur || n);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [run.id]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (useJournalStore.getState().open) return;
+      if (useJournalStore.getState().open || useSettingsStore.getState().open) return;
       const typing = (e.target as HTMLElement).closest("textarea, input");
       if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const m = MOODS.find((x) => x.key === e.key);

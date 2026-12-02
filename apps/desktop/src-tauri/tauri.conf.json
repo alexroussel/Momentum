@@ -23,7 +23,8 @@
         "center": true,
         "decorations": false,
         "transparent": true,
-        "backgroundColor": "#1E1E20"
+        "backgroundColor": "#1E1E20",
+        "visible": false
       }
     ],
     "security": {
@@ -50,12 +51,27 @@
       "signingIdentity": "-"
     },
     "windows": {
-      "webviewInstallMode": { "type": "downloadBootstrapper" },
-      "nsis": { "installMode": "currentUser" }
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser"
+      }
     },
     "linux": {
-      "deb": { "depends": [] },
-      "rpm": { "depends": [] }
+      "deb": {
+        "depends": []
+      },
+      "rpm": {
+        "depends": []
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["momentum"]
+      }
     }
   }
 }

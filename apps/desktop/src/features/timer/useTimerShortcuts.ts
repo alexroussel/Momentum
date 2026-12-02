@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useJournalStore } from "@/stores/journal";
+import { useSettingsStore } from "@/stores/settings";
 import { useTimerStore } from "@/stores/timer";
 
 function isTextTarget(target: EventTarget | null): boolean {
@@ -26,7 +27,7 @@ export function useTimerShortcuts({ openCategories }: { openCategories: () => vo
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing) return;
       // The journal covers the timer: Enter / Space / Esc belong to its own controls there.
-      if (useJournalStore.getState().open) return;
+      if (useJournalStore.getState().open || useSettingsStore.getState().open) return;
       const { snapshot, send, startFromDraft } = useTimerStore.getState();
       if (!snapshot) return;
       const mod = e.ctrlKey || e.metaKey;

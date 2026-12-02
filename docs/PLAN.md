@@ -44,9 +44,9 @@ Momentum is a cross-platform (Windows / macOS / Linux, x64 + native ARM64) focus
 │   (dynamic   (native +   (rodio,     (WS server   (per-OS    (scripts,    (OAuth)  (ICS/Google/   │
 │    icon)      actions)   generated)   127.0.0.1)   watcher)   webhooks)            Outlook)       │
 └────────────────────────────────────────────────────┬───────────────────────────────────────────────┘
-                 ▲ local IPC (named pipe / UDS)       │ WebSocket + pairing token
+                 ▲ local IPC (loopback TCP + token)   │ WebSocket + pairing token
                  │                                    ▼
-          momentum CLI (sidecar binary)        Browser extension (MV3, Chromium + Firefox)
+          momentum CLI (app binary, client mode)  Browser extension (MV3, Chromium + Firefox)
           URL scheme momentum:// → single-instance forwarding
 ```
 
@@ -64,7 +64,7 @@ momentum/
 │  ├─ momentum-core/          # domain types, timer state machine, scheduler, analytics, CSV/JSON import-export
 │  ├─ momentum-store/         # rusqlite + migrations + repositories + backups
 │  ├─ momentum-ipc/           # shared protocol: CLI ↔ app, extension ↔ app (serde types, versioned)
-│  └─ momentum-cli/           # `momentum` CLI, bundled as a Tauri sidecar (externalBin)
+│  └─ (CLI)                   # built into the app binary instead of a sidecar — see ADR-040
 ├─ extension/                 # MV3 extension, one codebase, per-browser build (chromium, firefox)
 ├─ locales/{en,fr}/*.json     # single source of UI strings, also consumed by Rust (tray, notifications)
 ├─ assets/                    # icon sources, CC0 sounds, fonts (OFL), emoji (MIT)
@@ -134,7 +134,7 @@ and reused by the CLI and by the demo-data generator.
 | Notifications | `tauri-plugin-notification` for basic; actionable toasts via native backends (WinRT toasts, `UNUserNotificationCenter`, D-Bus `notify-rust`). |
 | Audio | `rodio` in Rust (works with window hidden); noise generators procedural; CC0 samples embedded. |
 | Single instance / deep links | `tauri-plugin-single-instance` + `tauri-plugin-deep-link` (`momentum://`). |
-| CLI | `momentum` sidecar talks to the running app over a local socket (`interprocess`: named pipe / UDS). |
+| CLI | The app binary in client mode talks to the running app over an authenticated loopback socket (ADR-040, supersedes the sidecar plan). |
 | Global shortcuts / autostart / updater | `tauri-plugin-global-shortcut`, `-autostart`, `-updater` (signed updates). |
 | Secrets | OS keychain via `keyring`. |
 
@@ -179,7 +179,7 @@ creates the window, and exits 0 (Linux under `xvfb`); real-hardware checks are l
 
 ### Phase 5 — System presence
 - Dynamic tray / menu bar, mini player window, global shortcuts, autostart, single instance, URL scheme,
-  CLI sidecar, Do-Not-Disturb templates, hide from Dock/taskbar/Alt-Tab options.
+  CLI (built into the app binary, ADR-040), Do-Not-Disturb templates, hide from Dock/taskbar/Alt-Tab options.
 - ✅ Everything controllable without opening the main window.
 
 ### Phase 6 — Blockers

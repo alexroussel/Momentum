@@ -231,3 +231,70 @@ Format: context → options → decision → consequences. All ADRs below were a
   swatches, legends, tooltips, table view).
 - Deltas use reserved status tokens `--good` / `--bad`, always with an arrow and a signed percentage; break
   time deltas are neutral (more breaks is neither good nor bad).
+
+## ADR-037 — One action layer for everything outside the window
+- The tray menu, global shortcuts, the `momentum://` URL scheme, the CLI and the mini player all go through
+  one `Action` enum (`momentum_core::automation`, pure and unit-tested parsing) executed by
+  `control::perform` in the app. Semantics are therefore identical everywhere: "toggle pause" starts the
+  previous session when idle, skips breathing, pauses or resumes; "finish" ends a break during a break;
+  "break" validates the reflection or records the focus session first.
+- `start` resolves the category by id, then by title (case-insensitive; created with the next palette color
+  if missing), then falls back to the first active category. `notes` are held in memory for that run and
+  prefill the reflection once (`take_pending_notes`).
+- Actions that need the window (`open` a view, the reflection) show the main window and emit a `navigate`
+  event; the frontend maps it to its views (`main`, `analytics` = journal, `calendar`, `settings/<section>`).
+
+## ADR-038 — The tray icon is drawn at runtime
+- The tray / menu bar icon is a small RGBA ring rasterized in Rust (4×4 supersampling, no image crate or
+  tiny-skia dependency): the ring empties in the category color as time passes, a dot when running, two bars
+  when paused, a full ring in overtime, the bare track when idle. It is redrawn only when the 1/60 step,
+  color or style changes; a ticker refreshes the tooltip every second while a session runs (10 s otherwise).
+- macOS shows the remaining time as menu bar text (option, on by default) and opens the menu on left click;
+  Windows/Linux open the menu on right click and toggle the main window on left click. Linux uses the
+  AppIndicator backend of Tauri's tray.
+- Tray strings are translated on the Rust side from the same locale files; the menu is relabelled when the UI
+  language changes.
+
+## ADR-039 — Window presence options
+- The main window is created hidden and shown by the app at startup, except when launched at login with
+  "start in the background" (default on); `tauri-plugin-window-state` restores size/position but never
+  visibility.
+- "Keep running when the window is closed" (default on, only when a tray exists): closing hides the window,
+  quitting is explicit (tray, CLI `quit`). Single instance: launching again shows the existing window (or
+  forwards the `momentum://` URL).
+- "Hide from Dock / taskbar": `ActivationPolicy::Accessory` on macOS, `skip_taskbar` elsewhere; only applied
+  while a tray icon exists so the app can never become unreachable.
+- "Not in Alt-Tab during focus" is implemented as hiding the main window during focus until the reflection
+  (a hidden window is out of the taskbar and Alt-Tab on every OS); the mini player and tray stay available.
+- The mini player is a second webview window (`mini`, 272×64, frameless, transparent, always on top, no
+  taskbar entry) rendering the same bundle with a `MiniPlayer` root; it can open automatically when a focus
+  session starts and closes itself at the reflection if it was opened that way.
+
+## ADR-040 — The CLI is the app binary in client mode
+- `momentum <command>` (start, start-previous, pause, resume, toggle, break, finish, abandon, open views,
+  mini, status [--json], quit) is handled by the same executable before Tauri starts: no sidecar to build
+  per target triple, nothing extra to sign or ship, and the CLI version always matches the app.
+- Transport: the running app listens on `127.0.0.1:<random port>` and writes `control.json`
+  (`{port, token, pid}`, user-only permissions on Unix) to its data folder; each request is one JSON line
+  with the token (compared in constant time), size- and time-limited. Loopback TCP works the same on all
+  three OSes (named pipes / Unix sockets would need two implementations). If the app is not running, the CLI
+  starts it and waits up to 15 s (except for `status` and `quit`).
+- On Windows the GUI-subsystem binary attaches to the parent console to print output.
+
+## ADR-041 — Do Not Disturb is a best-effort template
+- No OS offers a public, reliable "Do Not Disturb" toggle for apps (PLAN R7), so it is an opt-in template,
+  never a promise: macOS runs two user-chosen Shortcuts (`shortcuts run "<name>"`) at focus start/end (e.g.
+  ones that toggle a Focus), GNOME sets `org.gnome.desktop.notifications show-banners`, and Windows has no
+  supported API — the setting is disabled there with a button to the system notification settings.
+- Commands run in a background thread and only log failures; they never block or fail the timer.
+
+## ADR-042 — Settings live in the main window
+- Settings are an in-window view like the journal (toolbar icon, `Ctrl/⌘+,`, `Esc`), one section per deep
+  link slug (`momentum://settings/<section>`); slugs of sections that do not exist yet fall back to General.
+  Phase 5 ships General, Keyboard shortcuts, Menu bar & Dock, Window, Automations (Do Not Disturb, URL and
+  CLI reference), Developer (URL tester) and About.
+- System settings are one JSON value (`system.settings`) read tolerantly (missing fields take defaults) and
+  applied to the OS on launch and on each change; the OS answer (shortcut conflicts, autostart refusal) is
+  returned and shown next to the setting instead of pretending it worked.
+- Global shortcuts are recorded from the physical key (`KeyboardEvent.code`) so they survive layout changes;
+  a modifier is required except for F-keys.

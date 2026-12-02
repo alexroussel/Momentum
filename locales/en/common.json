@@ -259,5 +259,107 @@
       "demoConfirm": "Add about three months of realistic demo sessions to your journal? You can remove them by restoring a backup.",
       "failed": "Something went wrong: {{error}}"
     }
+  },
+  "tray": {
+    "idle": "Ready to focus",
+    "breathing": "Breathing…",
+    "reflection": "Session finished — reflect",
+    "overtime": "Overtime +{{time}}",
+    "breakLeft": "Break · {{time}} left",
+    "breakPaused": "Break paused · {{time}} left",
+    "focusLeft": "{{category}} · {{time}} left",
+    "focusPaused": "{{category}} · paused · {{time}} left",
+    "start": "Start focus",
+    "endBreak": "End break",
+    "startPrevious": "Start previous session",
+    "open": "Open Momentum",
+    "settings": "Settings…",
+    "quit": "Quit Momentum"
+  },
+  "mini": {
+    "idle": "Ready to focus",
+    "breathing": "Breathe",
+    "reflection": "Reflect",
+    "finish": "Finish session",
+    "endBreak": "End break",
+    "open": "Open Momentum",
+    "doubleClick": "Double-click to open Momentum"
+  },
+  "settings": {
+    "title": "Settings",
+    "sections": {
+      "general": "General",
+      "shortcuts": "Keyboard shortcuts",
+      "menubar": "Menu bar & Dock",
+      "window": "Window",
+      "automations": "Automations",
+      "developer": "Developer",
+      "about": "About"
+    },
+    "general": {
+      "launchAtLogin": "Launch at login",
+      "autostartError": "The system refused: {{error}}",
+      "startHidden": "Start in the background",
+      "startHiddenHint": "When launched at login, stay in the tray / menu bar.",
+      "closeToTray": "Keep running when the window is closed",
+      "closeToTrayHint": "Closing the window hides it; quit from the tray / menu bar icon."
+    },
+    "shortcuts": {
+      "intro": "Global shortcuts work everywhere, even when Momentum is hidden. Click a shortcut, then press the new keys (Backspace to remove it).",
+      "actions": {
+        "togglePause": "Start / pause / resume",
+        "finish": "Finish session / end break",
+        "startBreak": "Take a break",
+        "startPrevious": "Start previous session",
+        "toggleWindow": "Show / hide Momentum",
+        "toggleMini": "Show / hide the mini player"
+      },
+      "recording": "Press keys…",
+      "needModifier": "Add Ctrl, Alt or ⌘",
+      "none": "Not set",
+      "clear": "Remove",
+      "conflict": "Unavailable: {{error}}"
+    },
+    "menubar": {
+      "menuBarText": "Show the remaining time in the menu bar",
+      "hideDockIcon": "Hide the Dock icon",
+      "hideTaskbar": "Hide the taskbar button",
+      "hideDockIconHint": "Momentum stays reachable from the tray / menu bar icon.",
+      "hideDuringFocus": "Hide the window during focus",
+      "hideDuringFocusHint": "Out of the taskbar and Alt-Tab until the reflection."
+    },
+    "window": {
+      "miniOnFocus": "Open the mini player when a session starts",
+      "miniOpacity": "Mini player opacity",
+      "miniPlayer": "Mini player",
+      "toggleMini": "Show / hide"
+    },
+    "automations": {
+      "dndTitle": "Do Not Disturb",
+      "dnd": "Turn on Do Not Disturb during focus",
+      "dndHintMac": "Runs the Shortcuts below when focus starts and ends (e.g. one that turns a Focus on).",
+      "dndHintLinux": "Hides notification banners on GNOME during focus.",
+      "dndHintUnsupported": "Windows offers no way for apps to turn on Do Not Disturb; set it up in the system settings.",
+      "macOn": "Shortcut when focus starts",
+      "macOff": "Shortcut when focus ends",
+      "macOnPlaceholder": "e.g. Focus on",
+      "macOffPlaceholder": "e.g. Focus off",
+      "systemSettings": "System notification settings",
+      "openSystemSettings": "Open",
+      "urlTitle": "URL scheme",
+      "urlIntro": "Control Momentum from other apps, scripts and launchers with momentum:// links.",
+      "cliTitle": "Command line",
+      "cliIntro": "The momentum executable doubles as a command-line client of the running app."
+    },
+    "developer": {
+      "intro": "Run a momentum:// link as if another app had opened it.",
+      "url": "URL",
+      "run": "Run",
+      "ok": "Done."
+    },
+    "about": {
+      "tagline": "Focus in sessions. See your progress.",
+      "license": "Free and open source, MIT License."
+    }
   }
 }

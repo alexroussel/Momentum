@@ -7,6 +7,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import {
   commands,
   events,
+  type Action_Deserialize,
   type AppInfo,
   type BackupInfo,
   type CategoryDto,
@@ -25,6 +26,9 @@ import {
   type Sound,
   type SoundSettings_Serialize,
   type StoredSession_Serialize,
+  type SystemSettings_Serialize,
+  type SystemStatus_Serialize,
+  type View_Serialize,
   type TimerConfig_Serialize,
   type TimerEvent,
   type TimerSnapshot_Serialize,
@@ -42,6 +46,10 @@ export type SoundSettings = SoundSettings_Serialize;
 export type StoredSession = StoredSession_Serialize;
 export type SessionEdit = SessionEdit_Deserialize;
 export type ManualSession = ManualSession_Deserialize;
+export type Action = Action_Deserialize;
+export type SystemSettings = SystemSettings_Serialize;
+export type SystemStatus = SystemStatus_Serialize;
+export type NavTarget = View_Serialize;
 export type {
   AppInfo,
   BackupInfo,
@@ -105,6 +113,19 @@ export interface Backend {
   onTimerChanged(cb: (s: TimerSnapshot) => void): Promise<Unlisten>;
   onTimerEvent(cb: (e: TimerEvent) => void): Promise<Unlisten>;
   onSessionsChanged(cb: () => void): Promise<Unlisten>;
+
+  /** Tray, mini player, shortcuts, autostart and Do Not Disturb settings (+ what the OS refused). */
+  systemSettings(): Promise<SystemStatus>;
+  setSystemSettings(settings: SystemSettings): Promise<SystemStatus>;
+  /** High-level action shared with the tray, shortcuts, URL scheme and CLI. */
+  performAction(action: Action): Promise<void>;
+  /** Runs a `momentum://` URL as if the OS had opened it. */
+  runUrl(url: string): Promise<void>;
+  /** Notes passed with the start request of this run (once). */
+  takePendingNotes(runId: string): Promise<string | null>;
+  openDndSettings(): Promise<void>;
+  onNavigate(cb: (target: NavTarget) => void): Promise<Unlisten>;
+  onSystemSettingsChanged(cb: () => void): Promise<Unlisten>;
 }
 
 const tauriBackend: Backend = {
@@ -165,6 +186,15 @@ const tauriBackend: Backend = {
   onTimerChanged: (cb) => events.timerChanged.listen((e) => cb(e.payload as TimerSnapshot)),
   onTimerEvent: (cb) => events.timerEventFired.listen((e) => cb(e.payload.event)),
   onSessionsChanged: (cb) => events.sessionsChanged.listen(() => cb()),
+
+  systemSettings: () => commands.getSystemSettings(),
+  setSystemSettings: (s) => commands.setSystemSettings(s),
+  performAction: (a) => commands.performAction(a).then(() => {}),
+  runUrl: (u) => commands.runUrl(u).then(() => {}),
+  takePendingNotes: (id) => commands.takePendingNotes(id),
+  openDndSettings: () => commands.openDndSettings().then(() => {}),
+  onNavigate: (cb) => events.navigate.listen((e) => cb(e.payload.target as NavTarget)),
+  onSystemSettingsChanged: (cb) => events.systemSettingsChanged.listen(() => cb()),
 };
 
 export const inTauri = isTauri();

@@ -51,16 +51,49 @@ export const commands = {
 	playSound: (sound: Sound, options?: InvokeOptions) => __TAURI_INVOKE<void>("play_sound", { sound }, options),
 	getSoundSettings: (options?: InvokeOptions) => __TAURI_INVOKE<SoundSettings_Serialize>("get_sound_settings", undefined, options),
 	setSoundSettings: (settings: SoundSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<SoundSettings_Serialize>("set_sound_settings", { settings }, options),
+	getSystemSettings: (options?: InvokeOptions) => __TAURI_INVOKE<SystemStatus_Serialize>("get_system_settings", undefined, options),
+	setSystemSettings: (settings: SystemSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<SystemStatus_Serialize>("set_system_settings", { settings }, options),
+	/**  Runs a high-level action (mini player buttons, the URL-scheme tester in Settings). */
+	performAction: (action: Action_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("perform_action", { action }, options),
+	/**  Runs a `momentum://` URL as if the OS had opened it (Settings > Developer). */
+	runUrl: (url: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("run_url", { url }, options),
+	/**  Notes passed with the start request for this run (consumed once by the reflection). */
+	takePendingNotes: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("take_pending_notes", { runId }, options),
+	openDndSettings: (options?: InvokeOptions) => __TAURI_INVOKE<void>("open_dnd_settings", undefined, options),
 };
 
 /** Events */
 export const events = {
+	navigate: makeEvent<Navigate_Serialize, Navigate_Deserialize>("navigate"),
 	sessionsChanged: makeEvent<SessionsChanged, SessionsChanged>("sessions-changed"),
+	systemSettingsChanged: makeEvent<SystemSettingsChanged, SystemSettingsChanged>("system-settings-changed"),
 	timerChanged: makeEvent<TimerChanged_Serialize, TimerChanged_Deserialize>("timer-changed"),
 	timerEventFired: makeEvent<TimerEventFired, TimerEventFired>("timer-event-fired"),
 };
 
 /* Types */
+export type Action = Action_Serialize | Action_Deserialize;
+
+export type Action_Deserialize = {
+	type: "start",
+} & StartParams_Deserialize | ({ type: "startPrevious" }) & { target?: never } | 
+/**  Idle → start a session; running → pause; paused → resume. */
+({ type: "togglePause" }) & { target?: never } | ({ type: "pause" }) & { target?: never } | ({ type: "resume" }) & { target?: never } | 
+/**  Start a break (validating the reflection or recording the focus session first). */
+({ type: "break" }) & { target?: never } | 
+/**  Finish the focus session (→ reflection) or end the break. */
+({ type: "finish" }) & { target?: never } | ({ type: "abandon" }) & { target?: never } | { type: "open"; target: View_Deserialize } | ({ type: "toggleWindow" }) & { target?: never } | ({ type: "toggleMini" }) & { target?: never } | ({ type: "status" }) & { target?: never } | ({ type: "quit" }) & { target?: never };
+
+export type Action_Serialize = {
+	type: "start",
+} & StartParams_Serialize | ({ type: "startPrevious" }) & { target?: never } | 
+/**  Idle → start a session; running → pause; paused → resume. */
+({ type: "togglePause" }) & { target?: never } | ({ type: "pause" }) & { target?: never } | ({ type: "resume" }) & { target?: never } | 
+/**  Start a break (validating the reflection or recording the focus session first). */
+({ type: "break" }) & { target?: never } | 
+/**  Finish the focus session (→ reflection) or end the break. */
+({ type: "finish" }) & { target?: never } | ({ type: "abandon" }) & { target?: never } | { type: "open"; target: View_Serialize } | ({ type: "toggleWindow" }) & { target?: never } | ({ type: "toggleMini" }) & { target?: never } | ({ type: "status" }) & { target?: never } | ({ type: "quit" }) & { target?: never };
+
 export type AppInfo = {
 	version: string,
 	/**  `macos`, `windows`, `linux`. */
@@ -118,6 +151,25 @@ export type Command_Serialize = {
 } & ReflectionInput_Serialize | 
 /**  End the break (or break overtime) and go back to idle. */
 ({ type: "endBreak" }) & { plannedSec?: never };
+
+/**  Do Not Disturb templates (ADR-041): best effort per OS, never a core promise. */
+export type DndSettings = DndSettings_Serialize | DndSettings_Deserialize;
+
+/**  Do Not Disturb templates (ADR-041): best effort per OS, never a core promise. */
+export type DndSettings_Deserialize = {
+	enabled?: boolean,
+	/**  macOS: names of Shortcuts (Shortcuts.app) to run when focus starts / ends. */
+	macOnShortcut?: string,
+	macOffShortcut?: string,
+};
+
+/**  Do Not Disturb templates (ADR-041): best effort per OS, never a core promise. */
+export type DndSettings_Serialize = {
+	enabled: boolean,
+	/**  macOS: names of Shortcuts (Shortcuts.app) to run when focus starts / ends. */
+	macOnShortcut: string,
+	macOffShortcut: string,
+};
 
 export type ExportFormat = "csv" | "json";
 
@@ -198,6 +250,19 @@ export type ManualSession_Serialize = {
 
 /**  Self-reported mood chosen on the reflection screen. */
 export type Mood = "distracted" | "neutral" | "focused";
+
+/**  Bring the user to a view (tray "Settings…", `momentum://analytics`, CLI `open`…). */
+export type Navigate = Navigate_Serialize | Navigate_Deserialize;
+
+/**  Bring the user to a view (tray "Settings…", `momentum://analytics`, CLI `open`…). */
+export type Navigate_Deserialize = {
+	target: View_Deserialize,
+};
+
+/**  Bring the user to a view (tray "Settings…", `momentum://analytics`, CLI `open`…). */
+export type Navigate_Serialize = {
+	target: View_Serialize,
+};
 
 /**  A pause inside a recorded session (absolute ms). */
 export type PauseSpan = {
@@ -311,6 +376,43 @@ export type SessionResult = "fullFocus" | "partialFocus" | "endEarly" | "abandon
 /**  A session was recorded: refresh daily goal, suggestions, last session. */
 export type SessionsChanged = null;
 
+export type ShortcutError = {
+	id: string,
+	error: string,
+};
+
+/**
+ *  Global shortcuts in `tauri-plugin-global-shortcut` syntax (`CommandOrControl+Alt+P`);
+ *  `None` = not bound.
+ */
+export type Shortcuts = Shortcuts_Serialize | Shortcuts_Deserialize;
+
+/**
+ *  Global shortcuts in `tauri-plugin-global-shortcut` syntax (`CommandOrControl+Alt+P`);
+ *  `None` = not bound.
+ */
+export type Shortcuts_Deserialize = {
+	togglePause?: string | null,
+	finish?: string | null,
+	startBreak?: string | null,
+	startPrevious?: string | null,
+	toggleWindow?: string | null,
+	toggleMini?: string | null,
+};
+
+/**
+ *  Global shortcuts in `tauri-plugin-global-shortcut` syntax (`CommandOrControl+Alt+P`);
+ *  `None` = not bound.
+ */
+export type Shortcuts_Serialize = {
+	togglePause: string | null,
+	finish: string | null,
+	startBreak: string | null,
+	startPrevious: string | null,
+	toggleWindow: string | null,
+	toggleMini: string | null,
+};
+
 export type Sound = "start" | "end" | "presence" | "warning" | "breakEnd" | "tooLong" | "tick";
 
 export type SoundSettings = SoundSettings_Serialize | SoundSettings_Deserialize;
@@ -329,6 +431,30 @@ export type SoundSettings_Serialize = {
 	volume: number | null,
 	/**  Tick on every dial detent. */
 	dialTicks: boolean,
+};
+
+export type StartParams = StartParams_Serialize | StartParams_Deserialize;
+
+export type StartParams_Deserialize = {
+	intent?: string | null,
+	/**  Planned minutes; `None` = the default focus duration. */
+	durationMin?: number | null,
+	categoryId?: string | null,
+	/**  Matched case-insensitively against category titles (created if missing). */
+	categoryName?: string | null,
+	/**  Prefills the reflection notes. */
+	notes?: string | null,
+};
+
+export type StartParams_Serialize = {
+	intent: string | null,
+	/**  Planned minutes; `None` = the default focus duration. */
+	durationMin: number | null,
+	categoryId: string | null,
+	/**  Matched case-insensitively against category titles (created if missing). */
+	categoryName: string | null,
+	/**  Prefills the reflection notes. */
+	notes: string | null,
 };
 
 export type StartRequest = StartRequest_Serialize | StartRequest_Deserialize;
@@ -386,6 +512,76 @@ export type StoredSession_Serialize = {
 	mood: Mood | null,
 	notesMd: string,
 	pauses: PauseSpan[],
+};
+
+export type SystemSettings = SystemSettings_Serialize | SystemSettings_Deserialize;
+
+/**  System settings changed elsewhere (another window): re-read them. */
+export type SystemSettingsChanged = null;
+
+export type SystemSettings_Deserialize = {
+	/**  Launch at login (mirrors the OS registration made by `tauri-plugin-autostart`). */
+	launchAtLogin?: boolean,
+	/**  When launched at login, stay in the tray instead of opening the window. */
+	startHidden?: boolean,
+	/**  Closing the main window hides it to the tray (the timer keeps running). */
+	closeToTray?: boolean,
+	/**  macOS: show the remaining time as text next to the menu bar icon. */
+	menuBarText?: boolean,
+	/**  Hide the Dock icon (macOS) / taskbar button (Windows, Linux). */
+	hideDockIcon?: boolean,
+	/**  During focus, hide the main window (out of the taskbar and Alt-Tab) until the reflection. */
+	hideDuringFocus?: boolean,
+	/**  Open the mini player when a focus session starts. */
+	miniOnFocus?: boolean,
+	/**  Mini player opacity, 40–100 %. */
+	miniOpacity?: number,
+	shortcuts?: Shortcuts_Deserialize,
+	dnd?: DndSettings_Deserialize,
+};
+
+export type SystemSettings_Serialize = {
+	/**  Launch at login (mirrors the OS registration made by `tauri-plugin-autostart`). */
+	launchAtLogin: boolean,
+	/**  When launched at login, stay in the tray instead of opening the window. */
+	startHidden: boolean,
+	/**  Closing the main window hides it to the tray (the timer keeps running). */
+	closeToTray: boolean,
+	/**  macOS: show the remaining time as text next to the menu bar icon. */
+	menuBarText: boolean,
+	/**  Hide the Dock icon (macOS) / taskbar button (Windows, Linux). */
+	hideDockIcon: boolean,
+	/**  During focus, hide the main window (out of the taskbar and Alt-Tab) until the reflection. */
+	hideDuringFocus: boolean,
+	/**  Open the mini player when a focus session starts. */
+	miniOnFocus: boolean,
+	/**  Mini player opacity, 40–100 %. */
+	miniOpacity: number,
+	shortcuts: Shortcuts_Serialize,
+	dnd: DndSettings_Serialize,
+};
+
+/**  Result of applying settings: what the OS refused (shortcut conflicts, autostart errors). */
+export type SystemStatus = SystemStatus_Serialize | SystemStatus_Deserialize;
+
+/**  Result of applying settings: what the OS refused (shortcut conflicts, autostart errors). */
+export type SystemStatus_Deserialize = {
+	settings: SystemSettings_Deserialize,
+	/**  Shortcut id → error (already taken by another app, invalid accelerator, …). */
+	shortcutErrors: ShortcutError[],
+	autostartError?: string | null,
+	/**  Whether this OS supports an automatic Do Not Disturb template. */
+	dndSupported: boolean,
+};
+
+/**  Result of applying settings: what the OS refused (shortcut conflicts, autostart errors). */
+export type SystemStatus_Serialize = {
+	settings: SystemSettings_Serialize,
+	/**  Shortcut id → error (already taken by another app, invalid accelerator, …). */
+	shortcutErrors: ShortcutError[],
+	autostartError: string | null,
+	/**  Whether this OS supports an automatic Do Not Disturb template. */
+	dndSupported: boolean,
 };
 
 /**  UI theme preference. */
@@ -498,6 +694,19 @@ export type TodaySummary = {
 	focusSessions: number,
 	dailyGoal: number,
 };
+
+/**  Where to bring the user when an action opens the main window. */
+export type View = View_Serialize | View_Deserialize;
+
+/**  Where to bring the user when an action opens the main window. */
+export type View_Deserialize = { view: "main" } | { view: "analytics" } | { view: "calendar" } | 
+/**  A settings section slug (`general`, `shortcuts`, …); `None` = the first section. */
+{ view: "settings"; section?: string | null };
+
+/**  Where to bring the user when an action opens the main window. */
+export type View_Serialize = { view: "main" } | { view: "analytics" } | { view: "calendar" } | 
+/**  A settings section slug (`general`, `shortcuts`, …); `None` = the first section. */
+{ view: "settings"; section: string | null };
 
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;

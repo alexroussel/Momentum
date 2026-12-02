@@ -1,7 +1,9 @@
 use crate::audio::{Audio, Sound, SoundSettings};
 use crate::engine::Engine;
+use crate::system::{SystemSettings, KEY_SYSTEM_SETTINGS};
 use momentum_core::timer::{Timer, TimerConfig};
 use momentum_store::{Store, DB_FILE_NAME};
+use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager};
 
@@ -17,6 +19,14 @@ pub struct AppState {
     pub smoke_test: bool,
     /// Whether a native window material (Mica / vibrancy) was applied.
     pub vibrancy: Mutex<bool>,
+    /// Tray, shortcuts, mini player, autostart and Do Not Disturb options.
+    pub system: Mutex<SystemSettings>,
+    /// Notes passed with `momentum://start?notes=` / `--notes`, keyed by run id, for the reflection.
+    pub pending_notes: Mutex<Option<(String, String)>>,
+    /// The mini player was opened automatically for this focus session (closed at the reflection).
+    pub auto_mini: AtomicBool,
+    /// Set by "Quit" so the close-to-tray handler lets the window close.
+    pub quitting: AtomicBool,
 }
 
 impl AppState {
@@ -31,6 +41,12 @@ impl AppState {
         let config: TimerConfig = store.get_setting(KEY_TIMER_CONFIG)?.unwrap_or_default();
         let sounds: SoundSettings = store.get_setting(KEY_SOUND_SETTINGS)?.unwrap_or_default();
         let timer: Timer = store.load_timer()?.unwrap_or_default();
+        let system: SystemSettings = store
+            .get_setting::<SystemSettings>(KEY_SYSTEM_SETTINGS)
+            .ok()
+            .flatten()
+            .unwrap_or_default()
+            .normalized();
         Ok(Self {
             store: Mutex::new(store),
             engine: Engine::new(timer, config),
@@ -38,6 +54,10 @@ impl AppState {
             sounds: Mutex::new(sounds),
             smoke_test,
             vibrancy: Mutex::new(false),
+            system: Mutex::new(system),
+            pending_notes: Mutex::new(None),
+            auto_mini: AtomicBool::new(false),
+            quitting: AtomicBool::new(false),
         })
     }
 

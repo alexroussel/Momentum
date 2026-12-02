@@ -116,6 +116,11 @@ impl Engine {
             }
         }
         let _ = TimerChanged(snapshot.clone()).emit(app);
+        // Called on the main thread (sync commands, tray menu, shortcuts, URLs), Tauri runs this
+        // closure inline — still under the engine lock — so it must not read the engine again.
+        let handle = app.clone();
+        let snap = snapshot.clone();
+        let _ = app.run_on_main_thread(move || crate::tray::update(&handle, &snap, false));
         if sessions_changed {
             let _ = SessionsChanged.emit(app);
         }
@@ -151,6 +156,10 @@ fn react(app: &AppHandle, event: TimerEvent, snapshot: &TimerSnapshot) {
         state.play_sound(sound);
     }
     notify::for_event(app, event, snapshot);
+    // Window changes are posted to the main thread. From the main thread Tauri runs them inline,
+    // under the engine lock, so `on_timer_event` must never read the engine.
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || crate::presence::on_timer_event(&handle, event));
 }
 
 /// Background task: sleep until the next deadline (or a wake-up), then tick.

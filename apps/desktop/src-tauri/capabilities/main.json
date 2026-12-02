@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "Permissions for the main window.",
-  "windows": ["main"],
+  "description": "Permissions for the main window and the mini player.",
+  "windows": ["main", "mini"],
   "permissions": [
     "core:default",
     "core:window:allow-minimize",
@@ -16,6 +16,9 @@
     "window-state:default",
     "dialog:allow-save",
     "dialog:allow-open",
-    "dialog:allow-ask"
+    "dialog:allow-ask",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-set-focus"
   ]
 }

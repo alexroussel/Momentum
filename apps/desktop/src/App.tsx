@@ -16,17 +16,21 @@ import {
 import { TitleBar } from "@/components/TitleBar";
 import { CalendarPanel } from "@/features/calendar/CalendarPanel";
 import { JournalView } from "@/features/journal/JournalView";
+import { SettingsView } from "@/features/settings/SettingsView";
 import { TimerPanel } from "@/features/timer/TimerPanel";
 import { useAppStore, type ThemePreference } from "@/stores/app";
 import { useJournalStore } from "@/stores/journal";
+import { useSettingsStore } from "@/stores/settings";
 import { useTimerStore } from "@/stores/timer";
-import { inTauri, ipc, type SoundSettings } from "@/lib/ipc";
+import { inTauri, ipc, type NavTarget, type SoundSettings } from "@/lib/ipc";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 
 export function App() {
   const { t, i18n } = useTranslation();
   const { info, prefs, load, setTheme, setLanguage, setCalendarCollapsed } = useAppStore();
   const journalOpen = useJournalStore((s) => s.open);
+  const settingsOpen = useSettingsStore((s) => s.open);
+  const covered = journalOpen || settingsOpen;
   const setJournalLocale = useJournalStore((s) => s.setLocale);
   useEffect(() => setJournalLocale(i18n.language), [i18n.language, setJournalLocale]);
   const initTimer = useTimerStore((s) => s.init);
@@ -49,10 +53,21 @@ export function App() {
         const journal = useJournalStore.getState();
         if (journal.open) journal.setOpen(false);
         else openJournal();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === ",") {
+        e.preventDefault();
+        const settings = useSettingsStore.getState();
+        if (settings.open) settings.close();
+        else openSettings();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [toggleCalendar]);
+
+  // Tray, URL scheme, CLI and shortcuts can ask for a view (`momentum://settings/shortcuts`).
+  useEffect(() => {
+    const unlisten = ipc.onNavigate((target) => navigate(target, toggleCalendar));
+    return () => void unlisten.then((u) => u());
   }, [toggleCalendar]);
 
   useEffect(() => {
@@ -68,7 +83,8 @@ export function App() {
       <TitleBar platform={info?.platform ?? "web"} />
 
       {journalOpen && <JournalView />}
-      <div className={journalOpen ? "hidden" : "flex min-h-0 flex-1"}>
+      {settingsOpen && !journalOpen && <SettingsView />}
+      <div className={covered ? "hidden" : "flex min-h-0 flex-1"}>
         <div
           className={`relative flex min-w-0 flex-col ${
             collapsed
@@ -110,8 +126,35 @@ export function App() {
 
 /** Opens the journal, widening a narrow window so its columns fit. */
 function openJournal() {
+  useSettingsStore.getState().close();
   useJournalStore.getState().setOpen(true);
   void resizeForCalendar(false);
+}
+
+function openSettings(section?: string | null) {
+  useJournalStore.getState().setOpen(false);
+  useSettingsStore.getState().show(section);
+}
+
+/** Brings up the view an action asked for (the window itself is shown by Rust). */
+function navigate(target: NavTarget, toggleCalendar: () => void) {
+  switch (target.view) {
+    case "main":
+      useJournalStore.getState().setOpen(false);
+      useSettingsStore.getState().close();
+      break;
+    case "analytics":
+      openJournal();
+      break;
+    case "calendar":
+      useJournalStore.getState().setOpen(false);
+      useSettingsStore.getState().close();
+      if (useAppStore.getState().prefs.calendarCollapsed) toggleCalendar();
+      break;
+    case "settings":
+      openSettings(target.section);
+      break;
+  }
 }
 
 /** Shrinks the window to the timer when the calendar is hidden, grows it back when shown. */
@@ -154,10 +197,13 @@ function Footer({
         <ToolbarIcon label={`${t("toolbar.analytics")} (Ctrl+J)`} onClick={openJournal}>
           <BarChart3 size={16} strokeWidth={1.5} />
         </ToolbarIcon>
-        <ToolbarIcon label={t("toolbar.miniPlayer")}>
+        <ToolbarIcon
+          label={t("toolbar.miniPlayer")}
+          onClick={() => void ipc.performAction({ type: "toggleMini" })}
+        >
           <Play size={16} strokeWidth={1.5} />
         </ToolbarIcon>
-        <ToolbarIcon label={t("toolbar.settings")}>
+        <ToolbarIcon label={`${t("toolbar.settings")} (Ctrl+,)`} onClick={() => openSettings()}>
           <Settings size={16} strokeWidth={1.5} />
         </ToolbarIcon>
       </nav>

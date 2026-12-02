@@ -14,9 +14,9 @@ use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
 /// Errors are surfaced to the UI as plain strings (the promise rejects).
-type CmdResult<T> = Result<T, String>;
+pub(crate) type CmdResult<T> = Result<T, String>;
 
-fn err(e: impl std::fmt::Display) -> String {
+pub(crate) fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
 
@@ -101,8 +101,11 @@ pub fn set_preferences(state: State<'_, AppState>, prefs: Preferences) -> CmdRes
 /// The language the UI resolved (preference or OS), used for Rust-side strings.
 #[tauri::command]
 #[specta::specta]
-pub fn set_ui_language(language: String) {
+pub fn set_ui_language(app: AppHandle, language: String) {
     crate::i18n::set_language(&language);
+    // The tray menu and tooltip are Rust-side strings.
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || crate::tray::refresh(&handle, true));
 }
 
 /// Called once the UI has rendered. In smoke-test mode this ends the process successfully.
@@ -165,7 +168,7 @@ pub struct TodaySummary {
 }
 
 /// Local-day bounds in unix ms, following the OS time zone (DST-safe via jiff).
-fn today_bounds() -> CmdResult<(i64, i64)> {
+pub(crate) fn today_bounds() -> CmdResult<(i64, i64)> {
     let now = jiff::ZonedDateTime::now();
     let start = now.start_of_day().map_err(err)?;
     let end = start.tomorrow().map_err(err)?.start_of_day().map_err(err)?;
@@ -514,22 +517,25 @@ pub fn create_category(
     let store = state.store.lock().map_err(err)?;
     let color = match hex_color {
         Some(c) => c,
-        None => {
-            let used: Vec<String> = store
-                .list_categories()
-                .map_err(err)?
-                .into_iter()
-                .map(|c| c.hex_color.to_uppercase())
-                .collect();
-            CATEGORY_PALETTE
-                .iter()
-                .map(|(_, hex)| *hex)
-                .find(|hex| !used.contains(&hex.to_uppercase()))
-                .unwrap_or(CATEGORY_PALETTE[0].1)
-                .to_owned()
-        }
+        None => next_palette_color(&store)?,
     };
     Ok(store.insert_category(&title, &color).map_err(err)?.into())
+}
+
+/// The first palette color not used by a category yet.
+pub(crate) fn next_palette_color(store: &momentum_store::Store) -> CmdResult<String> {
+    let used: Vec<String> = store
+        .list_categories()
+        .map_err(err)?
+        .into_iter()
+        .map(|c| c.hex_color.to_uppercase())
+        .collect();
+    Ok(CATEGORY_PALETTE
+        .iter()
+        .map(|(_, hex)| *hex)
+        .find(|hex| !used.contains(&hex.to_uppercase()))
+        .unwrap_or(CATEGORY_PALETTE[0].1)
+        .to_owned())
 }
 
 #[tauri::command]
@@ -599,4 +605,57 @@ pub fn set_sound_settings(
         .map_err(err)?;
     *state.sounds.lock().map_err(err)? = settings.clone();
     Ok(settings)
+}
+
+// ---------------------------------------------------------------------------------------------
+// System presence (tray, mini player, shortcuts, autostart, URL scheme)
+// ---------------------------------------------------------------------------------------------
+
+#[tauri::command]
+#[specta::specta]
+pub fn get_system_settings(app: AppHandle) -> crate::system::SystemStatus {
+    crate::presence::apply_status(&app)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn set_system_settings(
+    app: AppHandle,
+    settings: crate::system::SystemSettings,
+) -> CmdResult<crate::system::SystemStatus> {
+    let status = crate::presence::save_settings(&app, settings)?;
+    let _ = crate::events::SystemSettingsChanged.emit(&app);
+    Ok(status)
+}
+
+/// Runs a high-level action (mini player buttons, the URL-scheme tester in Settings).
+#[tauri::command]
+#[specta::specta]
+pub fn perform_action(app: AppHandle, action: momentum_core::automation::Action) -> CmdResult<()> {
+    crate::control::perform(&app, action).map(|_| ())
+}
+
+/// Runs a `momentum://` URL as if the OS had opened it (Settings > Developer).
+#[tauri::command]
+#[specta::specta]
+pub fn run_url(app: AppHandle, url: String) -> CmdResult<()> {
+    let action = momentum_core::automation::parse_url(&url).map_err(err)?;
+    crate::control::perform(&app, action).map(|_| ())
+}
+
+/// Notes passed with the start request for this run (consumed once by the reflection).
+#[tauri::command]
+#[specta::specta]
+pub fn take_pending_notes(state: State<'_, AppState>, run_id: String) -> Option<String> {
+    let mut pending = state.pending_notes.lock().ok()?;
+    match pending.as_ref() {
+        Some((id, _)) if *id == run_id => pending.take().map(|(_, notes)| notes),
+        _ => None,
+    }
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn open_dnd_settings() {
+    crate::dnd::open_system_settings();
 }

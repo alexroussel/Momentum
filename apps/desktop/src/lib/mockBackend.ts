@@ -6,6 +6,7 @@
  */
 import { parseExportJson, toExport } from "./mockInterchange";
 import type {
+  Action,
   Backend,
   BackupInfo,
   CategoryDto,
@@ -13,12 +14,15 @@ import type {
   IntentSuggestion,
   LastSession,
   ManualSession,
+  NavTarget,
   Mood,
   Preferences,
   SessionEdit,
   SessionResult,
   SoundSettings,
   StoredSession,
+  SystemSettings,
+  SystemStatus,
   TimerCommand,
   TimerConfig,
   TimerEvent,
@@ -72,6 +76,33 @@ export function createMockBackend(): Backend {
   const timerListeners = new Set<(s: TimerSnapshot) => void>();
   const eventListeners = new Set<(e: TimerEvent) => void>();
   const sessionListeners = new Set<() => void>();
+  const navListeners = new Set<(t: NavTarget) => void>();
+  const systemListeners = new Set<() => void>();
+  let system: SystemSettings = {
+    launchAtLogin: false,
+    startHidden: true,
+    closeToTray: true,
+    menuBarText: true,
+    hideDockIcon: false,
+    hideDuringFocus: false,
+    miniOnFocus: false,
+    miniOpacity: 100,
+    shortcuts: {
+      togglePause: "CommandOrControl+Alt+P",
+      finish: "CommandOrControl+Alt+F",
+      startBreak: "CommandOrControl+Alt+B",
+      startPrevious: "CommandOrControl+Alt+R",
+      toggleWindow: "CommandOrControl+Alt+O",
+      toggleMini: "CommandOrControl+Alt+M",
+    },
+    dnd: { enabled: false, macOnShortcut: "", macOffShortcut: "" },
+  };
+  const systemStatus = (): SystemStatus => ({
+    settings: system,
+    shortcutErrors: [],
+    autostartError: null,
+    dndSupported: false,
+  });
 
   const pausedMs = (r: RunState, now: number) =>
     r.pauses.reduce((sum, p) => sum + ((p.end ?? now) - p.start), 0);
@@ -381,6 +412,78 @@ export function createMockBackend(): Backend {
     return snapshot();
   }
 
+  /** Mirrors `control::perform` closely enough for the browser preview. */
+  async function performAction(action: Action): Promise<void> {
+    const focusLike = ["focus", "focusOvertime", "break", "breakOvertime"];
+    switch (action.type) {
+      case "start": {
+        const cat =
+          categories.find((c) => c.id === action.categoryId) ??
+          categories.find(
+            (c) => c.title.toLowerCase() === (action.categoryName ?? "").trim().toLowerCase(),
+          ) ??
+          categories.find((c) => !c.archived);
+        await command({
+          type: "start",
+          kind: "focus",
+          intent: action.intent ?? "",
+          categoryId: cat?.id ?? null,
+          plannedSec: (action.durationMin ?? config.focusDefaultSec / 60) * 60,
+        });
+        return;
+      }
+      case "startPrevious": {
+        const last = history[0]; // newest first, like `lastSession`
+        await command({
+          type: "start",
+          kind: "focus",
+          intent: last?.intent ?? "",
+          categoryId: last?.categoryId ?? categories[0]?.id ?? null,
+          plannedSec: last?.plannedSec ?? config.focusDefaultSec,
+        });
+        return;
+      }
+      case "togglePause":
+        if (phase === "idle") return performAction({ type: "startPrevious" });
+        if (phase === "paused") await command({ type: "resume" });
+        else if (focusLike.includes(phase)) await command({ type: "pause" });
+        else if (phase === "breathing") await command({ type: "skipBreathing" });
+        return;
+      case "pause":
+        if (phase === "breathing") await command({ type: "skipBreathing" });
+        if (phase !== "paused") await command({ type: "pause" });
+        return;
+      case "resume":
+        if (phase === "breathing") await command({ type: "skipBreathing" });
+        else if (phase === "paused") await command({ type: "resume" });
+        return;
+      case "abandon":
+        await command({ type: "abandon" });
+        return;
+      case "break":
+        await command(
+          phase === "idle"
+            ? { type: "start", kind: "break", intent: "", plannedSec: config.breakDefaultSec }
+            : { type: "startBreak" },
+        );
+        return;
+      case "finish":
+        await command({ type: run && run.kind !== "focus" ? "endBreak" : "finish" });
+        return;
+      case "open":
+        navListeners.forEach((cb) =>
+          cb(
+            action.target.view === "settings"
+              ? { view: "settings", section: action.target.section ?? null }
+              : action.target,
+          ),
+        );
+        return;
+      default:
+        return; // window actions have no meaning in a browser tab
+    }
+  }
+
   return {
     appInfo: async () => ({
       version: "0.0.0-web",
@@ -654,6 +757,59 @@ export function createMockBackend(): Backend {
     onSessionsChanged: async (cb) => {
       sessionListeners.add(cb);
       return () => sessionListeners.delete(cb);
+    },
+
+    systemSettings: async () => systemStatus(),
+    setSystemSettings: async (next) => {
+      system = { ...next, miniOpacity: Math.min(100, Math.max(40, next.miniOpacity)) };
+      systemListeners.forEach((cb) => cb());
+      return systemStatus();
+    },
+    performAction,
+    runUrl: async (url) => {
+      const u = new URL(url.replace(/^momentum:\/\//, "momentum://x/"));
+      const [cmd, section] = u.pathname.replace(/^\//, "").split("/");
+      const q = (k: string) => u.searchParams.get(k);
+      const nav: Record<string, NavTarget> = {
+        main: { view: "main" },
+        analytics: { view: "analytics" },
+        calendar: { view: "calendar" },
+        settings: { view: "settings", section: section ?? null },
+      };
+      if (cmd && nav[cmd]) return performAction({ type: "open", target: nav[cmd] });
+      if (cmd === "start") {
+        const d = Number.parseInt(q("duration") ?? "", 10);
+        return performAction({
+          type: "start",
+          intent: q("intent"),
+          durationMin: Number.isFinite(d) ? d : null,
+          categoryId: q("categoryId"),
+          categoryName: q("categoryName"),
+          notes: q("notes"),
+        });
+      }
+      const simple: Record<string, Action> = {
+        "start-previous": { type: "startPrevious" },
+        pause: { type: "pause" },
+        resume: { type: "resume" },
+        toggle: { type: "togglePause" },
+        break: { type: "break" },
+        finish: { type: "finish" },
+        abandon: { type: "abandon" },
+      };
+      const action = cmd ? simple[cmd] : undefined;
+      if (!action) throw new Error(`unknown command: ${cmd ?? ""}`);
+      return performAction(action);
+    },
+    takePendingNotes: async () => null,
+    openDndSettings: async () => {},
+    onNavigate: async (cb) => {
+      navListeners.add(cb);
+      return () => navListeners.delete(cb);
+    },
+    onSystemSettingsChanged: async (cb) => {
+      systemListeners.add(cb);
+      return () => systemListeners.delete(cb);
     },
   };
 }

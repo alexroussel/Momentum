@@ -1,3 +1,7 @@
 packages:
   - apps/*
   - extension
+
+# esbuild (extension bundler) checks its platform binary at install time.
+allowBuilds:
+  esbuild: true

@@ -5,8 +5,105 @@
   },
   "timer": {
     "prompt": "Sur quoi te concentres-tu ?",
+    "intentPlaceholder": "Intention",
+    "intentLabel": "Intention",
     "start": "Démarrer la session",
-    "comingSoon": "Le cadran arrive dans la prochaine version."
+    "startBreak": "Démarrer la pause",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "stop": "Arrêter",
+    "finish": "Terminer la session",
+    "abandon": "Abandonner",
+    "takeBreak": "Démarrer une pause",
+    "stopWorking": "Arrêter de travailler",
+    "lastSession": "Dernière session :",
+    "reuseLast": "Reprendre la dernière intention",
+    "dialLabel": "Durée de la session",
+    "dialValueFocus": "{{minutes}} minutes de focus, fin à {{end}}",
+    "dialValueBreak": "{{minutes}} minutes de pause, fin à {{end}}",
+    "typeDuration": "Tape une durée : 45, 1h30, -10 pour une pause",
+    "invalidDuration": "Durée non reconnue",
+    "paused": "En pause",
+    "overtime": "Dépassement",
+    "noIntent": "Session sans titre",
+    "suggestionsHint": "Tab pour accepter · Entrée pour démarrer",
+    "goal": "{{done}} sessions sur {{goal}} aujourd'hui",
+    "abandoned": "Session abandonnée",
+    "undo": "Annuler",
+    "shortcuts": {
+      "pause": "Espace",
+      "finish": "Entrée",
+      "break": "B",
+      "abandon": "Ctrl+⌫"
+    }
+  },
+  "breathing": {
+    "inhale": "Inspire",
+    "exhale": "Expire",
+    "skip": "Passer"
+  },
+  "reflection": {
+    "subtitle": "Faisons une pause pour réfléchir.",
+    "title": "Qu'as-tu appris pendant cette session ?",
+    "moods": {
+      "distracted": "Distrait",
+      "neutral": "Neutre",
+      "focused": "Concentré"
+    },
+    "focusBreak": "Focus / pause",
+    "category": "Catégorie",
+    "intention": "Intention",
+    "notesPlaceholder": "Notes, enseignements, prochaines étapes…",
+    "copy": "Copier les notes",
+    "copied": "Copié",
+    "startBreakAfter": "Démarrer la pause automatiquement",
+    "validate": "Valider la session",
+    "autoValidate": "Validation auto dans {{time}}"
+  },
+  "break": {
+    "title": "C'est la pause",
+    "longTitle": "Pause longue",
+    "message": "Lève-toi, étire-toi, bois de l'eau.",
+    "end": "Terminer la pause",
+    "overtime": "Ta pause se prolonge"
+  },
+  "categories": {
+    "label": "Catégorie",
+    "search": "Rechercher ou créer…",
+    "create": "Créer « {{name}} »",
+    "archived": "Archivées",
+    "rename": "Renommer",
+    "archive": "Archiver",
+    "unarchive": "Désarchiver",
+    "delete": "Supprimer",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "color": "Couleur",
+    "manage": "Gérer {{name}}",
+    "deleteLastError": "Il faut au moins une catégorie active."
+  },
+  "notifications": {
+    "noIntent": "ta session",
+    "sessionPlannedReached": {
+      "title": "Temps écoulé",
+      "body": "{{intent}} — le dépassement commence."
+    },
+    "sessionWentTooLong": {
+      "title": "La session a trop duré",
+      "body": "Toujours sur {{intent}} ? Fais une pause."
+    },
+    "breakPlannedReached": {
+      "title": "Fin de la pause",
+      "body": "Prêt·e pour la prochaine session ?"
+    },
+    "breakWentTooLong": {
+      "title": "La pause a trop duré",
+      "body": "Il est temps de s'y remettre."
+    },
+    "preEndWarning": {
+      "title": "Presque fini",
+      "body": "{{intent}} se termine dans deux minutes."
+    }
   },
   "window": {
     "minimize": "Réduire",
@@ -33,11 +130,12 @@
   "toolbar": {
     "analytics": "Analyses",
     "miniPlayer": "Mini lecteur",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "sound": "Sons",
+    "soundOn": "Sons activés",
+    "soundOff": "Sons coupés"
   },
   "status": {
-    "schema": "BD v{{version}}",
-    "goal_one": "{{count}} session aujourd'hui",
-    "goal_other": "{{count}} sessions aujourd'hui"
+    "schema": "BD v{{version}}"
   }
 }

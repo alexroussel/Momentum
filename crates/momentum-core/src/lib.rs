@@ -5,6 +5,7 @@
 
 pub mod domain;
 pub mod id;
+pub mod timer;
 
 pub use domain::*;
 pub use id::new_id;

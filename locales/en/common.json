@@ -5,8 +5,105 @@
   },
   "timer": {
     "prompt": "What are you focusing on?",
+    "intentPlaceholder": "Intention",
+    "intentLabel": "Intention",
     "start": "Start session",
-    "comingSoon": "The dial arrives in the next build."
+    "startBreak": "Start break",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "finish": "Finish session",
+    "abandon": "Abandon",
+    "takeBreak": "Start break",
+    "stopWorking": "Stop working",
+    "lastSession": "Last session:",
+    "reuseLast": "Reuse the last intention",
+    "dialLabel": "Session duration",
+    "dialValueFocus": "{{minutes}} minutes focus, ends at {{end}}",
+    "dialValueBreak": "{{minutes}} minutes break, ends at {{end}}",
+    "typeDuration": "Type a duration: 45, 1h30, -10 for a break",
+    "invalidDuration": "Not a duration",
+    "paused": "Paused",
+    "overtime": "Overtime",
+    "noIntent": "Untitled session",
+    "suggestionsHint": "Tab to accept · Enter to start",
+    "goal": "{{done}} of {{goal}} sessions today",
+    "abandoned": "Session abandoned",
+    "undo": "Undo",
+    "shortcuts": {
+      "pause": "Space",
+      "finish": "Enter",
+      "break": "B",
+      "abandon": "Ctrl+⌫"
+    }
+  },
+  "breathing": {
+    "inhale": "Breathe in",
+    "exhale": "Breathe out",
+    "skip": "Skip"
+  },
+  "reflection": {
+    "subtitle": "Let's pause and reflect.",
+    "title": "What did you learn during this session?",
+    "moods": {
+      "distracted": "Distracted",
+      "neutral": "Neutral",
+      "focused": "Focused"
+    },
+    "focusBreak": "Focus / pause",
+    "category": "Category",
+    "intention": "Intention",
+    "notesPlaceholder": "Notes, takeaways, next steps…",
+    "copy": "Copy notes",
+    "copied": "Copied",
+    "startBreakAfter": "Start break automatically",
+    "validate": "Validate session",
+    "autoValidate": "Auto-validate in {{time}}"
+  },
+  "break": {
+    "title": "Break time",
+    "longTitle": "Long break",
+    "message": "Stand up, stretch, drink some water.",
+    "end": "End break",
+    "overtime": "Your break is running long"
+  },
+  "categories": {
+    "label": "Category",
+    "search": "Search or create…",
+    "create": "Create “{{name}}”",
+    "archived": "Archived",
+    "rename": "Rename",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "delete": "Delete",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "color": "Color",
+    "manage": "Manage {{name}}",
+    "deleteLastError": "You need at least one active category."
+  },
+  "notifications": {
+    "noIntent": "your session",
+    "sessionPlannedReached": {
+      "title": "Time's up",
+      "body": "{{intent}} — overtime has started."
+    },
+    "sessionWentTooLong": {
+      "title": "Your session went too long",
+      "body": "Still working on {{intent}}? Take a break."
+    },
+    "breakPlannedReached": {
+      "title": "Break is over",
+      "body": "Ready for the next session?"
+    },
+    "breakWentTooLong": {
+      "title": "Your break went too long",
+      "body": "Time to get back to it."
+    },
+    "preEndWarning": {
+      "title": "Almost done",
+      "body": "{{intent}} ends in a couple of minutes."
+    }
   },
   "window": {
     "minimize": "Minimize",
@@ -33,11 +130,12 @@
   "toolbar": {
     "analytics": "Analytics",
     "miniPlayer": "Mini player",
-    "settings": "Settings"
+    "settings": "Settings",
+    "sound": "Sounds",
+    "soundOn": "Sounds on",
+    "soundOff": "Sounds off"
   },
   "status": {
-    "schema": "DB v{{version}}",
-    "goal_one": "{{count}} session today",
-    "goal_other": "{{count}} sessions today"
+    "schema": "DB v{{version}}"
   }
 }

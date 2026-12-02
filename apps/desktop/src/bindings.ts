@@ -5,15 +5,41 @@
 
 import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 import type { InvokeOptions } from "@tauri-apps/api/core";
+import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
 	getAppInfo: (options?: InvokeOptions) => __TAURI_INVOKE<AppInfo>("get_app_info", undefined, options),
 	getPreferences: (options?: InvokeOptions) => __TAURI_INVOKE<Preferences_Serialize>("get_preferences", undefined, options),
 	setPreferences: (prefs: Preferences_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Preferences_Serialize>("set_preferences", { prefs }, options),
-	listCategories: (options?: InvokeOptions) => __TAURI_INVOKE<CategoryDto[]>("list_categories", undefined, options),
+	/**  The language the UI resolved (preference or OS), used for Rust-side strings. */
+	setUiLanguage: (language: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("set_ui_language", { language }, options),
 	/**  Called once the UI has rendered. In smoke-test mode this ends the process successfully. */
 	frontendReady: (options?: InvokeOptions) => __TAURI_INVOKE<void>("frontend_ready", undefined, options),
+	getTimer: (options?: InvokeOptions) => __TAURI_INVOKE<TimerSnapshot_Serialize>("get_timer", undefined, options),
+	timerCommand: (command: Command_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<TimerSnapshot_Serialize>("timer_command", { command }, options),
+	getTimerConfig: (options?: InvokeOptions) => __TAURI_INVOKE<TimerConfig_Serialize>("get_timer_config", undefined, options),
+	setTimerConfig: (config: TimerConfig_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<TimerConfig_Serialize>("set_timer_config", { config }, options),
+	getTodaySummary: (options?: InvokeOptions) => __TAURI_INVOKE<TodaySummary>("get_today_summary", undefined, options),
+	intentSuggestions: (query: string, categoryId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<IntentSuggestionDto_Serialize[]>("intent_suggestions", { query, categoryId }, options),
+	lastSession: (options?: InvokeOptions) => __TAURI_INVOKE<LastSessionDto_Serialize | null>("last_session", undefined, options),
+	listCategories: (options?: InvokeOptions) => __TAURI_INVOKE<CategoryDto[]>("list_categories", undefined, options),
+	/**  Creates a category. Without a color, picks the first palette color not in use. */
+	createCategory: (title: string, hexColor: string | null, options?: InvokeOptions) => __TAURI_INVOKE<CategoryDto>("create_category", { title, hexColor }, options),
+	updateCategory: (id: string, title: string, hexColor: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_category", { id, title, hexColor }, options),
+	setCategoryArchived: (id: string, archived: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_category_archived", { id, archived }, options),
+	deleteCategory: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_category", { id }, options),
+	reorderCategories: (ids: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("reorder_categories", { ids }, options),
+	playSound: (sound: Sound, options?: InvokeOptions) => __TAURI_INVOKE<void>("play_sound", { sound }, options),
+	getSoundSettings: (options?: InvokeOptions) => __TAURI_INVOKE<SoundSettings_Serialize>("get_sound_settings", undefined, options),
+	setSoundSettings: (settings: SoundSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<SoundSettings_Serialize>("set_sound_settings", { settings }, options),
+};
+
+/** Events */
+export const events = {
+	sessionsChanged: makeEvent<SessionsChanged, SessionsChanged>("sessions-changed"),
+	timerChanged: makeEvent<TimerChanged_Serialize, TimerChanged_Deserialize>("timer-changed"),
+	timerEventFired: makeEvent<TimerEventFired, TimerEventFired>("timer-event-fired"),
 };
 
 /* Types */
@@ -34,6 +60,75 @@ export type CategoryDto = {
 	position: number,
 };
 
+export type Command = Command_Serialize | Command_Deserialize;
+
+export type Command_Deserialize = {
+	type: "start",
+} & StartRequest_Deserialize | ({ type: "skipBreathing" }) & { plannedSec?: never } | ({ type: "pause" }) & { plannedSec?: never } | ({ type: "resume" }) & { plannedSec?: never } | 
+/**  Change the planned duration of the running session (dial scrubbing). */
+{ type: "setPlanned"; plannedSec: number } | 
+/**  End the focus session and go to the reflection. */
+({ type: "finish" }) & { plannedSec?: never } | 
+/**  Stop the focus session without keeping it (undoable for 5 s). */
+({ type: "abandon" }) & { plannedSec?: never } | ({ type: "undo" }) & { plannedSec?: never } | 
+/**  From a running focus: record it as-is and start a break. From reflection: validate first. */
+({ type: "startBreak" }) & { plannedSec?: never } | {
+	type: "validate",
+} & ReflectionInput_Deserialize | 
+/**  End the break (or break overtime) and go back to idle. */
+({ type: "endBreak" }) & { plannedSec?: never };
+
+export type Command_Serialize = {
+	type: "start",
+} & StartRequest_Serialize | ({ type: "skipBreathing" }) & { plannedSec?: never } | ({ type: "pause" }) & { plannedSec?: never } | ({ type: "resume" }) & { plannedSec?: never } | 
+/**  Change the planned duration of the running session (dial scrubbing). */
+{ type: "setPlanned"; plannedSec: number } | 
+/**  End the focus session and go to the reflection. */
+({ type: "finish" }) & { plannedSec?: never } | 
+/**  Stop the focus session without keeping it (undoable for 5 s). */
+({ type: "abandon" }) & { plannedSec?: never } | ({ type: "undo" }) & { plannedSec?: never } | 
+/**  From a running focus: record it as-is and start a break. From reflection: validate first. */
+({ type: "startBreak" }) & { plannedSec?: never } | {
+	type: "validate",
+} & ReflectionInput_Serialize | 
+/**  End the break (or break overtime) and go back to idle. */
+({ type: "endBreak" }) & { plannedSec?: never };
+
+export type IntentSuggestionDto = IntentSuggestionDto_Serialize | IntentSuggestionDto_Deserialize;
+
+export type IntentSuggestionDto_Deserialize = {
+	intent: string,
+	categoryId?: string | null,
+	uses: number,
+	lastUsedAt: number,
+};
+
+export type IntentSuggestionDto_Serialize = {
+	intent: string,
+	categoryId: string | null,
+	uses: number,
+	lastUsedAt: number,
+};
+
+export type LastSessionDto = LastSessionDto_Serialize | LastSessionDto_Deserialize;
+
+export type LastSessionDto_Deserialize = {
+	intent: string,
+	categoryId?: string | null,
+	plannedSec: number,
+};
+
+export type LastSessionDto_Serialize = {
+	intent: string,
+	categoryId: string | null,
+	plannedSec: number,
+};
+
+/**  Self-reported mood chosen on the reflection screen. */
+export type Mood = "distracted" | "neutral" | "focused";
+
+export type Phase = "idle" | "breathing" | "focus" | "focusOvertime" | "paused" | "reflection" | "break" | "breakOvertime";
+
 export type Preferences = Preferences_Serialize | Preferences_Deserialize;
 
 export type Preferences_Deserialize = {
@@ -48,5 +143,231 @@ export type Preferences_Serialize = {
 	language: string | null,
 };
 
+export type ReflectionInput = ReflectionInput_Serialize | ReflectionInput_Deserialize;
+
+export type ReflectionInput_Deserialize = {
+	mood?: Mood | null,
+	notesMd: string,
+	intent?: string | null,
+	categoryId?: string | null,
+	/**  `None` = use `TimerConfig::auto_start_break`. */
+	startBreak?: boolean | null,
+};
+
+export type ReflectionInput_Serialize = {
+	mood: Mood | null,
+	notesMd: string,
+	intent: string | null,
+	categoryId: string | null,
+	/**  `None` = use `TimerConfig::auto_start_break`. */
+	startBreak: boolean | null,
+};
+
+export type RunSnapshot = RunSnapshot_Serialize | RunSnapshot_Deserialize;
+
+export type RunSnapshot_Deserialize = {
+	id: string,
+	kind: SessionKind,
+	intent: string,
+	categoryId?: string | null,
+	plannedMs: number,
+	startedAt: number,
+	breathingStartedAt?: number | null,
+	/**  Sum of finished pauses; add `now - paused_at` while paused. */
+	pausedMsClosed: number,
+	pausedAt?: number | null,
+	/**  Elapsed at snapshot time (frozen at `ended_at` during reflection). */
+	elapsedMs: number,
+	endedAt?: number | null,
+};
+
+export type RunSnapshot_Serialize = {
+	id: string,
+	kind: SessionKind,
+	intent: string,
+	categoryId: string | null,
+	plannedMs: number,
+	startedAt: number,
+	breathingStartedAt: number | null,
+	/**  Sum of finished pauses; add `now - paused_at` while paused. */
+	pausedMsClosed: number,
+	pausedAt: number | null,
+	/**  Elapsed at snapshot time (frozen at `ended_at` during reflection). */
+	elapsedMs: number,
+	endedAt: number | null,
+};
+
+/**  What a recorded session was. */
+export type SessionKind = "focus" | "break" | "long_break";
+
+/**  A session was recorded: refresh daily goal, suggestions, last session. */
+export type SessionsChanged = null;
+
+export type Sound = "start" | "end" | "presence" | "warning" | "breakEnd" | "tooLong" | "tick";
+
+export type SoundSettings = SoundSettings_Serialize | SoundSettings_Deserialize;
+
+export type SoundSettings_Deserialize = {
+	enabled?: boolean,
+	/**  0.0 – 1.0 */
+	volume?: number | null,
+	/**  Tick on every dial detent. */
+	dialTicks?: boolean,
+};
+
+export type SoundSettings_Serialize = {
+	enabled: boolean,
+	/**  0.0 – 1.0 */
+	volume: number | null,
+	/**  Tick on every dial detent. */
+	dialTicks: boolean,
+};
+
+export type StartRequest = StartRequest_Serialize | StartRequest_Deserialize;
+
+export type StartRequest_Deserialize = {
+	kind: SessionKind,
+	intent: string,
+	categoryId?: string | null,
+	plannedSec: number,
+	sourceTaskRef?: string | null,
+};
+
+export type StartRequest_Serialize = {
+	kind: SessionKind,
+	intent: string,
+	categoryId: string | null,
+	plannedSec: number,
+	sourceTaskRef: string | null,
+};
+
 /**  UI theme preference. */
 export type Theme = "dark" | "light" | "system";
+
+/**  Full timer state after any change; the UI animates from its absolute timestamps. */
+export type TimerChanged = TimerChanged_Serialize | TimerChanged_Deserialize;
+
+/**  Full timer state after any change; the UI animates from its absolute timestamps. */
+export type TimerChanged_Deserialize = TimerSnapshot_Deserialize;
+
+/**  Full timer state after any change; the UI animates from its absolute timestamps. */
+export type TimerChanged_Serialize = TimerSnapshot_Serialize;
+
+export type TimerConfig = TimerConfig_Serialize | TimerConfig_Deserialize;
+
+export type TimerConfig_Deserialize = {
+	focusDefaultSec?: number,
+	breakDefaultSec?: number,
+	longBreakSec?: number,
+	/**  A long break replaces the regular one after every N validated focus sessions (0 = never). */
+	longBreakEvery?: number,
+	/**  Breathing cycles before focus (0 = disabled). One cycle = inhale 4 s + exhale 4 s. */
+	breathingCycles?: number,
+	/**  Seconds before the reflection is validated automatically (0 = never). */
+	reflectionAutoValidateSec?: number,
+	autoStartBreak?: boolean,
+	/**  Discreet presence chime every N seconds of focus (0 = off). */
+	presenceIntervalSec?: number,
+	/**  Warning N seconds before the planned end (0 = off). */
+	warnBeforeEndSec?: number,
+	/**  "Went too long" alert N seconds into overtime, repeated with the same period (0 = off). */
+	tooLongAfterSec?: number,
+	dailyGoal?: number,
+};
+
+export type TimerConfig_Serialize = {
+	focusDefaultSec: number,
+	breakDefaultSec: number,
+	longBreakSec: number,
+	/**  A long break replaces the regular one after every N validated focus sessions (0 = never). */
+	longBreakEvery: number,
+	/**  Breathing cycles before focus (0 = disabled). One cycle = inhale 4 s + exhale 4 s. */
+	breathingCycles: number,
+	/**  Seconds before the reflection is validated automatically (0 = never). */
+	reflectionAutoValidateSec: number,
+	autoStartBreak: boolean,
+	/**  Discreet presence chime every N seconds of focus (0 = off). */
+	presenceIntervalSec: number,
+	/**  Warning N seconds before the planned end (0 = off). */
+	warnBeforeEndSec: number,
+	/**  "Went too long" alert N seconds into overtime, repeated with the same period (0 = off). */
+	tooLongAfterSec: number,
+	dailyGoal: number,
+};
+
+/**  Events published on the app's bus (names match the automation events). */
+export type TimerEvent = "breathing_start" | "session_start" | "session_pause" | "session_unpause" | 
+/**  Planned focus time reached: overtime begins. */
+"session_planned_reached" | "session_went_too_long" | "session_end" | "break_start" | "break_planned_reached" | "break_went_too_long" | "break_end" | "stop_working" | "presence_chime" | "pre_end_warning" | "reflection_start";
+
+/**  A timer milestone (start, overtime, reminders…). */
+export type TimerEventFired = {
+	event: TimerEvent,
+};
+
+/**
+ *  Everything the UI needs to render and animate the timer from absolute time.
+ *  Times are i64 milliseconds, typed as plain `number` in TypeScript (safe up to 2^53).
+ */
+export type TimerSnapshot = TimerSnapshot_Serialize | TimerSnapshot_Deserialize;
+
+/**
+ *  Everything the UI needs to render and animate the timer from absolute time.
+ *  Times are i64 milliseconds, typed as plain `number` in TypeScript (safe up to 2^53).
+ */
+export type TimerSnapshot_Deserialize = {
+	phase: Phase,
+	pausedFrom?: Phase | null,
+	now: number,
+	run?: RunSnapshot_Deserialize | null,
+	reflectionDeadline?: number | null,
+	undoExpiresAt?: number | null,
+	focusStreak: number,
+	nextBreakKind: SessionKind,
+};
+
+/**
+ *  Everything the UI needs to render and animate the timer from absolute time.
+ *  Times are i64 milliseconds, typed as plain `number` in TypeScript (safe up to 2^53).
+ */
+export type TimerSnapshot_Serialize = {
+	phase: Phase,
+	pausedFrom: Phase | null,
+	now: number,
+	run: RunSnapshot_Serialize | null,
+	reflectionDeadline: number | null,
+	undoExpiresAt: number | null,
+	focusStreak: number,
+	nextBreakKind: SessionKind,
+};
+
+export type TodaySummary = {
+	focusSessions: number,
+	dailyGoal: number,
+};
+
+/* Tauri Specta runtime */
+type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;
+
+type EventEmitTo<T> = [T] extends [null] ? (target: __TAURI_EVENT.EventTarget | string) => Promise<void> : (target: __TAURI_EVENT.EventTarget | string, payload: T) => Promise<void>;
+
+function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload: TEmit) => unknown, deserialize?: (payload: any) => TListen) {
+    const mapEvent = (cb: __TAURI_EVENT.EventCallback<TListen>) => (event: __TAURI_EVENT.Event<any>) => cb({ ...event, payload: deserialize ? deserialize(event.payload) : event.payload });
+    const mapPayload = (payload: TEmit) => serialize ? serialize(payload) : payload;
+
+    const base = {
+        listen: (cb: __TAURI_EVENT.EventCallback<TListen>) => __TAURI_EVENT.listen(name, mapEvent(cb)),
+        once: (cb: __TAURI_EVENT.EventCallback<TListen>) => __TAURI_EVENT.once(name, mapEvent(cb)),
+        emit: ((payload: TEmit) => __TAURI_EVENT.emit(name, mapPayload(payload)) as unknown) as EventEmit<TEmit>,
+        emitTo: ((to: __TAURI_EVENT.EventTarget | string, payload: TEmit) => __TAURI_EVENT.emitTo(to, name, mapPayload(payload)) as unknown) as EventEmitTo<TEmit>
+    };
+
+    const fn = (target: import("@tauri-apps/api/webview").Webview | import("@tauri-apps/api/window").Window) => ({
+        listen: (cb: __TAURI_EVENT.EventCallback<TListen>) => target.listen(name, mapEvent(cb)),
+        once: (cb: __TAURI_EVENT.EventCallback<TListen>) => target.once(name, mapEvent(cb)),
+        emit: ((payload: TEmit) => target.emit(name, mapPayload(payload)) as unknown) as EventEmit<TEmit>,
+        emitTo: ((to: __TAURI_EVENT.EventTarget | string, payload: TEmit) => target.emitTo(to, name, mapPayload(payload)) as unknown) as EventEmitTo<TEmit>
+    });
+
+    return Object.assign(fn, base);
+}

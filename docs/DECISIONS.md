@@ -142,3 +142,24 @@ Format: context → options → decision → consequences. All ADRs below were a
 ## ADR-024 — macOS runner image
 - `macos-14` is no longer available on GitHub-hosted runners (job rejected: "configuration not supported").
   Builds use `macos-15` (Apple Silicon); the universal binary is still cross-built for x86_64.
+
+## ADR-025 — Synthesized sounds, played by Rust
+- **Decision**: chimes are synthesized at runtime (decaying sine partials) and played with `rodio` from a
+  dedicated audio thread. No third-party audio assets to license, tiny binary impact, and sounds still play when
+  the webview is throttled in the background. Linux builds need `libasound2-dev`.
+
+## ADR-026 — 64-bit timestamps typed as `number` in TypeScript
+- `specta` refuses to export `i64` (and maps `f64` to `number | null`). Millisecond timestamps stay `i64` in Rust
+  and are overridden with `#[specta(type = i32)]`, which exports a plain `number`. JS numbers are exact up to
+  2^53, far beyond any Unix-millisecond timestamp, so nothing is lost at runtime.
+
+## ADR-027 — Browser mock backend
+- `src/lib/mockBackend.ts` implements the IPC surface in memory when the page is not running inside Tauri. It
+  powers the Vite preview, the component tests (incl. the keyboard flow test) and, later, store screenshots. The
+  Rust state machine stays the source of truth in the app; the mock only approximates it.
+
+## ADR-028 — Session result classification
+- A finished focus session is `fullFocus` when focused time ≥ planned, `partialFocus` when ≥ 50 % of planned,
+  otherwise `endEarly`. `abandoned` sessions are recorded but excluded from goals and stats.
+- Reflection gets a keyboard toggle (`B`) for "start break", so focus → reflection → break works without the mouse
+  even when auto-break is off.

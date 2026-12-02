@@ -2,9 +2,11 @@
 
 mod categories;
 mod migrations;
+mod sessions;
 mod settings;
 
 pub use categories::Category;
+pub use sessions::{IntentSuggestion, LastSession};
 
 use rusqlite::Connection;
 use std::path::Path;
@@ -72,6 +74,10 @@ impl Store {
 
     pub(crate) fn conn(&self) -> &Connection {
         &self.conn
+    }
+
+    pub(crate) fn conn_mut(&mut self) -> &mut Connection {
+        &mut self.conn
     }
 }
 

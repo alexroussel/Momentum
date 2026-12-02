@@ -1,7 +1,12 @@
-//! Tauri glue for Momentum: window setup, typed commands, persistence wiring.
+//! Tauri glue for Momentum: window setup, typed commands, timer engine wiring.
 //! Domain logic lives in `momentum-core`; persistence in `momentum-store`.
 
+mod audio;
 mod commands;
+mod engine;
+mod events;
+mod i18n;
+mod notify;
 mod smoke;
 mod state;
 mod window;
@@ -11,13 +16,35 @@ use tauri::Manager;
 
 /// Builds the typed command/event registry shared by the app and the bindings exporter.
 pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
-    tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
-        commands::get_app_info,
-        commands::get_preferences,
-        commands::set_preferences,
-        commands::list_categories,
-        commands::frontend_ready,
-    ])
+    tauri_specta::Builder::<tauri::Wry>::new()
+        .commands(tauri_specta::collect_commands![
+            commands::get_app_info,
+            commands::get_preferences,
+            commands::set_preferences,
+            commands::set_ui_language,
+            commands::frontend_ready,
+            commands::get_timer,
+            commands::timer_command,
+            commands::get_timer_config,
+            commands::set_timer_config,
+            commands::get_today_summary,
+            commands::intent_suggestions,
+            commands::last_session,
+            commands::list_categories,
+            commands::create_category,
+            commands::update_category,
+            commands::set_category_archived,
+            commands::delete_category,
+            commands::reorder_categories,
+            commands::play_sound,
+            commands::get_sound_settings,
+            commands::set_sound_settings,
+        ])
+        .events(tauri_specta::collect_events![
+            events::TimerChanged,
+            events::TimerEventFired,
+            events::SessionsChanged,
+        ])
 }
 
 pub fn run() {
@@ -25,6 +52,7 @@ pub fn run() {
     let builder = specta_builder();
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app);
@@ -33,6 +61,9 @@ pub fn run() {
             if let Some(main) = app.get_webview_window("main") {
                 window::apply_platform_style(&main);
             }
+            // Resume the persisted timer (possibly straight into overtime) and start the loop.
+            app.state::<AppState>().engine.tick(app.handle());
+            engine::spawn_loop(app.handle().clone());
             if smoke_test {
                 smoke::arm_timeout(app.handle().clone());
             }

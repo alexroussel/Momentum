@@ -1,56 +1,37 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BarChart3, Moon, Monitor, Play, Settings, Sun } from "lucide-react";
+import { BarChart3, Moon, Monitor, Play, Settings, Sun, Volume2, VolumeX } from "lucide-react";
 import { TitleBar } from "@/components/TitleBar";
+import { TimerPanel } from "@/features/timer/TimerPanel";
 import { useAppStore, type ThemePreference } from "@/stores/app";
-import { ipc } from "@/lib/ipc";
+import { useTimerStore } from "@/stores/timer";
+import { ipc, type SoundSettings } from "@/lib/ipc";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 
 export function App() {
   const { t } = useTranslation();
-  const { ready, info, prefs, categories, load, setTheme, setLanguage } = useAppStore();
+  const { info, prefs, load, setTheme, setLanguage } = useAppStore();
+  const initTimer = useTimerStore((s) => s.init);
 
   useEffect(() => {
-    load()
+    let cleanup: (() => void) | undefined;
+    Promise.all([load(), initTimer().then((c) => (cleanup = c))])
       .then(() => ipc.frontendReady())
       .catch((e: unknown) => console.error("failed to load app state", e));
-  }, [load]);
-
-  const category = categories[0];
+    return () => cleanup?.();
+  }, [load, initTimer]);
 
   return (
-    <div
-      className="flex h-full flex-col bg-app"
-      style={category ? ({ "--cat": category.hexColor } as React.CSSProperties) : undefined}
-    >
+    <div className="flex h-full flex-col bg-app">
       <TitleBar platform={info?.platform ?? "web"} />
 
-      <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 pb-6">
-        <GoalDots filled={0} total={8} />
-
-        <h1 className="text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em]">
-          {t("timer.prompt")}
-        </h1>
-
-        {category && (
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-1.5 text-sm text-2">
-            <span className="size-2.5 rounded-full" style={{ background: category.hexColor }} />
-            {category.title}
-          </span>
-        )}
-
-        <button type="button" className="btn-primary" disabled={!ready}>
-          {t("timer.start")}
-        </button>
-
-        <p className="label-mono">{t("timer.comingSoon")}</p>
-      </main>
+      <TimerPanel />
 
       <footer className="flex items-center justify-between gap-4 px-5 pb-4">
-        <span className="label-mono">
-          {info ? `v${info.version} · ${info.platform}/${info.arch} · ` : ""}
-          {info ? t("status.schema", { version: info.schemaVersion }) : ""}
-        </span>
+        <div className="flex w-48 items-center gap-2">
+          <ThemeSwitch value={prefs.theme} onChange={(v) => void setTheme(v)} />
+          <SoundToggle />
+        </div>
 
         <nav
           aria-label="toolbar"
@@ -67,8 +48,7 @@ export function App() {
           </ToolbarIcon>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <ThemeSwitch value={prefs.theme} onChange={(v) => void setTheme(v)} />
+        <div className="flex w-48 justify-end">
           <select
             aria-label={t("language.label")}
             className="h-8 rounded-full border border-line bg-card px-3 text-xs text-2"
@@ -88,20 +68,6 @@ export function App() {
   );
 }
 
-function GoalDots({ filled, total }: { filled: number; total: number }) {
-  return (
-    <div className="flex gap-2" aria-hidden>
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          className="size-2 rounded-full"
-          style={{ background: i < filled ? "var(--cat)" : "var(--bg-hover)" }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function ToolbarIcon({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <button
@@ -111,6 +77,34 @@ function ToolbarIcon({ label, children }: { label: string; children: React.React
       className="flex size-8 items-center justify-center rounded-full text-2 transition-colors hover:bg-hover hover:text-1"
     >
       {children}
+    </button>
+  );
+}
+
+function SoundToggle() {
+  const { t } = useTranslation();
+  const [settings, setSettings] = useState<SoundSettings | null>(null);
+  useEffect(() => {
+    void ipc.soundSettings().then(setSettings);
+  }, []);
+  if (!settings) return null;
+  const label = settings.enabled ? t("toolbar.soundOn") : t("toolbar.soundOff");
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={settings.enabled}
+      title={label}
+      onClick={() =>
+        void ipc.setSoundSettings({ ...settings, enabled: !settings.enabled }).then(setSettings)
+      }
+      className="flex size-8 items-center justify-center rounded-full border border-line bg-card text-2 hover:text-1"
+    >
+      {settings.enabled ? (
+        <Volume2 size={14} strokeWidth={1.5} />
+      ) : (
+        <VolumeX size={14} strokeWidth={1.5} />
+      )}
     </button>
   );
 }

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
  * README captures (DESIGN §11): drives the mocked frontend (`?showcase`: three months of demo
- * sessions, no Tauri) with Playwright and writes 2x PNGs, GIFs and MP4/WebM versions to
+ * sessions, no Tauri) with Playwright and writes 2x PNGs, animated WebPs and MP4/WebM versions to
  * docs/assets/. Every capture is framed the same way: the window with rounded corners and a drop
  * shadow on a soft gradient. Needs ffmpeg on the PATH for the animations.
  *
  *   pnpm screenshots            # everything
  *   pnpm screenshots --no-video # stills only
+ *   pnpm screenshots --only-video # animations only
  *
  * The clock starts on Thursday 26 November 2026 at 15:10 (Playwright's clock), so captures are
  * reproducible.
@@ -23,9 +24,12 @@ const OUT = path.join(ROOT, "docs/assets");
 const PORT = 1431;
 const BASE = `http://localhost:${PORT}`;
 const VIEWPORT = { width: 1120, height: 720 };
+/** Device pixels per CSS pixel of every capture. */
+const SCALE = 2;
 /** The mini player's pill inside its 272 × 64 window (MiniPlayer.tsx: w-[260px] h-14, p-1). */
 const MINI_PILL = { x: 6, y: 4, width: 260, height: 56 };
 const withVideo = !process.argv.includes("--no-video");
+const withStills = !process.argv.includes("--only-video");
 
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -69,23 +73,16 @@ function frozenNow() {
 
 async function openApp(
   browser,
-  { query, theme = "dark", viewport = VIEWPORT, video, zoom = 1 } = {},
+  { query, theme = "dark", viewport = VIEWPORT, video = false } = {},
 ) {
   const context = await browser.newContext({
     viewport,
-    deviceScaleFactor: 2,
+    deviceScaleFactor: SCALE,
     colorScheme: theme,
     locale: "en-US",
     reducedMotion: video ? "no-preference" : "reduce",
-    ...(video ? { recordVideo: { dir: video, size: viewport } } : {}),
   });
   const page = await context.newPage();
-  if (zoom !== 1)
-    await page.addInitScript((z) => {
-      document.addEventListener("DOMContentLoaded", () => {
-        document.documentElement.style.zoom = String(z);
-      });
-    }, zoom);
   await page.clock.install({ time: frozenNow() });
   await page.goto(`${BASE}/?${query ?? "showcase"}`);
   // Time flows normally from the frozen start (animations need it); `jump` skips ahead.
@@ -145,41 +142,81 @@ const ff = (args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args
 const mb = (f) => (fs.statSync(path.join(OUT, f)).size / 1e6).toFixed(2);
 
 /**
- * Records `script(page, mark)` in a fresh app window and writes `<name>.gif/.mp4/.webm`, framed
- * like the stills. `mark()` sets where the clip starts (everything before is setup).
- * `zoom` renders a small window (the mini player) at 2x so the recording stays sharp.
+ * Records `script(page, mark)` in a fresh app window and writes `<name>.webp` (animated, for the
+ * README) and `<name>.mp4/.webm` (for the download page), framed like the stills. `mark()` sets
+ * where the clip starts (everything before is setup).
+ *
+ * Frames are 2x PNG screenshots taken back to back, not Playwright's video recorder, which records
+ * at 1x in a lossy VP8 stream and blurred every animation.
  */
 async function clip(
   browser,
   name,
   script,
-  { gifWidth = 900, zoom = 1, theme = "dark", query, viewport = VIEWPORT, crop, ...geometry } = {},
+  { width = 1600, theme = "dark", query, viewport = VIEWPORT, crop, ...geometry } = {},
 ) {
   const dir = fs.mkdtempSync(path.join(OUT, ".video-"));
-  const size = { width: viewport.width * zoom, height: viewport.height * zoom };
-  const t0 = Date.now();
-  const { context, page } = await openApp(browser, {
-    video: dir,
-    theme,
-    query,
-    viewport: size,
-    zoom,
-  });
+  const { context, page } = await openApp(browser, { theme, query, viewport, video: true });
+  // Screenshots in a loop: the screencast and CDP's captureScreenshot both deliver 1x frames
+  // whatever the device scale. Each frame is stamped at the middle of its capture.
+  const frames = [];
+  let recording = true;
+  const recorder = (async () => {
+    while (recording) {
+      const t0 = Date.now() / 1000;
+      const data = await page
+        .screenshot({
+          type: "jpeg",
+          quality: 95,
+          animations: "allow",
+          caret: "initial",
+          scale: "device",
+        })
+        .catch(() => null);
+      if (data) frames.push({ t: (t0 + Date.now() / 1000) / 2, data: data.toString("base64") });
+    }
+  })();
   let start = 0;
-  const mark = () => (start = (Date.now() - t0) / 1000);
+  const mark = () => (start = Date.now() / 1000);
   await script(page, mark);
-  const duration = (Date.now() - t0) / 1000 - start;
-  const video = page.video();
+  const end = Date.now() / 1000;
+  recording = false;
+  await recorder;
   await context.close();
-  const raw = await video.path();
 
-  // The stage around the video (1x, the recording's scale) and the window's rounded mask.
+  // Frames arrive only when the page repaints: each one lasts until the next.
+  const kept = frames.filter((f, i) => (frames[i + 1]?.t ?? end) > start && f.t < end);
+  if (kept.length === 0) throw new Error(`${name}: no frames`);
+  const lines = [];
+  kept.forEach((f, i) => {
+    const file = path.join(dir, `f${String(i).padStart(5, "0")}.jpg`);
+    fs.writeFileSync(file, Buffer.from(f.data, "base64"));
+    const from = Math.max(f.t, start);
+    const to = Math.min(kept[i + 1]?.t ?? end, end);
+    lines.push(
+      `file '${file.replaceAll("\\", "/")}'`,
+      `duration ${Math.max(to - from, 0.001).toFixed(4)}`,
+    );
+  });
+  // The concat demuxer ignores the last duration unless the last file is listed again.
+  lines.push(lines[lines.length - 2]);
+  const list = path.join(dir, "frames.txt");
+  fs.writeFileSync(list, lines.join("\n"));
+  const scale = SCALE;
+  const fw = viewport.width * SCALE;
+
+  // The stage around the window and the window's rounded mask, in device pixels.
   const z = (r) =>
-    r && { x: r.x * zoom, y: r.y * zoom, width: r.width * zoom, height: r.height * zoom };
-  const box = z(crop) ?? { x: 0, y: 0, ...size };
+    r && {
+      x: Math.round(r.x * scale),
+      y: Math.round(r.y * scale),
+      width: Math.round(r.width * scale),
+      height: Math.round(r.height * scale),
+    };
+  const box = z(crop) ?? { x: 0, y: 0, width: fw, height: viewport.height * SCALE };
   const g = stageOf(box, {
-    pad: (geometry.pad ?? 56) * zoom,
-    radius: (geometry.radius ?? 12) * zoom,
+    pad: Math.round((geometry.pad ?? 56) * scale),
+    radius: Math.round((geometry.radius ?? 12) * scale),
   });
   const page1 = await composerPage(browser, 1);
   await page1.setViewportSize({ width: g.stageW, height: g.stageH });
@@ -195,12 +232,12 @@ async function clip(
 
   const master = path.join(dir, "framed.mp4");
   ff([
-    "-ss",
-    start.toFixed(2),
-    "-t",
-    duration.toFixed(2),
+    "-f",
+    "concat",
+    "-safe",
+    "0",
     "-i",
-    raw,
+    list,
     "-loop",
     "1",
     "-i",
@@ -210,38 +247,46 @@ async function clip(
     "-i",
     mask,
     "-filter_complex",
-    `[0:v]fps=25,crop=${box.width}:${box.height}:${box.x}:${box.y},format=rgba[v];[2:v]format=gray[m];[v][m]alphamerge[w];[1:v][w]overlay=${g.pad}:${g.pad}:shortest=1,format=yuv420p[out]`,
+    `[0:v]fps=30,crop=${box.width}:${box.height}:${box.x}:${box.y},format=rgba[v];[2:v]format=gray[m];[v][m]alphamerge[w];[1:v][w]overlay=${g.pad}:${g.pad}:shortest=1,format=yuv444p[out]`,
     "-map",
     "[out]",
+    // The stage and mask inputs loop forever: stop at the end of the clip.
     "-t",
-    duration.toFixed(2),
+    (end - start).toFixed(3),
     "-c:v",
     "libx264",
     "-crf",
-    "12",
+    "8",
     "-preset",
     "slow",
     master,
   ]);
 
-  const palette = path.join(dir, "palette.png");
-  const filters = `fps=15,scale=${gifWidth}:-1:flags=lanczos`;
-  ff(["-i", master, "-vf", `${filters},palettegen=stats_mode=diff`, palette]);
-  ff([
-    "-i",
-    master,
-    "-i",
-    palette,
-    "-lavfi",
-    `${filters}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`,
-    path.join(OUT, `${name}.gif`),
-  ]);
-  const even = `scale=${Math.min(g.stageW, 1232)}:-2:flags=lanczos`;
+  const w = Math.min(g.stageW, width);
+  const scaled = `scale=${w - (w % 2)}:-2:flags=lanczos`;
+  // README: animated WebP in full color (GIF's 256 colors banded the gradients and dithered text).
   ff([
     "-i",
     master,
     "-vf",
-    even,
+    `fps=24,${scaled}`,
+    "-c:v",
+    "libwebp_anim",
+    "-lossless",
+    "0",
+    "-quality",
+    "88",
+    "-compression_level",
+    "6",
+    "-loop",
+    "0",
+    path.join(OUT, `${name}.webp`),
+  ]);
+  ff([
+    "-i",
+    master,
+    "-vf",
+    scaled,
     "-c:v",
     "libx264",
     "-pix_fmt",
@@ -249,32 +294,34 @@ async function clip(
     "-movflags",
     "+faststart",
     "-crf",
-    "24",
+    "18",
+    "-preset",
+    "slow",
     path.join(OUT, `${name}.mp4`),
   ]);
   ff([
     "-i",
     master,
     "-vf",
-    even,
+    scaled,
     "-c:v",
     "libvpx-vp9",
     "-b:v",
     "0",
     "-crf",
-    "38",
+    "30",
     "-row-mt",
     "1",
     "-deadline",
     "good",
     "-cpu-used",
-    "4",
+    "2",
     "-an",
     path.join(OUT, `${name}.webm`),
   ]);
   fs.rmSync(dir, { recursive: true, force: true });
   console.log(
-    `  ${name}.gif (${mb(`${name}.gif`)} MB), .mp4 (${mb(`${name}.mp4`)} MB), .webm (${mb(`${name}.webm`)} MB)`,
+    `  ${name}.webp (${mb(`${name}.webp`)} MB), .mp4 (${mb(`${name}.mp4`)} MB), .webm (${mb(`${name}.webm`)} MB), ${kept.length} frames`,
   );
 }
 
@@ -494,7 +541,7 @@ const dial = (browser) =>
       }
       await page.waitForTimeout(1500);
     },
-    { gifWidth: 800 },
+    { width: 1400 },
   );
 
 /** Overtime: the planned time runs out and the window takes the category color. */
@@ -509,7 +556,7 @@ const overtime = (browser) =>
       mark();
       await page.waitForTimeout(7000);
     },
-    { gifWidth: 800 },
+    { width: 1400 },
   );
 
 /** The mini player counting down, paused and resumed. */
@@ -530,11 +577,9 @@ const mini = (browser) =>
     {
       query: "mini&showcase",
       viewport: { width: 272, height: 64 },
-      zoom: 2,
       crop: MINI_PILL,
       pad: 32,
       radius: 14,
-      gifWidth: 500,
     },
   );
 
@@ -544,7 +589,7 @@ const vite = await startVite();
 const browser = await chromium.launch();
 try {
   console.log(`captures → ${path.relative(ROOT, OUT)}`);
-  await stills(browser);
+  if (withStills) await stills(browser);
   if (withVideo) {
     await hero(browser);
     await dial(browser);

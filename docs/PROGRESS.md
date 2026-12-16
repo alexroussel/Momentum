@@ -49,6 +49,10 @@
 - Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows
   x64/ARM64, Linux x64/ARM64), so the updater plugin (native-tls) compiles everywhere.
 
+### Captures (after 1.0.1)
+- All README and download-page captures regenerated with the new UI; animations recorded from 2x
+  frames and published as animated WebP (ADR-062). Reduced motion no longer delays layout reads.
+
 ### Release v1.0.1 (run 49726528761)
 - Search in Settings, breathing switch, tray icon like the app icon, calendar zoom and spacing pass,
   calendar toggle fix. All 6 targets built in one draft; published on 2026-12-16 as the latest

@@ -541,7 +541,8 @@ Format: context → options → decision → consequences. All ADRs below were a
   zoom where the shortest session (5 min at least) is 20 px tall, so its title shows; and the zoom
   where the first to the last session, with 30 min of margin each side, fits the view. Zooms snap
   to levels (48, 60, 72, 96, 120, 144, 180, 240 px/h) so a running session doesn't make the scale
-  creep. Readability wins: when both can't hold, the view starts at the first session and scrolls.
+  creep. Readability wins: when both can't hold, the view shows the current time today and the
+  first session on other days.
   Opening a day frames its sessions (centered when they fit); a zoom change on the same day keeps
   the middle of the view in place. Half-hour lines show from 96 px/h.
 - A session's duration sits on its title's first line (shared baseline) whatever the block's
@@ -551,3 +552,18 @@ Format: context → options → decision → consequences. All ADRs below were a
   the bottom; the sound toggle moved to the right of the timer footer, balancing the theme switch.
 - Thin scrollbars without a track across the app (`scrollbar-width: thin`): the default Windows
   scrollbars (15 px with arrows) crowded every scrolling panel.
+
+## ADR-062 — Sharper captures: 2x frames and animated WebP
+- Animations are no longer recorded with Playwright's video recorder (1x, lossy VP8): the script
+  takes 2x JPEG screenshots (quality 95) back to back, about 18 per second, stamps each one, and
+  ffmpeg rebuilds the clip from their real timings. Chromium's screencast and CDP's
+  `captureScreenshot` were tried and deliver 1x frames whatever the device scale.
+- The README shows animated WebP (full color, up to 1600 px wide) instead of GIF, whose 256 colors
+  banded the gradients and dithered the text; the download page keeps MP4/WebM for the hero.
+- Reduced motion now disables transitions (`transition: none`) instead of shortening them to
+  0.01 ms: on every property, such a transition still made layout reads return old sizes (the
+  calendar framed the day against its previous height, in the captures and for users who reduce
+  motion).
+- The day view keeps framing the sessions as they load or the zoom changes until the user scrolls
+  it; afterwards a zoom change keeps the middle of the view (ADR-061).
+

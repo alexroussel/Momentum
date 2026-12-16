@@ -15,7 +15,7 @@ A local-first focus timer for Windows, macOS and Linux — native on x64 and ARM
 [![Platforms](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-2b2b2f)](#on-every-desktop)
 [![License: MIT](https://img.shields.io/badge/license-MIT-E5484D.svg)](LICENSE)
 
-<img src="docs/assets/hero.gif" width="900" alt="Typing the intention “Write the launch post”, turning the dial to 45 minutes and starting the session: the dial fills with the category color and counts down." />
+<img src="docs/assets/hero.webp" width="900" alt="Typing the intention “Write the launch post”, turning the dial to 45 minutes and starting the session: the dial fills with the category color and counts down." />
 
 ### Download
 
@@ -42,7 +42,7 @@ then suggests a break. Everything stays on your computer: no account, no cloud, 
 <table>
 <tr>
 <td width="50%">
-<img src="docs/assets/dial.gif" alt="Turning the dial with the arrow keys: up to a 45-minute focus session in the category color, then down past zero into a 10-minute break in a calmer color." />
+<img src="docs/assets/dial.webp" alt="Turning the dial with the arrow keys: up to a 45-minute focus session in the category color, then down past zero into a 10-minute break in a calmer color." />
 <b>A dial, not a form.</b> Drag, scroll or type a duration (<code>45</code>, <code>1h30</code>, <code>-10</code> for a break).
 The dial and the window take the color of the category.
 </td>
@@ -54,7 +54,7 @@ Todoist, Linear, GitHub, a Markdown file or Things.
 </tr>
 <tr>
 <td>
-<img src="docs/assets/overtime.gif" alt="The last seconds of a 25-minute session: the countdown reaches zero, the timer panel takes the category color and starts counting overtime, with a Start break button." />
+<img src="docs/assets/overtime.webp" alt="The last seconds of a 25-minute session: the countdown reaches zero, the timer panel takes the category color and starts counting overtime, with a Start break button." />
 <b>Overtime, not an alarm.</b> When the planned time is up the timer keeps counting, so you can finish the thought.
 </td>
 <td>
@@ -76,7 +76,7 @@ five-minute emergency exit.
 </tr>
 <tr>
 <td>
-<img src="docs/assets/mini.gif" alt="The mini player: the intention, the time left and a progress ring; pausing and resuming from its buttons." />
+<img src="docs/assets/mini.webp" alt="The mini player: the intention, the time left and a progress ring; pausing and resuming from its buttons." />
 <b>Always within reach.</b> A floating mini player, a menu bar / tray timer and global shortcuts.
 </td>
 <td>

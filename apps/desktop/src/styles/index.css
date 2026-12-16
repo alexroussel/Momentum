@@ -106,7 +106,9 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    /* No transitions at all: a 0.01 ms one on every property still delays layout reads (the
+       calendar measured its old height when framing the day). */
+    transition: none !important;
   }
 }
 

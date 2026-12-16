@@ -71,8 +71,9 @@ export function Timeline({ now, live }: Props) {
   const first = spans.length ? Math.min(...spans.map((s) => s.start)) : null;
   const last = spans.length ? Math.max(...spans.map((s) => s.end)) : null;
 
-  // A new day brings its sessions into view; a new zoom on the same day keeps the middle of the
-  // view where it was.
+  // The view frames the day's sessions (see below) until the user scrolls it themself; after
+  // that, a new zoom keeps the middle of the view where it was.
+  const touched = useRef(false);
   const framed = useRef<{ day: number; hourPx: number } | null>(null);
   useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -81,8 +82,9 @@ export function Timeline({ now, live }: Props) {
     const height = el.clientHeight;
     const prev = framed.current;
     framed.current = { day, hourPx };
-    if (prev?.day === day) {
-      if (prev.hourPx !== hourPx) {
+    if (prev?.day !== day) touched.current = false;
+    if (touched.current) {
+      if (prev && prev.hourPx !== hourPx) {
         const middle = (el.scrollTop + height / 2) / prev.hourPx;
         el.scrollTop = middle * hourPx - height / 2;
       }
@@ -92,14 +94,21 @@ export function Timeline({ now, live }: Props) {
     if (first !== null && last !== null) {
       const top = y(first - ZOOM_MARGIN);
       const span = y(last + ZOOM_MARGIN) - top;
-      // Center the sessions when they fit, otherwise start at the first one.
-      el.scrollTop = Math.max(0, span <= height ? top - (height - span) / 2 : top);
+      // Center the sessions when they fit; otherwise today shows the current time, another day
+      // starts at its first session.
+      el.scrollTop = Math.max(
+        0,
+        span <= height ? top - (height - span) / 2 : isToday ? y(now) - height * 0.6 : top,
+      );
     } else {
       el.scrollTop = Math.max(0, isToday ? y(now) - height * 0.6 : y(day + 8 * HOUR));
     }
-    // Framing depends on the day and the zoom only, not on every refresh.
+    // Framing follows the day, the zoom and the sessions arriving, not every refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day, hourPx, viewport > 0]);
+  }, [day, hourPx, viewport > 0, spans.length]);
+  const onUserScroll = () => {
+    touched.current = true;
+  };
 
   const onDoubleClick = (e: React.MouseEvent) => {
     const grid = gridRef.current;
@@ -138,6 +147,10 @@ export function Timeline({ now, live }: Props) {
       <div
         ref={scrollRef}
         className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2"
+        onWheel={onUserScroll}
+        onTouchMove={onUserScroll}
+        onPointerDown={onUserScroll}
+        onKeyDown={onUserScroll}
       >
         <div
           ref={gridRef}

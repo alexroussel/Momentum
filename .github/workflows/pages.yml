@@ -46,7 +46,7 @@ jobs:
           version="${version#v}"
           mkdir -p _site/assets
           sed "s/{{VERSION}}/${version}/g" site/index.html > _site/index.html
-          cp docs/assets/*.png docs/assets/*.gif docs/assets/hero.mp4 docs/assets/hero.webm _site/assets/
+          cp docs/assets/*.png docs/assets/*.webp docs/assets/hero.mp4 docs/assets/hero.webm _site/assets/
           cp assets/icon/momentum.svg _site/assets/icon.svg
           if grep -q '{{' _site/index.html; then echo "Unreplaced placeholder" >&2; exit 1; fi
           ls -la _site _site/assets

@@ -53,6 +53,10 @@
 - Search in Settings, breathing switch, tray icon like the app icon, calendar zoom and spacing pass,
   calendar toggle fix. All 6 targets built in one draft; published on 2026-12-16 as the latest
   release; `latest.json` (1.0.1, 17 platform keys) and the stable download links resolve (HTTP 200).
+- The Pages deploy triggered by the release was refused (a tag may not deploy to `github-pages`);
+  `pages.yml` now re-dispatches itself on main for releases. CI actions moved to their Node 24
+  versions (upload-artifact v6, download-artifact v7, pnpm/action-setup v5, deploy-pages v5,
+  upload-pages-artifact v5).
 
 ### Release v1.0.0 (run 46930034953)
 - Draft release with installers for the 6 targets (macOS universal, Windows x64/ARM64, Linux x64/ARM64),

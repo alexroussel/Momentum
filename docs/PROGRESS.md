@@ -49,6 +49,11 @@
 - Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows
   x64/ARM64, Linux x64/ARM64), so the updater plugin (native-tls) compiles everywhere.
 
+### Release v1.0.1 (run 49726528761)
+- Search in Settings, breathing switch, tray icon like the app icon, calendar zoom and spacing pass,
+  calendar toggle fix. All 6 targets built in one draft; published on 2026-12-16 as the latest
+  release; `latest.json` (1.0.1, 17 platform keys) and the stable download links resolve (HTTP 200).
+
 ### Release v1.0.0 (run 46930034953)
 - Draft release with installers for the 6 targets (macOS universal, Windows x64/ARM64, Linux x64/ARM64),
   their version-less copies, updater signatures and a `latest.json` covering every platform. A first run
@@ -88,7 +93,8 @@
   day dot, add button, sound toggle on the right, thin scrollbars) (ADR-061).
 
 ### Not yet verified
-- An actual update from one signed release to the next (needs two published releases).
+- An actual update from one signed release to the next: 1.0.0 → 1.0.1 is now possible, not yet observed
+  on a real install.
 - Screen readers (Narrator, VoiceOver, Orca) on the real app; 60 fps of the dial measured with a profiler.
 
 ## Phase 7 — Integrations (done)

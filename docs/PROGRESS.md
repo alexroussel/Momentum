@@ -83,6 +83,9 @@
   icon looks like the app icon on Windows and Linux, its dial showing the time left (ADR-060).
 - A search field in Settings (Ctrl+F): results by setting, opening the section on the matching
   setting, highlighted (ADR-060).
+- Calendar zoom adapts to the day: short sessions keep their title readable and the first to the
+  last session fit the view when possible; durations aligned with titles; spacing pass (now tag,
+  day dot, add button, sound toggle on the right, thin scrollbars) (ADR-061).
 
 ### Not yet verified
 - An actual update from one signed release to the next (needs two published releases).

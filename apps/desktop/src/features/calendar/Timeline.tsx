@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NotebookPen } from "lucide-react";
 import { addDays, HOUR, MINUTE, snapTo } from "@/lib/date";
@@ -6,11 +6,10 @@ import { formatMinutes, formatTimeOfDay } from "@/lib/time";
 import { ipc, type ExternalEvent, type StoredSession } from "@/lib/ipc";
 import { useCalendarStore } from "@/stores/calendar";
 import { categoryById, useTimerStore } from "@/stores/timer";
-import { layoutDay, type Placed, type Span } from "./dayModel";
+import { hourHeight, layoutDay, ZOOM_MARGIN, type Placed, type Span } from "./dayModel";
 
-/** Pixel height of one hour (DESIGN §1.4, comfortable density). */
-export const HOUR_PX = 48;
-const GUTTER = 56;
+/** Width of the hour labels; fits the "now" tag in 12 h format ("12:07 PM"). */
+const GUTTER = 68;
 const SNAP = 15 * MINUTE;
 const DRAG_THRESHOLD = 4;
 
@@ -51,27 +50,62 @@ export function Timeline({ now, live }: Props) {
   }
   const placed = layoutDay(items, day, dayEnd);
 
-  // Bring the interesting part of the day into view when the day changes.
-  useLayoutEffect(() => {
+  // The zoom follows the day's sessions: the shortest stays readable and, when it can, the
+  // first to the last fit the view (ADR-061).
+  const [viewport, setViewport] = useState(0);
+  useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const first = sessions.find((s) => s.endedAt > day && s.startedAt < dayEnd);
-    const visibleHours = el.clientHeight / HOUR_PX;
-    const focusHour = isToday
-      ? (now - day) / HOUR - visibleHours * 0.6
-      : first
-        ? (Math.max(first.startedAt, day) - day) / HOUR - 0.5
-        : 8;
-    el.scrollTop = Math.max(0, focusHour * HOUR_PX);
-    // Only when the day changes, not on every refresh.
+    const ro = new ResizeObserver(() => setViewport(el.clientHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const spans = placed
+    .filter((p) => !p.item.external)
+    .map((p) => ({
+      id: p.item.id,
+      start: day + p.top * HOUR,
+      end: day + (p.top + p.height) * HOUR,
+    }));
+  const hourPx = hourHeight(spans, viewport);
+  const first = spans.length ? Math.min(...spans.map((s) => s.start)) : null;
+  const last = spans.length ? Math.max(...spans.map((s) => s.end)) : null;
+
+  // A new day brings its sessions into view; a new zoom on the same day keeps the middle of the
+  // view where it was.
+  const framed = useRef<{ day: number; hourPx: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    // Wait for the view's height: the zoom depends on it.
+    if (!el || viewport === 0) return;
+    const height = el.clientHeight;
+    const prev = framed.current;
+    framed.current = { day, hourPx };
+    if (prev?.day === day) {
+      if (prev.hourPx !== hourPx) {
+        const middle = (el.scrollTop + height / 2) / prev.hourPx;
+        el.scrollTop = middle * hourPx - height / 2;
+      }
+      return;
+    }
+    const y = (t: number) => ((t - day) / HOUR) * hourPx;
+    if (first !== null && last !== null) {
+      const top = y(first - ZOOM_MARGIN);
+      const span = y(last + ZOOM_MARGIN) - top;
+      // Center the sessions when they fit, otherwise start at the first one.
+      el.scrollTop = Math.max(0, span <= height ? top - (height - span) / 2 : top);
+    } else {
+      el.scrollTop = Math.max(0, isToday ? y(now) - height * 0.6 : y(day + 8 * HOUR));
+    }
+    // Framing depends on the day and the zoom only, not on every refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day]);
+  }, [day, hourPx, viewport > 0]);
 
   const onDoubleClick = (e: React.MouseEvent) => {
     const grid = gridRef.current;
     if (!grid || e.target !== e.currentTarget) return;
     const y = e.clientY - grid.getBoundingClientRect().top;
-    const start = Math.floor((day + (y / HOUR_PX) * HOUR - day) / SNAP) * SNAP + day;
+    const start = Math.floor(((y / hourPx) * HOUR) / SNAP) * SNAP + day;
     const end = Math.min(start + 25 * MINUTE, now);
     if (end - start < 5 * MINUTE) return;
     openSheet({ mode: "add", startedAt: start, endedAt: end });
@@ -108,7 +142,7 @@ export function Timeline({ now, live }: Props) {
         <div
           ref={gridRef}
           className="relative"
-          style={{ height: 24 * HOUR_PX + 12 }}
+          style={{ height: 24 * hourPx + 12 }}
           onDoubleClick={onDoubleClick}
           aria-label={t("calendar.timeline")}
           role="group"
@@ -117,7 +151,7 @@ export function Timeline({ now, live }: Props) {
             <div
               key={h}
               className="pointer-events-none absolute right-0 left-0"
-              style={{ top: h * HOUR_PX }}
+              style={{ top: h * hourPx }}
             >
               <span
                 className="absolute -translate-y-1/2 font-mono text-[10px] text-3 tabular-nums"
@@ -126,12 +160,23 @@ export function Timeline({ now, live }: Props) {
                 {h === 0 ? "" : hourLabel.format(new Date(day).setHours(h, 0, 0, 0))}
               </span>
               <div className="absolute right-0 border-t border-line/60" style={{ left: GUTTER }} />
+              {hourPx >= 96 && (
+                <div
+                  className="absolute right-0 border-t border-dashed border-line/60"
+                  style={{ left: GUTTER, top: hourPx / 2 }}
+                />
+              )}
             </div>
           ))}
 
           {placed.map((p) =>
             p.item.live ? (
-              <LiveBlock key={p.item.id} placed={p as Placed<Item>} span={p.item.live} />
+              <LiveBlock
+                key={p.item.id}
+                placed={p as Placed<Item>}
+                span={p.item.live}
+                hourPx={hourPx}
+              />
             ) : p.item.external ? (
               <ExternalBlock
                 key={p.item.id}
@@ -140,6 +185,7 @@ export function Timeline({ now, live }: Props) {
                 day={day}
                 dayEnd={dayEnd}
                 now={now}
+                hourPx={hourPx}
               />
             ) : (
               <SessionBlock
@@ -150,13 +196,14 @@ export function Timeline({ now, live }: Props) {
                 dayEnd={dayEnd}
                 now={now}
                 selected={sheet?.mode === "edit" && sheet.id === p.item.id}
+                hourPx={hourPx}
               />
             ),
           )}
 
           {isToday && (
             <NowLine
-              top={((now - day) / HOUR) * HOUR_PX}
+              top={((now - day) / HOUR) * hourPx}
               label={formatTimeOfDay(now, i18n.language)}
             />
           )}
@@ -176,12 +223,14 @@ function ExternalBlock({
   day,
   dayEnd,
   now,
+  hourPx,
 }: {
   placed: Placed<Item>;
   event: ExternalEvent;
   day: number;
   dayEnd: number;
   now: number;
+  hourPx: number;
 }) {
   const { t, i18n } = useTranslation();
   const idle = useTimerStore((s) => s.snapshot?.phase === "idle");
@@ -196,7 +245,7 @@ function ExternalBlock({
   const minutes = Math.min(240, Math.round((end - Math.max(now, start)) / MINUTE));
   const canStart = idle && minutes >= 1;
   return (
-    <div className="absolute z-[5]" style={blockBox(placed, top, height)}>
+    <div className="absolute z-[5]" style={blockBox(placed, top, height, hourPx)}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -249,11 +298,16 @@ function ExternalBlock({
   );
 }
 
-function blockBox(p: Placed<Item>, top: number, height: number): React.CSSProperties {
+function blockBox(
+  p: Placed<Item>,
+  top: number,
+  height: number,
+  hourPx: number,
+): React.CSSProperties {
   const width = `calc((100% - ${GUTTER + 4}px) / ${p.cols})`;
   return {
-    top: top * HOUR_PX,
-    height: Math.max(height * HOUR_PX - 1, 4),
+    top: top * hourPx,
+    height: Math.max(height * hourPx - 1, 4),
     left: `calc(${GUTTER + 4}px + ${width} * ${p.col})`,
     width: `calc(${width} - 4px)`,
   };
@@ -277,7 +331,15 @@ function NowLine({ top, label }: { top: number; label: string }) {
   );
 }
 
-function LiveBlock({ placed, span }: { placed: Placed<Item>; span: LiveSpan }) {
+function LiveBlock({
+  placed,
+  span,
+  hourPx,
+}: {
+  placed: Placed<Item>;
+  span: LiveSpan;
+  hourPx: number;
+}) {
   const { t } = useTranslation();
   const categories = useTimerStore((s) => s.categories);
   const color =
@@ -292,7 +354,7 @@ function LiveBlock({ placed, span }: { placed: Placed<Item>; span: LiveSpan }) {
     <div
       className="hatch-live absolute z-10 overflow-hidden rounded-md border px-2 py-1 text-[12px] font-medium text-1"
       style={{
-        ...blockBox(placed, placed.top, placed.height),
+        ...blockBox(placed, placed.top, placed.height, hourPx),
         ["--block" as string]: color,
         borderColor: color,
       }}
@@ -313,9 +375,10 @@ interface SessionBlockProps {
   dayEnd: number;
   now: number;
   selected: boolean;
+  hourPx: number;
 }
 
-function SessionBlock({ placed, session, day, dayEnd, now, selected }: SessionBlockProps) {
+function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: SessionBlockProps) {
   const { t, i18n } = useTranslation();
   const categories = useTimerStore((s) => s.categories);
   const reschedule = useCalendarStore((s) => s.reschedule);
@@ -341,7 +404,7 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected }: SessionBl
   const end = preview?.end ?? session.endedAt;
   const top = (Math.max(start, day) - day) / HOUR;
   const height = (Math.min(end, dayEnd) - Math.max(start, day)) / HOUR;
-  const px = height * HOUR_PX;
+  const px = height * hourPx;
   const short = px < 34;
   const tiny = px < 15;
   const title = isBreak
@@ -355,7 +418,7 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected }: SessionBl
   type DragState = NonNullable<typeof drag.current>;
   const compute = (d: DragState, dy: number, fine: boolean) => {
     const mode = d.mode;
-    const delta = (dy / HOUR_PX) * HOUR;
+    const delta = (dy / hourPx) * HOUR;
     const step = fine ? MINUTE : SNAP;
     const minLen = fine ? MINUTE : 5 * MINUTE;
     const len = d.end - d.start;
@@ -448,7 +511,7 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected }: SessionBl
         selected ? "ring-2 ring-[color:var(--text-1)]" : ""
       } ${preview ? "z-30 shadow-[var(--shadow-popover)]" : ""} ${abandoned ? "opacity-50" : ""}`}
       style={{
-        ...blockBox(placed, top, height),
+        ...blockBox(placed, top, height, hourPx),
         background: isBreak
           ? `color-mix(in oklch, ${color} 22%, var(--bg-panel))`
           : `color-mix(in oklch, ${color} 85%, transparent)`,
@@ -462,8 +525,8 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected }: SessionBl
           aria-hidden
           className="pointer-events-none absolute right-0 left-0 bg-white/20"
           style={{
-            top: ((p.startedAt - start) / HOUR) * HOUR_PX,
-            height: Math.max(((p.endedAt - p.startedAt) / HOUR) * HOUR_PX, 1),
+            top: ((p.startedAt - start) / HOUR) * hourPx,
+            height: Math.max(((p.endedAt - p.startedAt) / HOUR) * hourPx, 1),
           }}
         />
       ))}
@@ -474,22 +537,27 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected }: SessionBl
         aria-hidden
       />
       {!tiny && (
-        <div
-          className={`relative flex h-full gap-1.5 px-2 ${short ? "items-center" : "flex-col justify-between py-1"}`}
-        >
-          <span
-            className={`min-w-0 shrink-0 text-[12px] font-medium ${short ? "flex-1 truncate leading-none" : px < 52 ? "truncate leading-[16px]" : "line-clamp-2 leading-[16px]"}`}
-          >
-            {title}
-          </span>
-          <span
-            className={`flex shrink-0 items-center gap-1 self-end font-mono text-[10px] tabular-nums ${isBreak ? "text-3" : "text-white/80"}`}
-          >
-            {session.notesMd.trim() && (
-              <NotebookPen size={10} aria-label={t("calendar.hasNotes")} />
-            )}
-            {preview ? range : duration}
-          </span>
+        // Title and duration share the first line's baseline, whatever the block's height.
+        <div className={`relative flex h-full px-2 ${short ? "items-center" : "items-start py-1"}`}>
+          <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
+            <span
+              className={`min-w-0 flex-1 text-[12px] leading-[16px] font-medium ${px < 52 ? "truncate" : "line-clamp-2"}`}
+            >
+              {title}
+            </span>
+            <span
+              className={`shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums ${isBreak ? "text-3" : "text-white/80"}`}
+            >
+              {session.notesMd.trim() && (
+                <NotebookPen
+                  size={10}
+                  className="mr-1 inline-block align-[-1px]"
+                  aria-label={t("calendar.hasNotes")}
+                />
+              )}
+              {preview ? range : duration}
+            </span>
+          </div>
         </div>
       )}
       <div

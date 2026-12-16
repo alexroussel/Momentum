@@ -49,7 +49,7 @@ export function WeekStrip({ now }: { now: number }) {
               aria-selected={selected}
               aria-label={full.format(d)}
               onClick={() => setDay(d)}
-              className={`relative flex h-12 flex-col items-center justify-center rounded-lg border font-mono text-[11px] tracking-wide uppercase transition-colors ${
+              className={`relative flex h-14 flex-col items-center justify-center rounded-lg pb-2 border font-mono text-[11px] tracking-wide uppercase transition-colors ${
                 selected
                   ? "border-line bg-card text-1"
                   : "border-transparent text-3 hover:bg-hover hover:text-2"
@@ -66,7 +66,7 @@ export function WeekStrip({ now }: { now: number }) {
               {hasFocus && (
                 <span
                   aria-hidden
-                  className="absolute bottom-1 size-1 rounded-full bg-[var(--text-3)]"
+                  className="absolute bottom-1.5 size-1 rounded-full bg-[var(--text-3)]"
                 />
               )}
             </button>

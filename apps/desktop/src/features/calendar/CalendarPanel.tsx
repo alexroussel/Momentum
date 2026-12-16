@@ -72,7 +72,7 @@ export function CalendarPanel() {
       <button
         type="button"
         onClick={addManual}
-        className="absolute right-5 bottom-5 z-30 flex size-11 items-center justify-center rounded-full bg-[var(--cat)] text-white shadow-[0_0_24px_var(--cat-glow)] transition-transform hover:-translate-y-px"
+        className="absolute right-[30px] bottom-5 z-30 flex size-11 items-center justify-center rounded-full bg-[var(--cat)] text-white shadow-[0_0_24px_var(--cat-glow)] transition-transform hover:-translate-y-px"
         aria-label={t("calendar.addSession")}
         title={t("calendar.addSession")}
       >

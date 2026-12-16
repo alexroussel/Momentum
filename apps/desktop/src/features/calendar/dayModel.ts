@@ -135,3 +135,29 @@ export function formatHoursMinutes(ms: number): string {
   const m = total % 60;
   return h > 0 ? `${h}H ${String(m).padStart(2, "0")}M` : `${m}M`;
 }
+
+/** Zoom levels of the timeline, in pixels per hour. */
+export const ZOOM_LEVELS = [48, 60, 72, 96, 120, 144, 180, 240] as const;
+/** A block this tall shows one line of text. */
+export const MIN_TEXT_PX = 20;
+/** Shorter spans don't zoom further in (a 1 min abandoned session stays a sliver). */
+const MIN_READABLE_SPAN = 5 * 60_000;
+/** Room kept above the first and below the last session when they fit the view. */
+export const ZOOM_MARGIN = 0.5 * HOUR;
+
+/**
+ * Pixels per hour for a day: zoomed in enough for the shortest span to show its text, and
+ * otherwise as much as lets the first-to-last span (plus margins) fit the view. Snapped to
+ * {@link ZOOM_LEVELS} so the zoom doesn't creep while a session runs.
+ */
+export function hourHeight(spans: Span[], viewportPx: number): number {
+  if (spans.length === 0 || viewportPx <= 0) return ZOOM_LEVELS[0];
+  const shortest = Math.max(MIN_READABLE_SPAN, Math.min(...spans.map((s) => s.end - s.start)));
+  const need = MIN_TEXT_PX / (shortest / HOUR);
+  const first = Math.min(...spans.map((s) => s.start));
+  const last = Math.max(...spans.map((s) => s.end));
+  const fit = viewportPx / ((last - first + 2 * ZOOM_MARGIN) / HOUR);
+  const readable = ZOOM_LEVELS.find((z) => z >= need) ?? ZOOM_LEVELS[7];
+  const fitting = [...ZOOM_LEVELS].reverse().find((z) => z <= fit) ?? ZOOM_LEVELS[0];
+  return Math.max(readable, fitting);
+}

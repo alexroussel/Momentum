@@ -156,3 +156,9 @@
     background: color-mix(in oklch, var(--cat) 14%, transparent);
   }
 }
+
+/* Thin scrollbars without a track: the default Windows ones (15 px, arrows) crowd the panels. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--text-3) 45%, transparent) transparent;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoredSession } from "@/lib/ipc";
-import { dayStats, formatHoursMinutes, layoutDay, liveSpan } from "./dayModel";
+import { dayStats, formatHoursMinutes, layoutDay, liveSpan, hourHeight } from "./dayModel";
 
 const H = 3_600_000;
 const M = 60_000;
@@ -116,4 +116,30 @@ describe("liveSpan", () => {
 it("formats hours and minutes", () => {
   expect(formatHoursMinutes(4 * H + 38 * M)).toBe("4H 38M");
   expect(formatHoursMinutes(5 * M)).toBe("5M");
+});
+
+describe("hourHeight", () => {
+  const MIN = 60_000;
+  const at = (h: number, m = 0) => (h * 60 + m) * MIN;
+  const span = (id: string, start: number, end: number) => ({ id, start, end });
+
+  it("keeps the default zoom for an empty or spread-out day", () => {
+    expect(hourHeight([], 600)).toBe(48);
+    expect(hourHeight([span("a", at(7), at(8)), span("b", at(20), at(21))], 600)).toBe(48);
+  });
+
+  it("zooms in so the shortest session shows its text", () => {
+    // 5 min at 20 px needs 240 px per hour, even if the day then doesn't fit.
+    const day = [span("a", at(7), at(8)), span("b", at(18), at(18, 5))];
+    expect(hourHeight(day, 600)).toBe(240);
+    // 15 min needs 80 px per hour: the 96 level.
+    expect(hourHeight([span("a", at(7), at(8)), span("b", at(18), at(18, 15))], 600)).toBe(96);
+  });
+
+  it("zooms in to fit the first and last sessions of the day", () => {
+    // 9:00–12:00 plus margins is 4 h: 600 px / 4 h = 150 → the 144 level.
+    expect(hourHeight([span("a", at(9), at(10)), span("b", at(11), at(12))], 600)).toBe(144);
+    // A short day never zooms past the last level.
+    expect(hourHeight([span("a", at(9), at(9, 25))], 600)).toBe(240);
+  });
 });

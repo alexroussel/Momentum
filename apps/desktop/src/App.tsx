@@ -206,7 +206,6 @@ function Footer({
     <footer className="flex items-center justify-between gap-4 px-5 pb-4">
       <div className="flex w-48 items-center gap-2">
         <ThemeSwitch value={theme} onChange={onTheme} />
-        <SoundToggle />
       </div>
 
       <nav
@@ -227,8 +226,10 @@ function Footer({
         </ToolbarIcon>
       </nav>
 
-      {/* Keeps the toolbar centered. */}
-      <div className="w-48" aria-hidden="true" />
+      {/* Same width as the left side, so the toolbar stays centered. */}
+      <div className="flex w-48 justify-end">
+        <SoundToggle />
+      </div>
     </footer>
   );
 }

@@ -589,7 +589,9 @@
       "autoStartBreak": "Start the break automatically",
       "autoStartBreakHint": "After the reflection, the break starts without a click.",
       "breathing": "Breathing before focus",
-      "breathingHint": "One cycle = 4 s in, 4 s out. 0 = skip.",
+      "breathingHint": "A short breathing exercise before each focus session.",
+      "breathingCycles": "Length",
+      "breathingCyclesHint": "One cycle = 4 s in, 4 s out.",
       "autoValidate": "Validate the reflection after"
     },
     "sounds": {

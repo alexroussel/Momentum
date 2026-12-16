@@ -34,6 +34,24 @@ describe("core settings sections", () => {
     await waitFor(async () => expect((await ipc.timerConfig()).autoStartBreak).toBe(true));
   });
 
+  it("turns the breathing intro off and back on with its length", async () => {
+    await i18n.changeLanguage("en");
+    const user = userEvent.setup();
+    const view = await openSection("timer");
+    const length = await within(view).findByRole("spinbutton", { name: "Length" });
+    await user.clear(length);
+    await user.type(length, "3{Enter}");
+    await waitFor(async () => expect((await ipc.timerConfig()).breathingCycles).toBe(3));
+
+    const breathing = within(view).getByRole("switch", { name: "Breathing before focus" });
+    await user.click(breathing);
+    await waitFor(async () => expect((await ipc.timerConfig()).breathingCycles).toBe(0));
+    expect(within(view).queryByRole("spinbutton", { name: "Length" })).not.toBeInTheDocument();
+
+    await user.click(breathing);
+    await waitFor(async () => expect((await ipc.timerConfig()).breathingCycles).toBe(3));
+  });
+
   it("saves the profile name and daily goal", async () => {
     const user = userEvent.setup();
     const view = await openSection("profile");

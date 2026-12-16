@@ -736,7 +736,7 @@ export function ScriptsAndWebhooks() {
                     void run(() => ipc.setAutomationSettings({ ...settings, timeoutSec: v }));
                   }
                 }}
-                className={`${input} w-20 text-right`}
+                className={`${input} w-20`}
               />
               s
             </span>
@@ -967,7 +967,7 @@ export function WindowTrackerSection() {
                   void run(() => ipc.setTrackerSettings({ ...tracker, cooldownMin: v }));
                 }
               }}
-              className={`${input} w-20 text-right`}
+              className={`${input} w-20`}
             />
             min
           </span>
@@ -1092,7 +1092,7 @@ export function AmbientSection() {
               defaultValue={ambient.crossfadeSec ?? 3}
               aria-label={t("settings.ambient.crossfade")}
               onBlur={(e) => save({ ...ambient, crossfadeSec: Number(e.target.value) })}
-              className={`${input} w-20 text-right`}
+              className={`${input} w-20`}
             />
             s
           </span>

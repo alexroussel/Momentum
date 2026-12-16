@@ -589,7 +589,9 @@
       "autoStartBreak": "Lancer la pause automatiquement",
       "autoStartBreakHint": "Après le bilan, la pause démarre sans clic.",
       "breathing": "Respiration avant la session",
-      "breathingHint": "Un cycle = 4 s d'inspiration, 4 s d'expiration. 0 = sans.",
+      "breathingHint": "Un court exercice de respiration avant chaque session.",
+      "breathingCycles": "Durée",
+      "breathingCyclesHint": "Un cycle = 4 s d'inspiration, 4 s d'expiration.",
       "autoValidate": "Valider le bilan après"
     },
     "sounds": {

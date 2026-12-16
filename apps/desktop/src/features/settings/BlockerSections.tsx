@@ -207,7 +207,7 @@ export function SiteBlockerSection() {
               const v = Number.parseInt(e.target.value, 10);
               if (Number.isFinite(v)) update({ emergencyMinutes: Math.min(30, Math.max(1, v)) });
             }}
-            className="h-8 w-20 rounded-lg border border-line bg-inset px-2.5 text-right font-mono text-xs text-1 disabled:opacity-40"
+            className="h-8 w-20 rounded-lg border border-line bg-inset px-2.5 text-left font-mono text-xs text-1 disabled:opacity-40"
           />
         </Row>
       </Rows>

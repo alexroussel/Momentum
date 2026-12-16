@@ -518,3 +518,16 @@ Format: context → options → decision → consequences. All ADRs below were a
   the environment.
 - Runners are on UTC; the script moves the runner's clock to mid-afternoon so the day calendar has
   sessions. Each OS keeps its own window chrome and theme defaults; only the stage is shared.
+
+## ADR-060 — Tray icon in the app icon's style; small UI changes after 1.0.0
+- On Windows and Linux the tray shows the app icon (the taskbar one) while no session runs, and
+  during a session the same tile whose dial sector shows the time left in the category color
+  (dimmed when paused, full in overtime). It supersedes the bare ring of ADR-038 there; the macOS
+  menu bar keeps the ring, as menu bar icons are glyphs rather than app tiles.
+- Text and number fields are left-aligned everywhere, the intention and duration fields included.
+- The language is chosen in Settings › Language only; the timer footer keeps theme, sounds and the
+  toolbar.
+- The breathing intro has an on/off switch in Settings › Timer; its length (cycles) shows while it is
+  on, and turning it back on restores the last length. Off is stored as 0 cycles, as before.
+- The calendar toggle shows "panel open" while the calendar is visible and "panel closed" while it
+  is hidden.

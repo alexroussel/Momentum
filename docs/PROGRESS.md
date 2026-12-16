@@ -78,6 +78,9 @@
 - Hiding the calendar shrank the window below the width where its toggle was shown, so the
   calendar could not be brought back (except with Ctrl+\\). The toggle is now always shown and
   reopens the calendar, widening the window, whenever the calendar is not on screen.
+- Left-aligned text and number fields; calendar toggle icons swapped; the language picker left the
+  timer footer (Settings › Language only); a breathing on/off switch in Settings › Timer; the tray
+  icon looks like the app icon on Windows and Linux, its dial showing the time left (ADR-060).
 
 ### Not yet verified
 - An actual update from one signed release to the next (needs two published releases).

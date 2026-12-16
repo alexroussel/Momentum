@@ -14,7 +14,7 @@ describe("resolveLanguage", () => {
 });
 
 describe("App shell", () => {
-  it("renders the prompt and switches theme and language", async () => {
+  it("renders the prompt, switches theme and follows the language", async () => {
     await i18n.changeLanguage("en");
     render(<App />);
     expect(await screen.findByText("What are you focusing on?")).toBeInTheDocument();
@@ -23,7 +23,9 @@ describe("App shell", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Light" }));
     expect(document.documentElement.dataset.theme).toBe("light");
 
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Language" }), "fr");
+    // The language is only chosen in Settings.
+    expect(screen.queryByRole("combobox", { name: "Language" })).not.toBeInTheDocument();
+    await useAppStore.getState().setLanguage("fr");
     expect(await screen.findByText("Sur quoi te concentres-tu ?")).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("fr");
   });

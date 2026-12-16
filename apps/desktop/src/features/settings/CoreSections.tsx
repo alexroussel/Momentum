@@ -93,6 +93,43 @@ export function ProfileSection() {
   );
 }
 
+/** The breathing intro before focus: a switch, then its length while on (0 cycles = off). */
+function BreathingRows({
+  cycles,
+  onChange,
+}: {
+  cycles: number;
+  onChange: (cycles: number) => void;
+}) {
+  const { t } = useTranslation();
+  // Turning it back on restores the last length.
+  const [last, setLast] = useState(cycles || 1);
+  return (
+    <>
+      <Toggle
+        label={t("settings.timer.breathing")}
+        hint={t("settings.timer.breathingHint")}
+        checked={cycles > 0}
+        onChange={(on) => onChange(on ? last : 0)}
+      />
+      {cycles > 0 && (
+        <NumberRow
+          label={t("settings.timer.breathingCycles")}
+          hint={t("settings.timer.breathingCyclesHint")}
+          value={cycles}
+          min={1}
+          max={10}
+          unit={t("settings.units.cycles")}
+          onCommit={(v) => {
+            setLast(v);
+            onChange(v);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 export function TimerSection() {
   const { t } = useTranslation();
   const { config, update } = useTimerConfig();
@@ -141,14 +178,9 @@ export function TimerSection() {
           checked={config.autoStartBreak}
           onChange={(v) => void update({ autoStartBreak: v })}
         />
-        <NumberRow
-          label={t("settings.timer.breathing")}
-          hint={t("settings.timer.breathingHint")}
-          value={config.breathingCycles}
-          min={0}
-          max={10}
-          unit={t("settings.units.cycles")}
-          onCommit={(v) => void update({ breathingCycles: v })}
+        <BreathingRows
+          cycles={config.breathingCycles}
+          onChange={(breathingCycles) => void update({ breathingCycles })}
         />
         <NumberRow
           label={t("settings.timer.autoValidate")}

@@ -125,7 +125,7 @@ export function IdleView({
             }}
             aria-label={t("timer.typeDuration")}
             placeholder="1h30"
-            className="h-[60px] w-48 rounded-[var(--radius-input)] border border-line bg-card text-center font-mono text-[40px] text-1 outline-none select-text"
+            className="h-[60px] w-48 rounded-[var(--radius-input)] border border-line bg-card px-4 text-left font-mono text-[40px] text-1 outline-none select-text"
           />
         ) : (
           <button

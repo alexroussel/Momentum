@@ -25,11 +25,10 @@ import { useJournalStore } from "@/stores/journal";
 import { useSettingsStore } from "@/stores/settings";
 import { useTimerStore } from "@/stores/timer";
 import { inTauri, ipc, type NavTarget, type SoundSettings } from "@/lib/ipc";
-import { SUPPORTED_LANGUAGES } from "@/i18n";
 
 export function App() {
   const { t, i18n } = useTranslation();
-  const { info, prefs, ready, load, setTheme, setLanguage, setCalendarCollapsed } = useAppStore();
+  const { info, prefs, ready, load, setTheme, setCalendarCollapsed } = useAppStore();
   const timerReady = useTimerStore((s) => s.ready);
   const onboarding = ready && timerReady && !prefs.onboarded;
   const journalOpen = useJournalStore((s) => s.open);
@@ -111,18 +110,13 @@ export function App() {
               aria-expanded={calendarShown}
             >
               {calendarShown ? (
-                <PanelRightClose size={16} strokeWidth={1.5} />
-              ) : (
                 <PanelRightOpen size={16} strokeWidth={1.5} />
+              ) : (
+                <PanelRightClose size={16} strokeWidth={1.5} />
               )}
             </button>
             <TimerPanel />
-            <Footer
-              theme={prefs.theme}
-              language={prefs.language ?? null}
-              onTheme={(v) => void setTheme(v)}
-              onLanguage={(v) => void setLanguage(v)}
-            />
+            <Footer theme={prefs.theme} onTheme={(v) => void setTheme(v)} />
           </div>
           {!collapsed && (
             <div className="hidden min-w-0 flex-1 pb-4 min-[820px]:flex">
@@ -199,16 +193,13 @@ async function resizeForCalendar(collapsed: boolean) {
   }
 }
 
+/** The timer footer: theme, sounds and the toolbar (the language is chosen in Settings › Language). */
 function Footer({
   theme,
-  language,
   onTheme,
-  onLanguage,
 }: {
   theme: ThemePreference;
-  language: string | null;
   onTheme: (v: ThemePreference) => void;
-  onLanguage: (v: string | null) => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -236,21 +227,8 @@ function Footer({
         </ToolbarIcon>
       </nav>
 
-      <div className="flex w-48 justify-end">
-        <select
-          aria-label={t("language.label")}
-          className="h-8 rounded-full border border-line bg-card px-3 text-xs text-2"
-          value={language ?? ""}
-          onChange={(e) => onLanguage(e.target.value || null)}
-        >
-          <option value="">{t("language.system")}</option>
-          {SUPPORTED_LANGUAGES.map((l) => (
-            <option key={l} value={l}>
-              {t(`language.names.${l}`)}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* Keeps the toolbar centered. */}
+      <div className="w-48" aria-hidden="true" />
     </footer>
   );
 }

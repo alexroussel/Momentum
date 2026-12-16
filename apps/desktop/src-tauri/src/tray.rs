@@ -1,5 +1,6 @@
-//! Tray / menu bar presence (DESIGN §4.7): an icon drawn at runtime (a ring that empties in the
-//! category color), a tooltip, the remaining time as menu bar text on macOS (option), and a menu
+//! Tray / menu bar presence (DESIGN §4.7): an icon drawn at runtime (on Windows and Linux the app
+//! icon, whose dial sector shows the time left in the category color; on macOS a ring that empties,
+//! as menu bar icons are not app tiles), a tooltip, the remaining time as menu bar text on macOS (option), and a menu
 //! that drives the timer without opening the window.
 
 use crate::control;
@@ -15,7 +16,13 @@ use tauri::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 
+#[cfg(target_os = "macos")]
 const ICON_SIZE: u32 = 32;
+#[cfg(not(target_os = "macos"))]
+const ICON_SIZE: u32 = 64;
+/// The app icon, as in the taskbar: the tray shows it while no session runs.
+#[cfg(not(target_os = "macos"))]
+const APP_ICON: &[u8] = include_bytes!("../icons/64x64.png");
 const IDLE_COLOR: [u8; 3] = [0xE5, 0x48, 0x4D];
 const BREAK_COLOR: [u8; 3] = [0x5B, 0xA4, 0xCF];
 
@@ -63,6 +70,7 @@ struct IconKey {
 
 /// Renders the tray icon as RGBA: a track ring, the remaining arc (clockwise from 12 o'clock) in
 /// `color`, and a center mark (dot when running/overtime, two bars when paused). 4×4 supersampled.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn render_icon(size: u32, remaining: f32, color: [u8; 3], style: IconStyle) -> Vec<u8> {
     let s = size as f32;
     let c = s / 2.0;
@@ -129,6 +137,117 @@ pub fn render_icon(size: u32, remaining: f32, color: [u8; 3], style: IconStyle) 
         }
     }
     px
+}
+
+/// Renders the tray icon in the app icon's style (graphite tile, dark dial, tick marks): the
+/// sector left in `color` sweeping clockwise from 12 o'clock, its hand and the center pin. Paused
+/// dims the sector; overtime fills the dial. 4×4 supersampled, RGBA.
+#[cfg_attr(target_os = "macos", allow(dead_code))]
+pub fn render_tile_icon(size: u32, remaining: f32, color: [u8; 3], style: IconStyle) -> Vec<u8> {
+    let s = size as f32;
+    let k = s / 1024.0; // the app icon is drawn on a 1024 grid
+    let c = s / 2.0;
+    let (half, corner) = (448.0 * k, 200.0 * k);
+    let dial = 300.0 * k;
+    let (tick_in, tick_out, tick_w) = (336.0 * k, 372.0 * k, 7.0 * k.max(1.4 / 7.0));
+    let hand_w = 9.0 * k.max(1.0 / 9.0);
+    let (pin, pin_dot) = (34.0 * k, 14.0 * k);
+    let remaining = if style == IconStyle::Overtime {
+        1.0
+    } else {
+        remaining.clamp(0.0, 1.0)
+    };
+    let dim = if style == IconStyle::Paused { 0.5 } else { 1.0 };
+    let sector = color.map(|ch| f32::from(ch) * dim);
+    let theta = remaining * std::f32::consts::TAU;
+    let hand_end = (theta.sin() * dial, -theta.cos() * dial);
+    let draw_hand = remaining > 0.0 && remaining < 1.0;
+    let mut px = vec![0u8; (size * size * 4) as usize];
+    const N: u32 = 4;
+    for y in 0..size {
+        for x in 0..size {
+            let mut acc = [0f32; 4];
+            for sy in 0..N {
+                for sx in 0..N {
+                    let fx = x as f32 + (sx as f32 + 0.5) / N as f32 - c;
+                    let fy = y as f32 + (sy as f32 + 0.5) / N as f32 - c;
+                    // Rounded tile (signed distance to a rounded square).
+                    let qx = fx.abs() - (half - corner);
+                    let qy = fy.abs() - (half - corner);
+                    let outside = qx.max(0.0).hypot(qy.max(0.0)) + qx.max(qy).min(0.0) - corner;
+                    if outside > 0.0 {
+                        continue;
+                    }
+                    let t = ((fy + half) / (2.0 * half)).clamp(0.0, 1.0);
+                    let mut rgb = [
+                        42.0 + (24.0 - 42.0) * t,
+                        42.0 + (24.0 - 42.0) * t,
+                        45.0 + (26.0 - 45.0) * t,
+                    ];
+                    let d = fx.hypot(fy);
+                    let a = (fx.atan2(-fy) / std::f32::consts::TAU).rem_euclid(1.0);
+                    let on_axis = fx.abs() < tick_w || fy.abs() < tick_w;
+                    if d >= tick_in && d <= tick_out && on_axis {
+                        rgb = [107.0, 107.0, 115.0];
+                    }
+                    if d <= dial {
+                        rgb = if a <= remaining {
+                            sector
+                        } else {
+                            [20.0, 20.0, 22.0]
+                        };
+                        if draw_hand {
+                            // Distance to the hand segment from the center to the sector's edge.
+                            let len2 = hand_end.0 * hand_end.0 + hand_end.1 * hand_end.1;
+                            let u = ((fx * hand_end.0 + fy * hand_end.1) / len2).clamp(0.0, 1.0);
+                            if (fx - u * hand_end.0).hypot(fy - u * hand_end.1) <= hand_w {
+                                rgb = [242.0, 242.0, 243.0];
+                            }
+                        }
+                        if d <= pin {
+                            rgb = if d <= pin_dot {
+                                sector
+                            } else {
+                                [242.0, 242.0, 243.0]
+                            };
+                        }
+                    }
+                    acc[0] += rgb[0];
+                    acc[1] += rgb[1];
+                    acc[2] += rgb[2];
+                    acc[3] += 1.0;
+                }
+            }
+            if acc[3] == 0.0 {
+                continue;
+            }
+            let i = ((y * size + x) * 4) as usize;
+            for ch in 0..3 {
+                px[i + ch] = (acc[ch] / acc[3]).round() as u8;
+            }
+            px[i + 3] = (acc[3] / (N * N) as f32 * 255.0).round() as u8;
+        }
+    }
+    px
+}
+
+/// The tray image for a state: the app icon when idle, else the live dial.
+fn tray_image(remaining: f32, color: [u8; 3], style: IconStyle) -> Image<'static> {
+    #[cfg(not(target_os = "macos"))]
+    {
+        if style == IconStyle::Idle {
+            if let Ok(icon) = Image::from_bytes(APP_ICON) {
+                return icon;
+            }
+        }
+        let rgba = render_tile_icon(ICON_SIZE, remaining, color, style);
+        Image::new_owned(rgba, ICON_SIZE, ICON_SIZE)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let rgba = render_icon(ICON_SIZE, remaining, color, style);
+        Image::new_owned(rgba, ICON_SIZE, ICON_SIZE)
+    }
 }
 
 fn hex_rgb(hex: &str) -> Option<[u8; 3]> {
@@ -388,9 +507,8 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
             &quit,
         ],
     )?;
-    let rgba = render_icon(ICON_SIZE, 1.0, IDLE_COLOR, IconStyle::Idle);
     let icon = TrayIconBuilder::with_id("momentum")
-        .icon(Image::new_owned(rgba, ICON_SIZE, ICON_SIZE))
+        .icon(tray_image(1.0, IDLE_COLOR, IconStyle::Idle))
         .tooltip("Momentum")
         .menu(&menu)
         // macOS opens the menu on click (menu bar convention); elsewhere a click shows the window.
@@ -482,10 +600,9 @@ pub fn update(app: &AppHandle, snap: &TimerSnapshot, force: bool) {
         return;
     };
     if force || last.icon != Some(key) {
-        let rgba = render_icon(ICON_SIZE, v.remaining, v.color, v.style);
         let _ = tray
             .icon
-            .set_icon(Some(Image::new_owned(rgba, ICON_SIZE, ICON_SIZE)));
+            .set_icon(Some(tray_image(v.remaining, v.color, v.style)));
         last.icon = Some(key);
     }
     if force || last.labels != labels {
@@ -561,6 +678,26 @@ mod tests {
         );
         // Corners stay transparent.
         assert_eq!(alpha_at(&px, size, 0, 0), 0);
+    }
+
+    #[test]
+    fn tile_icon_matches_the_app_icon_layout() {
+        let size = 64;
+        let px = render_tile_icon(size, 0.25, [255, 0, 0], IconStyle::Running);
+        let rgb = |x: u32, y: u32| {
+            let i = ((y * size + x) * 4) as usize;
+            [px[i], px[i + 1], px[i + 2], px[i + 3]]
+        };
+        // Transparent margin around the rounded tile, opaque graphite inside it.
+        assert_eq!(rgb(0, 0)[3], 0);
+        assert_eq!(rgb(4, 32)[3], 255);
+        // A quarter left: top-right of the dial is the category color, bottom-left the dark dial.
+        assert_eq!(rgb(40, 20), [255, 0, 0, 255]);
+        let dark = rgb(22, 44);
+        assert!(dark[0] < 40 && dark[3] == 255, "{dark:?}");
+        // App icon PNG decodes for the idle state.
+        #[cfg(not(target_os = "macos"))]
+        assert!(Image::from_bytes(APP_ICON).is_ok());
     }
 
     #[test]

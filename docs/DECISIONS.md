@@ -483,6 +483,8 @@ Format: context → options → decision → consequences. All ADRs below were a
   linked from the README through `releases/latest/download/`. A last release job copies each installer
   under a version-less name (`Momentum-windows-x64-setup.exe`, `Momentum-macos-universal.dmg`,
   `Momentum-linux-x86_64.AppImage`, …) into the same release.
+- The release workflow creates the draft once (`create-release`, notes taken from `CHANGELOG.md`) and
+  passes its id to every tauri-action job; parallel jobs creating it themselves produced one draft each.
 
 ## ADR-057 — README captures from the mocked frontend
 - Captures come from the browser preview (in-memory backend + three months of generated demo sessions,
@@ -491,5 +493,3 @@ Format: context → options → decision → consequences. All ADRs below were a
   calendar and analytics look the same on every run; time then flows normally so animations finish.
 - Window chrome (title bar, tray, menu bar) is not part of the captures; the mini player and the
   extension's blocked page (stubbed `chrome` API) are captured on their own.
-- The release workflow creates the draft once (`create-release`, notes taken from `CHANGELOG.md`) and
-  passes its id to every tauri-action job; parallel jobs creating it themselves produced one draft each.

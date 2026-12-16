@@ -493,6 +493,9 @@ Format: context → options → decision → consequences. All ADRs below were a
   calendar and analytics look the same on every run; time then flows normally so animations finish.
 - Window chrome (title bar, tray, menu bar) is not part of the captures; the mini player and the
   extension's blocked page (stubbed `chrome` API) are captured on their own.
+- Every capture, still or animated, sits on the same stage (`scripts/screenshots/frame.mjs`): the
+  window with 12 px corners and a drop shadow on a soft graphite-and-coral gradient. Animations are
+  framed with ffmpeg (a pre-rendered stage and a rounded alpha mask), so they match the stills.
 
 ## ADR-058 — Static download page on GitHub Pages
 - One hand-written HTML file (`site/index.html`), no framework or build step: the workflow `pages.yml`
@@ -503,3 +506,15 @@ Format: context → options → decision → consequences. All ADRs below were a
   architecture (User-Agent Client Hints when available) only pick the highlighted installer; every link
   points at `releases/latest/download/` (ADR-056), so the page never needs editing for a new version.
 - The hero video stays paused when the OS asks for reduced motion.
+
+## ADR-059 — Captures of the real app on each OS
+- The README shows the real app on macOS, Windows and Linux (DESIGN §11). The Screenshots workflow
+  builds a debug app on each OS and runs `scripts/screenshots/native/run.sh`: the demo history is
+  imported, a session is started with the real CLI, and the window is captured with the OS's own
+  tool (`screencapture -l`, `PrintWindow`, ImageMagick under Xvfb). The CLI's output becomes the
+  terminal capture, so it is never written by hand.
+- The hooks (`MOMENTUM_SHOWCASE_IMPORT`, `MOMENTUM_SHOWCASE_GEOMETRY`, `src-tauri/src/showcase.rs`)
+  exist only in debug builds: a release build has no way to import data or move its window from
+  the environment.
+- Runners are on UTC; the script moves the runner's clock to mid-afternoon so the day calendar has
+  sessions. Each OS keeps its own window chrome and theme defaults; only the stage is shared.

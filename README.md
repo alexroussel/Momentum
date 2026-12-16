@@ -11,6 +11,8 @@ A local-first focus timer for Windows, macOS and Linux — native on x64 and ARM
 [![Latest release](https://img.shields.io/github/v/release/alexroussel/momentum?color=E5484D)](https://github.com/alexroussel/momentum/releases/latest)
 [![CI](https://github.com/alexroussel/momentum/actions/workflows/ci.yml/badge.svg)](https://github.com/alexroussel/momentum/actions/workflows/ci.yml)
 [![Build](https://github.com/alexroussel/momentum/actions/workflows/build.yml/badge.svg)](https://github.com/alexroussel/momentum/actions/workflows/build.yml)
+[![Downloads](https://img.shields.io/github/downloads/alexroussel/momentum/total?color=E5484D)](https://github.com/alexroussel/momentum/releases)
+[![Platforms](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-2b2b2f)](#on-every-desktop)
 [![License: MIT](https://img.shields.io/badge/license-MIT-E5484D.svg)](LICENSE)
 
 <img src="docs/assets/hero.gif" width="900" alt="Typing the intention “Write the launch post”, turning the dial to 45 minutes and starting the session: the dial fills with the category color and counts down." />
@@ -40,7 +42,7 @@ then suggests a break. Everything stays on your computer: no account, no cloud, 
 <table>
 <tr>
 <td width="50%">
-<img src="docs/assets/session-dark.png" alt="A running 45-minute session: the intention as a title, the dial filled in the category color, 27:35 left, and the day's sessions in the calendar on the right." />
+<img src="docs/assets/dial.gif" alt="Turning the dial with the arrow keys: up to a 45-minute focus session in the category color, then down past zero into a 10-minute break in a calmer color." />
 <b>A dial, not a form.</b> Drag, scroll or type a duration (<code>45</code>, <code>1h30</code>, <code>-10</code> for a break).
 The dial and the window take the color of the category.
 </td>
@@ -52,7 +54,7 @@ Todoist, Linear, GitHub, a Markdown file or Things.
 </tr>
 <tr>
 <td>
-<img src="docs/assets/overtime.png" alt="Overtime: the whole timer panel tinted with the category color, +03:41 and a Start break button." />
+<img src="docs/assets/overtime.gif" alt="The last seconds of a 25-minute session: the countdown reaches zero, the timer panel takes the category color and starts counting overtime, with a Start break button." />
 <b>Overtime, not an alarm.</b> When the planned time is up the timer keeps counting, so you can finish the thought.
 </td>
 <td>
@@ -74,7 +76,7 @@ five-minute emergency exit.
 </tr>
 <tr>
 <td>
-<img src="docs/assets/mini.png" alt="The mini player: the intention, 15:48 left, a progress ring, pause and stop buttons." />
+<img src="docs/assets/mini.gif" alt="The mini player: the intention, the time left and a progress ring; pausing and resuming from its buttons." />
 <b>Always within reach.</b> A floating mini player, a menu bar / tray timer and global shortcuts.
 </td>
 <td>
@@ -94,6 +96,13 @@ calendars (Google, Outlook, ICS), Slack status and Do Not Disturb.
 </details>
 
 <details>
+<summary><b>A running session, still</b></summary>
+
+<img src="docs/assets/session-dark.png" alt="A running 45-minute session: the intention as a title, the dial filled in the category color, 27:35 left, and the day's sessions in the calendar on the right." />
+
+</details>
+
+<details>
 <summary><b>First launch</b></summary>
 
 <img src="docs/assets/onboarding.png" alt="Onboarding step 2 of 4: pick two or three categories among suggestions." />
@@ -102,6 +111,23 @@ Four short, skippable screens: your name and daily goal, a few categories, your 
 (25/5, 45/15, 50/10 or your own) and optional notifications, shortcuts and site blocking.
 
 </details>
+
+## On every desktop
+
+The same app, built and captured on each system by CI: here with a session started from the command line.
+
+<table>
+<tr>
+<td width="33%"><img src="docs/assets/os-macos.png" alt="Momentum on macOS: a running session “Write the launch post”, 44:39 left, and the day's sessions in the calendar, in a native macOS window." /></td>
+<td width="33%"><img src="docs/assets/os-windows.png" alt="Momentum on Windows 11: the same running session and day calendar, with Windows caption buttons." /></td>
+<td width="33%"><img src="docs/assets/os-linux.png" alt="Momentum on Linux: the same running session and day calendar." /></td>
+</tr>
+<tr>
+<td align="center">macOS</td>
+<td align="center">Windows 11</td>
+<td align="center">Linux</td>
+</tr>
+</table>
 
 ## Installation
 
@@ -165,6 +191,8 @@ momentum://settings/shortcuts
 momentum start --intent "Write report" --duration 45
 momentum status --json
 ```
+
+<img src="docs/assets/terminal.png" width="760" alt="A terminal: momentum start “Write the launch post” for 45 minutes in Writing, then status, pause, status and resume, each printing the phase, time left, intention, category and sessions today." />
 
 Scripts named after an event (`session_start.sh`, `break_end.ps1`, …) run with `MOMENTUM_*` environment
 variables, and webhooks receive the same data as JSON. See Settings › Automations.

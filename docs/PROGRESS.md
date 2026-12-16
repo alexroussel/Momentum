@@ -63,6 +63,17 @@
   video, features, three promises, per-OS downloads with the visitor's system highlighted, install FAQ.
   Checked in the browser preview (desktop dark, mobile light, no horizontal scroll, no console error).
 
+### Showcase README (DESIGN §11)
+- Every capture is framed on one stage (rounded window, shadow, soft gradient; ADR-057). New animations
+  with GIF, MP4 and WebM: the dial (focus, then down into a break), overtime and the mini player; all
+  GIFs under 3 MB.
+- The real app on macOS, Windows and Linux, captured by the Screenshots workflow from debug builds with
+  a debug-only showcase hook (ADR-059); the terminal capture is the real CLI output from that run.
+- Download and platform badges; descriptive alt text on every image. The download page uses the
+  framed media.
+- The workflow cannot open its pull request until "Allow GitHub Actions to create pull requests" is
+  enabled; it then leaves the pushed branch and a link instead. The first captures were merged by hand.
+
 ### Not yet verified
 - An actual update from one signed release to the next (needs two published releases).
 - Screen readers (Narrator, VoiceOver, Orca) on the real app; 60 fps of the dial measured with a profiler.

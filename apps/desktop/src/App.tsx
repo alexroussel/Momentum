@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import {
@@ -39,11 +39,14 @@ export function App() {
   useEffect(() => setJournalLocale(i18n.language), [i18n.language, setJournalLocale]);
   const initTimer = useTimerStore((s) => s.init);
   const collapsed = prefs.calendarCollapsed;
+  const wide = useWide();
+  // The calendar also hides when the window is too narrow for it: the toggle then shows it again.
+  const calendarShown = !collapsed && wide;
 
   const toggleCalendar = useCallback(() => {
-    const next = !useAppStore.getState().prefs.calendarCollapsed;
-    void setCalendarCollapsed(next);
-    void resizeForCalendar(next);
+    const hide = calendarIsShown();
+    void setCalendarCollapsed(hide);
+    void resizeForCalendar(hide);
   }, [setCalendarCollapsed]);
 
   useEffect(() => {
@@ -102,15 +105,15 @@ export function App() {
             <button
               type="button"
               onClick={toggleCalendar}
-              className="absolute top-0 right-3 z-20 hidden size-8 items-center justify-center rounded-full text-3 transition-colors hover:bg-hover hover:text-1 min-[820px]:flex"
-              aria-label={collapsed ? t("window.showCalendar") : t("window.hideCalendar")}
-              title={`${collapsed ? t("window.showCalendar") : t("window.hideCalendar")} (Ctrl+\\)`}
-              aria-expanded={!collapsed}
+              className="absolute top-0 right-3 z-20 flex size-8 items-center justify-center rounded-full text-3 transition-colors hover:bg-hover hover:text-1"
+              aria-label={calendarShown ? t("window.hideCalendar") : t("window.showCalendar")}
+              title={`${calendarShown ? t("window.hideCalendar") : t("window.showCalendar")} (Ctrl+\\)`}
+              aria-expanded={calendarShown}
             >
-              {collapsed ? (
-                <PanelRightOpen size={16} strokeWidth={1.5} />
-              ) : (
+              {calendarShown ? (
                 <PanelRightClose size={16} strokeWidth={1.5} />
+              ) : (
+                <PanelRightOpen size={16} strokeWidth={1.5} />
               )}
             </button>
             <TimerPanel />
@@ -157,12 +160,29 @@ function navigate(target: NavTarget, toggleCalendar: () => void) {
     case "calendar":
       useJournalStore.getState().setOpen(false);
       useSettingsStore.getState().close();
-      if (useAppStore.getState().prefs.calendarCollapsed) toggleCalendar();
+      if (!calendarIsShown()) toggleCalendar();
       break;
     case "settings":
       openSettings(target.section);
       break;
   }
+}
+
+/** Below this width the calendar does not fit next to the timer and is hidden. */
+const WIDE = "(min-width: 820px)";
+const isWide = () => window.matchMedia?.(WIDE).matches ?? true;
+
+function useWide() {
+  return useSyncExternalStore((onChange) => {
+    const query = window.matchMedia?.(WIDE);
+    query?.addEventListener?.("change", onChange);
+    return () => query?.removeEventListener?.("change", onChange);
+  }, isWide);
+}
+
+/** Whether the calendar is on screen: not collapsed, and the window is wide enough for it. */
+function calendarIsShown() {
+  return !useAppStore.getState().prefs.calendarCollapsed && isWide();
 }
 
 /** Shrinks the window to the timer when the calendar is hidden, grows it back when shown. */

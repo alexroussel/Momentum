@@ -74,6 +74,11 @@
 - The workflow cannot open its pull request until "Allow GitHub Actions to create pull requests" is
   enabled; it then leaves the pushed branch and a link instead. The first captures were merged by hand.
 
+### Fixes after 1.0.0
+- Hiding the calendar shrank the window below the width where its toggle was shown, so the
+  calendar could not be brought back (except with Ctrl+\\). The toggle is now always shown and
+  reopens the calendar, widening the window, whenever the calendar is not on screen.
+
 ### Not yet verified
 - An actual update from one signed release to the next (needs two published releases).
 - Screen readers (Narrator, VoiceOver, Orca) on the real app; 60 fps of the dial measured with a profiler.

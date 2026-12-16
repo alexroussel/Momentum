@@ -148,7 +148,7 @@ export function NumberRow({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-          className="h-8 w-20 rounded-lg border border-line bg-inset px-2.5 text-left font-mono text-xs text-1 tabular-nums select-text"
+          className="h-8 w-20 rounded-lg border border-line bg-inset px-2.5 text-right font-mono text-xs text-1 tabular-nums select-text"
         />
         {unit && <span className="w-10 text-xs text-3">{unit}</span>}
       </div>

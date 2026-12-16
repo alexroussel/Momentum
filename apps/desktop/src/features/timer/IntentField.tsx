@@ -131,7 +131,7 @@ export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function Inten
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         onKeyDown={onKeyDown}
-        className="block w-full resize-none overflow-hidden rounded-[var(--radius-input)] border border-line bg-card px-4 py-3 text-left text-[15px] leading-[22px] text-1 transition-colors outline-none select-text placeholder:text-3 focus:border-[color-mix(in_oklch,var(--cat)_55%,var(--border))]"
+        className="block w-full resize-none overflow-hidden rounded-[var(--radius-input)] border border-line bg-card px-4 py-3 text-center text-[15px] leading-[22px] text-1 transition-colors outline-none select-text placeholder:text-3 focus:border-[color-mix(in_oklch,var(--cat)_55%,var(--border))]"
       />
       {showList && (
         <div

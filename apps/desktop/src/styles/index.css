@@ -133,3 +133,26 @@
     transform: translateY(-6px);
   }
 }
+
+/* Settings search: the setting a result points to flashes once. */
+[data-search-hit] {
+  border-radius: 8px;
+  animation: search-hit 1.6s ease-out;
+}
+@keyframes search-hit {
+  0%,
+  35% {
+    background: color-mix(in oklch, var(--cat) 18%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in oklch, var(--cat) 18%, transparent);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-search-hit] {
+    animation-duration: 0.01s;
+    background: color-mix(in oklch, var(--cat) 14%, transparent);
+  }
+}

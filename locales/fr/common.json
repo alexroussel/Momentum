@@ -299,6 +299,12 @@
   },
   "settings": {
     "title": "Réglages",
+    "search": {
+      "placeholder": "Rechercher un réglage",
+      "clear": "Effacer la recherche",
+      "results": "Résultats de la recherche",
+      "none": "Aucun réglage ne correspond à « {{query}} »."
+    },
     "sections": {
       "general": "Général",
       "shortcuts": "Raccourcis clavier",

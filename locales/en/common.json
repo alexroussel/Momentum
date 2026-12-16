@@ -299,6 +299,12 @@
   },
   "settings": {
     "title": "Settings",
+    "search": {
+      "placeholder": "Search settings",
+      "clear": "Clear the search",
+      "results": "Search results",
+      "none": "No setting matches “{{query}}”."
+    },
     "sections": {
       "general": "General",
       "shortcuts": "Keyboard shortcuts",

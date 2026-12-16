@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
@@ -23,6 +23,8 @@ import {
   Palette,
   Languages,
   Database,
+  Search,
+  X,
 } from "lucide-react";
 import { acceleratorFromEvent, formatAccelerator } from "@/lib/accelerator";
 import { ipc, type SystemSettings } from "@/lib/ipc";
@@ -48,6 +50,7 @@ import {
   UpdatesBlock,
 } from "./CoreSections";
 import { SETTINGS_SECTIONS, useSettingsStore, type SettingsSection } from "@/stores/settings";
+import { normalize, searchSettings, type SettingsHit } from "./search";
 
 const ICONS: Record<SettingsSection, typeof Info> = {
   general: Settings2,
@@ -85,15 +88,32 @@ const SHORTCUT_IDS: ShortcutId[] = [
 
 /** Settings (DESIGN §4.8): one section per deep link `momentum://settings/<slug>`. */
 export function SettingsView() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const section = useSettingsStore((s) => s.section);
   const status = useSettingsStore((s) => s.status);
   const error = useSettingsStore((s) => s.error);
   const close = useSettingsStore((s) => s.close);
   const show = useSettingsStore((s) => s.show);
 
+  const [query, setQuery] = useState("");
+  const hits = useMemo(() => searchSettings(query, i18n.language), [query, i18n.language]);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [target, setTarget] = useState<{ hit: SettingsHit; at: number } | null>(null);
+  const openHit = (hit: SettingsHit) => {
+    show(hit.section);
+    setTarget({ hit, at: Date.now() });
+  };
+  useHighlight(contentRef, target);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+        return;
+      }
       if (e.key !== "Escape" || e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, [role=menu], [role=dialog], [data-recording]")) return;
@@ -126,26 +146,73 @@ export function SettingsView() {
           aria-label={t("settings.title")}
           className="flex w-48 shrink-0 flex-col gap-0.5 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-panel p-1.5"
         >
-          {SETTINGS_SECTIONS.map((s) => {
-            const Icon = ICONS[s];
-            return (
+          <div className="relative mb-1">
+            <Search
+              size={13}
+              className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-3"
+            />
+            <input
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && hits[0]) openHit(hits[0]);
+                if (e.key === "Escape" && query) {
+                  e.preventDefault();
+                  setQuery("");
+                }
+              }}
+              placeholder={t("settings.search.placeholder")}
+              aria-label={t("settings.search.placeholder")}
+              title={`${t("settings.search.placeholder")} (Ctrl+F)`}
+              className="h-8 w-full rounded-lg border border-line bg-inset pr-7 pl-7 text-[13px] text-1 outline-none select-text placeholder:text-3 focus:border-[color-mix(in_oklch,var(--cat)_55%,var(--border))] [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
               <button
-                key={s}
                 type="button"
-                onClick={() => show(s)}
-                aria-current={section === s ? "page" : undefined}
-                className={`flex min-h-8 items-center gap-2 rounded-lg px-2.5 py-1 text-left text-[13px] leading-tight transition-colors ${
-                  section === s ? "bg-hover text-1" : "text-2 hover:bg-hover hover:text-1"
-                }`}
+                onClick={() => {
+                  setQuery("");
+                  searchRef.current?.focus();
+                }}
+                aria-label={t("settings.search.clear")}
+                className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-3 hover:bg-hover hover:text-1"
               >
-                <Icon size={14} strokeWidth={1.5} className="shrink-0" />
-                {t(`settings.sections.${s}`)}
+                <X size={12} />
               </button>
-            );
-          })}
+            )}
+          </div>
+          {query.trim() !== "" && (
+            <SearchResults
+              hits={hits}
+              query={query}
+              current={target?.hit}
+              section={section}
+              onOpen={openHit}
+            />
+          )}
+          {query.trim() === "" &&
+            SETTINGS_SECTIONS.map((s) => {
+              const Icon = ICONS[s];
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => show(s)}
+                  aria-current={section === s ? "page" : undefined}
+                  className={`flex min-h-8 items-center gap-2 rounded-lg px-2.5 py-1 text-left text-[13px] leading-tight transition-colors ${
+                    section === s ? "bg-hover text-1" : "text-2 hover:bg-hover hover:text-1"
+                  }`}
+                >
+                  <Icon size={14} strokeWidth={1.5} className="shrink-0" />
+                  {t(`settings.sections.${s}`)}
+                </button>
+              );
+            })}
         </nav>
         <div
           key={section}
+          ref={contentRef}
           className="min-w-0 flex-1 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-panel p-5"
         >
           <h2 className="pb-4 text-[15px] font-semibold text-1">
@@ -156,6 +223,101 @@ export function SettingsView() {
       </div>
     </section>
   );
+}
+
+function SearchResults({
+  hits,
+  query,
+  current,
+  section,
+  onOpen,
+}: {
+  hits: SettingsHit[];
+  query: string;
+  current?: SettingsHit;
+  section: SettingsSection;
+  onOpen: (hit: SettingsHit) => void;
+}) {
+  const { t } = useTranslation();
+  if (hits.length === 0) {
+    return (
+      <p role="status" className="px-2.5 py-2 text-xs text-3">
+        {t("settings.search.none", { query: query.trim() })}
+      </p>
+    );
+  }
+  return (
+    <ul aria-label={t("settings.search.results")} className="flex flex-col gap-0.5">
+      {hits.map((hit) => {
+        const Icon = ICONS[hit.section];
+        const active =
+          hit.section === section && (current ? current.match === hit.match : !hit.match);
+        return (
+          <li key={`${hit.section}:${hit.match ?? ""}`}>
+            <button
+              type="button"
+              onClick={() => onOpen(hit)}
+              aria-current={active ? "page" : undefined}
+              className={`flex w-full items-start gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] leading-tight transition-colors ${
+                active ? "bg-hover text-1" : "text-2 hover:bg-hover hover:text-1"
+              }`}
+            >
+              <Icon size={14} strokeWidth={1.5} className="mt-px shrink-0" />
+              <span className="min-w-0">
+                <span className="block">{hit.match ?? hit.title}</span>
+                {hit.match && <span className="block pt-0.5 text-[11px] text-3">{hit.title}</span>}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** After a search result opens its section, scrolls to the matching setting and flashes it. */
+function useHighlight(
+  contentRef: React.RefObject<HTMLDivElement | null>,
+  target: { hit: SettingsHit; at: number } | null,
+) {
+  useEffect(() => {
+    const match = target?.hit.match;
+    if (!match) return;
+    const needle = normalize(match);
+    let tries = 0;
+    let flashed: HTMLElement | null = null;
+    // Some sections load their data first: look again for a moment.
+    const timer = window.setInterval(() => {
+      const root = contentRef.current;
+      const has = (text: string | null) => normalize(text ?? "").includes(needle);
+      // Visible text first, then controls named only by their label (sliders, icon buttons).
+      const found = root
+        ? ([...root.querySelectorAll<HTMLElement>("p, span, label, button, h3, td, li")].find(
+            (el) => has(el.textContent) && ![...el.children].some((c) => has(c.textContent)),
+          ) ??
+          [...root.querySelectorAll<HTMLElement>("[aria-label], [title], [placeholder]")].find(
+            (el) =>
+              has(el.getAttribute("aria-label")) ||
+              has(el.getAttribute("title")) ||
+              has(el.getAttribute("placeholder")),
+          ))
+        : undefined;
+      if (found || ++tries > 20) window.clearInterval(timer);
+      if (!found) return;
+      flashed =
+        found.closest<HTMLElement>("[data-setting]") ??
+        (found.matches("p, span, label, button, h3, td, li") ? found : found.parentElement) ??
+        found;
+      flashed.scrollIntoView?.({ block: "center" });
+      flashed.removeAttribute("data-search-hit");
+      void flashed.offsetWidth; // restart the animation
+      flashed.setAttribute("data-search-hit", "");
+    }, 50);
+    return () => {
+      window.clearInterval(timer);
+      flashed?.removeAttribute("data-search-hit");
+    };
+  }, [contentRef, target]);
 }
 
 function Section({ section }: { section: SettingsSection }) {

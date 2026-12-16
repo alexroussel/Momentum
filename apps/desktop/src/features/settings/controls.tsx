@@ -17,7 +17,7 @@ export function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-6 py-3">
+    <div data-setting className="flex items-center justify-between gap-6 py-3">
       <div className="min-w-0">
         <p className="text-[13px] text-1">{label}</p>
         {hint && <p className="pt-0.5 text-xs text-3">{hint}</p>}

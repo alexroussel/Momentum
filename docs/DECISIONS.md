@@ -524,10 +524,13 @@ Format: context → options → decision → consequences. All ADRs below were a
   during a session the same tile whose dial sector shows the time left in the category color
   (dimmed when paused, full in overtime). It supersedes the bare ring of ADR-038 there; the macOS
   menu bar keeps the ring, as menu bar icons are glyphs rather than app tiles.
-- Text and number fields are left-aligned everywhere, the intention and duration fields included.
 - The language is chosen in Settings › Language only; the timer footer keeps theme, sounds and the
   toolbar.
 - The breathing intro has an on/off switch in Settings › Timer; its length (cycles) shows while it is
   on, and turning it back on restores the last length. Off is stored as 0 cycles, as before.
+- Settings search (Ctrl+F in Settings): matches every word, ignoring case and accents, against
+  the section titles and the locale strings of each section (`settings/search.ts` maps sections to
+  locale subtrees, so a new setting is searchable once its strings are in the right subtree). A
+  result opens the section, scrolls to the setting and flashes it.
 - The calendar toggle shows "panel open" while the calendar is visible and "panel closed" while it
   is hidden.

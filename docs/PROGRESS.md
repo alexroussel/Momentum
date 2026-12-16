@@ -49,6 +49,12 @@
 - Lint/test/bindings check green; all 5 build jobs green with smoke test (macOS universal, Windows
   x64/ARM64, Linux x64/ARM64), so the updater plugin (native-tls) compiles everywhere.
 
+### Accessibility audit (after 1.0.1)
+- `pnpm a11y` runs axe-core on 32 views in both themes plus a keyboard focus pass; findings and
+  fixes by priority in `docs/a11y/AUDIT.md` (backlog item in PLAN). Main issues: `ring-2` draws no
+  ring (color named `2`), no focus on the dial, white text on category colors, no `main` landmark
+  and no announcements of timer state changes. Nothing fixed yet.
+
 ### Captures (after 1.0.1)
 - All README and download-page captures regenerated with the new UI; animations recorded from 2x
   frames and published as animated WebP (ADR-062). Reduced motion no longer delays layout reads.

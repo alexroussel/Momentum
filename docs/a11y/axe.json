@@ -1,0 +1,4075 @@
+[
+  {
+    "view": "Timer · idle",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "aria-allowed-attr",
+        "impact": "critical",
+        "help": "Elements must only use supported ARIA attributes",
+        "tags": [
+          "wcag2a",
+          "wcag412"
+        ],
+        "nodes": [
+          {
+            "target": "textarea",
+            "html": "<textarea rows=\"1\" placeholder=\"Intention\" aria-label=\"Intention\" aria-autocomplete=\"list\" aria-expanded=\"true\" aria-controls=\"intent-suggestions\" class=\"block ",
+            "summary": "ARIA attribute is not allowed: aria-expanded=\"true\""
+          }
+        ]
+      },
+      {
+        "id": "aria-input-field-name",
+        "impact": "serious",
+        "help": "ARIA input fields must have an accessible name",
+        "tags": [
+          "wcag2a",
+          "wcag412"
+        ],
+        "nodes": [
+          {
+            "target": "#intent-suggestions",
+            "html": "<div id=\"intent-suggestions\" role=\"listbox\" class=\"absolute top-full right-0 left-0 z-40 mt-1.5 overflow-hidden rounded-[var(--radius-popover)] border border-li",
+            "summary": "aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".bg-hover.text-1.cursor-pointer > .gap-1\\.5.text-\\[12px\\].shrink-0 > .max-w-24.truncate",
+            "html": "<span class=\"max-w-24 truncate\">Admin</span>",
+            "summary": "Element has insufficient color contrast of 4.14 (foreground color: #9c9ca4, background color: #3a3a3f, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary mt-1\">Start session</button>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\]:nth-child(1)",
+            "html": "<span class=\"text-[color:var(--now-line)]\">Thu</span>",
+            "summary": "Element has insufficient color contrast of 3.9 (foreground color: #ff4d4f, background color: #323236, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\].text-\\[14px\\].font-medium",
+            "html": "<span class=\"text-[14px] font-medium text-[color:var(--now-line)]\">26</span>",
+            "summary": "Element has insufficient color contrast of 3.9 (foreground color: #ff4d4f, background color: #323236, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(37) > .px-2.h-full.relative > .items-baseline.gap-1\\.5.min-w-0 > .whitespace-nowrap.shrink-0.leading-\\[16px\\]",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-3\">7m</span>",
+            "summary": "Element has insufficient color contrast of 3.65 (foreground color: #9c9ca4, background color: #3a444b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(38) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">40m</span>",
+            "summary": "Element has insufficient color contrast of 3.64 (foreground color: #f4d9da, background color: #c84247, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(39) > .px-2.h-full.relative > .items-baseline.gap-1\\.5.min-w-0 > .whitespace-nowrap.shrink-0.leading-\\[16px\\]",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-3\">5m</span>",
+            "summary": "Element has insufficient color contrast of 3.65 (foreground color: #9c9ca4, background color: #3a444b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(40) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Expense report</span>",
+            "summary": "Element has insufficient color contrast of 2.75 (foreground color: #ffffff, background color: #d68c0f, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(40) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">15m</span>",
+            "summary": "Element has insufficient color contrast of 2.28 (foreground color: #f7e8cf, background color: #d68c0f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".px-1\\.5",
+            "html": "<span class=\"absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-num",
+            "summary": "Element has insufficient color contrast of 3.26 (foreground color: #ffffff, background color: #ff4d4f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(36)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Read: Designing Data...\" title=\"Read: Designing Data...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(37)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 01:47 PM...\" title=\"Break time · 01:47 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(38)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(40)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Expense report, 02:4...\" title=\"Expense report · 02:...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".h-2",
+            "html": "<div class=\"flex h-2 items-center gap-2\" role=\"img\" aria-label=\"8 of 8 sessions today\" title=\"8 of 8 sessions today\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "h1",
+            "html": "<h1 class=\"text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em]\">What are you focusing on?</h1>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "textarea",
+            "html": "<textarea rows=\"1\" placeholder=\"Intention\" aria-label=\"Intention\" aria-autocomplete=\"list\" aria-expanded=\"true\" aria-controls=\"intent-suggestions\" class=\"block ",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".bg-hover.text-1.cursor-pointer > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Expense report</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".bg-hover.text-1.cursor-pointer > .gap-1\\.5.text-\\[12px\\].shrink-0",
+            "html": "<span class=\"flex shrink-0 items-center gap-1.5 text-[12px] text-3\"><span class=\"size-2 rounded-full\" style=\"background: rgb(245, 158, 11);\"></span><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(2) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Write the migration for v2 schema</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(2) > .gap-1\\.5.text-\\[12px\\].shrink-0",
+            "html": "<span class=\"flex shrink-0 items-center gap-1.5 text-[12px] text-3\"><span class=\"size-2 rounded-full\" style=\"background: rgb(229, 72, 77);\"></span><span class=\"",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(3) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Read: Designing Data-Intensive Apps</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(3) > .gap-1\\.5.text-\\[12px\\].shrink-0",
+            "html": "<span class=\"flex shrink-0 items-center gap-1.5 text-[12px] text-3\"><span class=\"size-2 rounded-full\" style=\"background: rgb(124, 58, 237);\"></span><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(4) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Draft the quarterly report</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "span[title=\"todo.md\"]",
+            "html": "<span class=\"max-w-36 shrink-0 truncate text-[12px] text-3\" title=\"todo.md\">Markdown · todo.md</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(5) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Fix flaky login test</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "span[title=\"octo/repo\"]",
+            "html": "<span class=\"max-w-36 shrink-0 truncate text-[12px] text-3\" title=\"octo/repo\">GitHub · octo/repo</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".pt-1\\.5",
+            "html": "<p class=\"label-mono px-2.5 pt-1.5 pb-1 !text-[10px]\">Tab to accept · Enter to start</p>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".px-3",
+            "html": "<span class=\"rounded-full border border-line bg-card px-3 py-1 font-mono text-[12px] text-2 tabular-nums\">03:10 PM → 03:35 PM</span>",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "help": "All touch targets must be 24px large, or leave sufficient space",
+        "tags": [
+          "wcag22aa",
+          "wcag258"
+        ],
+        "nodes": [
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Target has insufficient size (548.6px by 19px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 5
+      }
+    ],
+    "focus": {
+      "stops": 3,
+      "missing": []
+    }
+  },
+  {
+    "view": "Timer · intention suggestions",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "aria-allowed-attr",
+        "impact": "critical",
+        "help": "Elements must only use supported ARIA attributes",
+        "tags": [
+          "wcag2a",
+          "wcag412"
+        ],
+        "nodes": [
+          {
+            "target": "textarea",
+            "html": "<textarea rows=\"1\" placeholder=\"Intention\" aria-label=\"Intention\" aria-autocomplete=\"list\" aria-expanded=\"true\" aria-controls=\"intent-suggestions\" class=\"block ",
+            "summary": "ARIA attribute is not allowed: aria-expanded=\"true\""
+          }
+        ]
+      },
+      {
+        "id": "aria-input-field-name",
+        "impact": "serious",
+        "help": "ARIA input fields must have an accessible name",
+        "tags": [
+          "wcag2a",
+          "wcag412"
+        ],
+        "nodes": [
+          {
+            "target": "#intent-suggestions",
+            "html": "<div id=\"intent-suggestions\" role=\"listbox\" class=\"absolute top-full right-0 left-0 z-40 mt-1.5 overflow-hidden rounded-[var(--radius-popover)] border border-li",
+            "summary": "aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".bg-hover.text-1.cursor-pointer > .gap-1\\.5.text-\\[12px\\].shrink-0 > .max-w-24.truncate",
+            "html": "<span class=\"max-w-24 truncate\">Admin</span>",
+            "summary": "Element has insufficient color contrast of 4.14 (foreground color: #9c9ca4, background color: #3a3a3f, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary mt-1\">Start session</button>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\]:nth-child(1)",
+            "html": "<span class=\"text-[color:var(--now-line)]\">Thu</span>",
+            "summary": "Element has insufficient color contrast of 3.9 (foreground color: #ff4d4f, background color: #323236, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\].text-\\[14px\\].font-medium",
+            "html": "<span class=\"text-[14px] font-medium text-[color:var(--now-line)]\">26</span>",
+            "summary": "Element has insufficient color contrast of 3.9 (foreground color: #ff4d4f, background color: #323236, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(37) > .px-2.h-full.relative > .items-baseline.gap-1\\.5.min-w-0 > .whitespace-nowrap.shrink-0.leading-\\[16px\\]",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-3\">7m</span>",
+            "summary": "Element has insufficient color contrast of 3.65 (foreground color: #9c9ca4, background color: #3a444b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(38) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">40m</span>",
+            "summary": "Element has insufficient color contrast of 3.64 (foreground color: #f4d9da, background color: #c84247, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(39) > .px-2.h-full.relative > .items-baseline.gap-1\\.5.min-w-0 > .whitespace-nowrap.shrink-0.leading-\\[16px\\]",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-3\">5m</span>",
+            "summary": "Element has insufficient color contrast of 3.65 (foreground color: #9c9ca4, background color: #3a444b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(40) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Expense report</span>",
+            "summary": "Element has insufficient color contrast of 2.75 (foreground color: #ffffff, background color: #d68c0f, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(40) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">15m</span>",
+            "summary": "Element has insufficient color contrast of 2.28 (foreground color: #f7e8cf, background color: #d68c0f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".px-1\\.5",
+            "html": "<span class=\"absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-num",
+            "summary": "Element has insufficient color contrast of 3.26 (foreground color: #ffffff, background color: #ff4d4f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(36)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Read: Designing Data...\" title=\"Read: Designing Data...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(37)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 01:47 PM...\" title=\"Break time · 01:47 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(38)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(40)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Expense report, 02:4...\" title=\"Expense report · 02:...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".h-2",
+            "html": "<div class=\"flex h-2 items-center gap-2\" role=\"img\" aria-label=\"8 of 8 sessions today\" title=\"8 of 8 sessions today\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "h1",
+            "html": "<h1 class=\"text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em]\">What are you focusing on?</h1>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "textarea",
+            "html": "<textarea rows=\"1\" placeholder=\"Intention\" aria-label=\"Intention\" aria-autocomplete=\"list\" aria-expanded=\"true\" aria-controls=\"intent-suggestions\" class=\"block ",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".bg-hover.text-1.cursor-pointer > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Expense report</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".bg-hover.text-1.cursor-pointer > .gap-1\\.5.text-\\[12px\\].shrink-0",
+            "html": "<span class=\"flex shrink-0 items-center gap-1.5 text-[12px] text-3\"><span class=\"size-2 rounded-full\" style=\"background: rgb(245, 158, 11);\"></span><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(2) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Read: Designing Data-Intensive Apps</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(2) > .gap-1\\.5.text-\\[12px\\].shrink-0",
+            "html": "<span class=\"flex shrink-0 items-center gap-1.5 text-[12px] text-3\"><span class=\"size-2 rounded-full\" style=\"background: rgb(124, 58, 237);\"></span><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(3) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Draft the release notes</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(3) > .gap-1\\.5.text-\\[12px\\].shrink-0",
+            "html": "<span class=\"flex shrink-0 items-center gap-1.5 text-[12px] text-3\"><span class=\"size-2 rounded-full\" style=\"background: rgb(20, 184, 166);\"></span><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(4) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Draft the quarterly report</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "span[title=\"todo.md\"]",
+            "html": "<span class=\"max-w-36 shrink-0 truncate text-[12px] text-3\" title=\"todo.md\">Markdown · todo.md</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(5) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Fix flaky login test</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "span[title=\"octo/repo\"]",
+            "html": "<span class=\"max-w-36 shrink-0 truncate text-[12px] text-3\" title=\"octo/repo\">GitHub · octo/repo</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".pt-1\\.5",
+            "html": "<p class=\"label-mono px-2.5 pt-1.5 pb-1 !text-[10px]\">Tab to accept · Enter to start</p>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".px-3",
+            "html": "<span class=\"rounded-full border border-line bg-card px-3 py-1 font-mono text-[12px] text-2 tabular-nums\">03:10 PM → 03:35 PM</span>",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "help": "All touch targets must be 24px large, or leave sufficient space",
+        "tags": [
+          "wcag22aa",
+          "wcag258"
+        ],
+        "nodes": [
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Target has insufficient size (548.6px by 19px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 5
+      }
+    ],
+    "focus": null
+  },
+  {
+    "view": "Timer · running",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary min-w-40\">",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\]:nth-child(1)",
+            "html": "<span class=\"text-[color:var(--now-line)]\">Thu</span>",
+            "summary": "Element has insufficient color contrast of 3.9 (foreground color: #ff4d4f, background color: #323236, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\].text-\\[14px\\].font-medium",
+            "html": "<span class=\"text-[14px] font-medium text-[color:var(--now-line)]\">26</span>",
+            "summary": "Element has insufficient color contrast of 3.9 (foreground color: #ff4d4f, background color: #323236, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(37) > .px-2.h-full.relative > .gap-1\\.5.items-baseline.min-w-0 > .whitespace-nowrap.shrink-0.leading-\\[16px\\]",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-3\">7m</span>",
+            "summary": "Element has insufficient color contrast of 3.65 (foreground color: #9c9ca4, background color: #3a444b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(38) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">40m</span>",
+            "summary": "Element has insufficient color contrast of 3.64 (foreground color: #f4d9da, background color: #c84247, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(39) > .px-2.h-full.relative > .gap-1\\.5.items-baseline.min-w-0 > .whitespace-nowrap.shrink-0.leading-\\[16px\\]",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-3\">5m</span>",
+            "summary": "Element has insufficient color contrast of 3.65 (foreground color: #9c9ca4, background color: #3a444b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(40) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Expense report</span>",
+            "summary": "Element has insufficient color contrast of 2.75 (foreground color: #ffffff, background color: #d68c0f, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(40) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">15m</span>",
+            "summary": "Element has insufficient color contrast of 2.28 (foreground color: #f7e8cf, background color: #d68c0f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".px-1\\.5",
+            "html": "<span class=\"absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-num",
+            "summary": "Element has insufficient color contrast of 3.26 (foreground color: #ffffff, background color: #ff4d4f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(36)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Read: Designing Data...\" title=\"Read: Designing Data...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(37)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 01:47 PM...\" title=\"Break time · 01:47 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(38)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(40)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Expense report, 02:4...\" title=\"Expense report · 02:...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".h-2",
+            "html": "<div class=\"flex h-2 items-center gap-2\" role=\"img\" aria-label=\"8 of 8 sessions today\" title=\"8 of 8 sessions today\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "h1",
+            "html": "<h1 class=\"line-clamp-3 text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em] break-words\">Write the launch post</h1>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".h-8.items-center.flex",
+            "html": "<div class=\"flex h-8 items-center\"><span class=\"inline-flex h-8 items-center gap-2 rounded-full border border-line bg-card px-3 text-[13px] text-2\"><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".-mt-1",
+            "html": "<div class=\"-mt-1 flex flex-col items-center gap-2\">",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "help": "All touch targets must be 24px large, or leave sufficient space",
+        "tags": [
+          "wcag22aa",
+          "wcag258"
+        ],
+        "nodes": [
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Target has insufficient size (548.6px by 19px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 4
+      }
+    ],
+    "focus": {
+      "stops": 37,
+      "missing": [
+        "slider “Session duration”",
+        "button “Write the migration for v2 schema, 11:53 PM – 01:04 AM, 1h 11m”",
+        "button “Profile startup time, 09:00 AM – 09:30 AM, 30m”",
+        "button “Break time, 09:30 AM – 09:36 AM, 6m”",
+        "button “Design the import pipeline, 09:41 AM – 10:31 AM, 50m”",
+        "button “Break time, 10:31 AM – 10:39 AM, 8m”",
+        "button “Triage new issues, 10:47 AM – 11:18 AM, 25m”",
+        "button “Break time, 11:18 AM – 11:24 AM, 6m”",
+        "button “Watch the WWDC session, 11:31 AM – 11:56 AM, 25m”",
+        "button “Long break, 11:56 AM – 12:13 PM, 17m”",
+        "button “Draft the release notes, 12:17 PM – 12:57 PM, 40m”",
+        "button “Break time, 12:57 PM – 01:02 PM, 5m”",
+        "button “Read: Designing Data-Intensive Apps, 01:07 PM – 01:47 PM, 40m”",
+        "button “Break time, 01:47 PM – 01:54 PM, 7m”",
+        "button “Write the migration for v2 schema, 02:04 PM – 02:44 PM, 40m”",
+        "button “Break time, 02:44 PM – 02:49 PM, 5m”",
+        "button “Expense report, 02:49 PM – 03:04 PM, 15m”"
+      ]
+    }
+  },
+  {
+    "view": "Timer · overtime",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary\" aria-label=\"Start break\">",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\]:nth-child(1)",
+            "html": "<span class=\"text-[color:var(--now-line)]\">Thu</span>",
+            "summary": "Element has insufficient color contrast of 3.9 (foreground color: #ff4d4f, background color: #323236, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\].text-\\[14px\\].font-medium",
+            "html": "<span class=\"text-[14px] font-medium text-[color:var(--now-line)]\">26</span>",
+            "summary": "Element has insufficient color contrast of 3.9 (foreground color: #ff4d4f, background color: #323236, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(37) > .px-2.h-full.relative > .gap-1\\.5.items-baseline.min-w-0 > .whitespace-nowrap.shrink-0.leading-\\[16px\\]",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-3\">7m</span>",
+            "summary": "Element has insufficient color contrast of 3.65 (foreground color: #9c9ca4, background color: #3a444b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(38) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">40m</span>",
+            "summary": "Element has insufficient color contrast of 3.64 (foreground color: #f4d9da, background color: #c84247, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(39) > .px-2.h-full.relative > .gap-1\\.5.items-baseline.min-w-0 > .whitespace-nowrap.shrink-0.leading-\\[16px\\]",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-3\">5m</span>",
+            "summary": "Element has insufficient color contrast of 3.65 (foreground color: #9c9ca4, background color: #3a444b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(40) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Expense report</span>",
+            "summary": "Element has insufficient color contrast of 2.75 (foreground color: #ffffff, background color: #d68c0f, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(40) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">15m</span>",
+            "summary": "Element has insufficient color contrast of 2.28 (foreground color: #f7e8cf, background color: #d68c0f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".px-1\\.5",
+            "html": "<span class=\"absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-num",
+            "summary": "Element has insufficient color contrast of 3.26 (foreground color: #ffffff, background color: #ff4d4f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(36)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Read: Designing Data...\" title=\"Read: Designing Data...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(37)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 01:47 PM...\" title=\"Break time · 01:47 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(38)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(40)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Expense report, 02:4...\" title=\"Expense report · 02:...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".h-2",
+            "html": "<div class=\"flex h-2 items-center gap-2\" role=\"img\" aria-label=\"8 of 8 sessions today\" title=\"8 of 8 sessions today\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "h1",
+            "html": "<h1 class=\"line-clamp-3 text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em] break-words\">Overtime</h1>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".h-8.items-center.flex",
+            "html": "<div class=\"flex h-8 items-center\"><span class=\"inline-flex h-8 items-center gap-2 rounded-full border border-line bg-card px-3 text-[13px] text-2\"><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".-mt-1",
+            "html": "<div class=\"-mt-1 flex flex-col items-center gap-2\">",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "help": "All touch targets must be 24px large, or leave sufficient space",
+        "tags": [
+          "wcag22aa",
+          "wcag258"
+        ],
+        "nodes": [
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Target has insufficient size (548.6px by 19px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 3
+      }
+    ],
+    "focus": null
+  },
+  {
+    "view": "Reflection",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary\">Validate session</button>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\]:nth-child(1)",
+            "html": "<span class=\"text-[color:var(--now-line)]\">Thu</span>",
+            "summary": "Element has insufficient color contrast of 3.9 (foreground color: #ff4d4f, background color: #323236, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\].text-\\[14px\\].font-medium",
+            "html": "<span class=\"text-[14px] font-medium text-[color:var(--now-line)]\">26</span>",
+            "summary": "Element has insufficient color contrast of 3.9 (foreground color: #ff4d4f, background color: #323236, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(37) > .px-2.h-full.relative > .gap-1\\.5.items-baseline.min-w-0 > .whitespace-nowrap.shrink-0.leading-\\[16px\\]",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-3\">7m</span>",
+            "summary": "Element has insufficient color contrast of 3.65 (foreground color: #9c9ca4, background color: #3a444b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(38) > .py-1.items-start.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">40m</span>",
+            "summary": "Element has insufficient color contrast of 3.64 (foreground color: #f4d9da, background color: #c84247, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(39) > .px-2.h-full.relative > .gap-1\\.5.items-baseline.min-w-0 > .whitespace-nowrap.shrink-0.leading-\\[16px\\]",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-3\">5m</span>",
+            "summary": "Element has insufficient color contrast of 3.65 (foreground color: #9c9ca4, background color: #3a444b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(40) > .py-1.items-start.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Expense report</span>",
+            "summary": "Element has insufficient color contrast of 2.75 (foreground color: #ffffff, background color: #d68c0f, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(40) > .py-1.items-start.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">15m</span>",
+            "summary": "Element has insufficient color contrast of 2.28 (foreground color: #f7e8cf, background color: #d68c0f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".py-px",
+            "html": "<span class=\"absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-num",
+            "summary": "Element has insufficient color contrast of 3.26 (foreground color: #ffffff, background color: #ff4d4f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(36)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Read: Designing Data...\" title=\"Read: Designing Data...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(37)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 01:47 PM...\" title=\"Break time · 01:47 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(38)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(40)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Expense report, 02:4...\" title=\"Expense report · 02:...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".text-center",
+            "html": "<div class=\"text-center\"><p class=\"text-[14px] text-2\">Let's pause and reflect.</p><h1 class=\"mt-1 text-[26px] leading-[32px] font-semibold tracking-[-0.01em]\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".grid-cols-3",
+            "html": "<div role=\"radiogroup\" aria-label=\"What did you learn during this session?\" class=\"grid w-full grid-cols-3 gap-3\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".label-mono:nth-child(1)",
+            "html": "<span class=\"label-mono\">Focus / pause</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".grid-cols-\\[auto_auto_1fr\\] > .label-mono:nth-child(2)",
+            "html": "<span class=\"label-mono\">Category</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".grid-cols-\\[auto_auto_1fr\\] > .label-mono:nth-child(3)",
+            "html": "<span class=\"label-mono\">Intention</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".text-\\[15px\\]",
+            "html": "<span class=\"font-mono text-[15px] tabular-nums\">0m / 0m</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".bg-transparent",
+            "html": "<input aria-label=\"Intention\" class=\"h-8 min-w-0 rounded-md border border-transparent bg-transparent px-1.5 text-[14px] text-1 outline-none select-text hover:bo",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "textarea",
+            "html": "<textarea placeholder=\"Notes, takeaways, ne...\" aria-label=\"Notes, takeaways, ne...\" rows=\"4\" class=\"block w-full resize-...\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "label",
+            "html": "<label class=\"flex cursor-pointer items-center gap-2 self-start text-[13px] text-2\"><input type=\"checkbox\" class=\"size-4 accent-[var(--cat)]\">Start break automa",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".max-w-\\[560px\\] > .gap-2.flex-col.items-center > .label-mono",
+            "html": "<span class=\"label-mono\">Auto-validate in 01:00</span>",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "help": "All touch targets must be 24px large, or leave sufficient space",
+        "tags": [
+          "wcag22aa",
+          "wcag258"
+        ],
+        "nodes": [
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Target has insufficient size (548.6px by 19px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 7
+      }
+    ],
+    "focus": {
+      "stops": 42,
+      "missing": [
+        "button “Write the migration for v2 schema, 11:53 PM – 01:04 AM, 1h 11m”",
+        "button “Profile startup time, 09:00 AM – 09:30 AM, 30m”",
+        "button “Break time, 09:30 AM – 09:36 AM, 6m”",
+        "button “Design the import pipeline, 09:41 AM – 10:31 AM, 50m”",
+        "button “Break time, 10:31 AM – 10:39 AM, 8m”",
+        "button “Triage new issues, 10:47 AM – 11:18 AM, 25m”",
+        "button “Break time, 11:18 AM – 11:24 AM, 6m”",
+        "button “Watch the WWDC session, 11:31 AM – 11:56 AM, 25m”",
+        "button “Long break, 11:56 AM – 12:13 PM, 17m”",
+        "button “Draft the release notes, 12:17 PM – 12:57 PM, 40m”",
+        "button “Break time, 12:57 PM – 01:02 PM, 5m”",
+        "button “Read: Designing Data-Intensive Apps, 01:07 PM – 01:47 PM, 40m”",
+        "button “Break time, 01:47 PM – 01:54 PM, 7m”",
+        "button “Write the migration for v2 schema, 02:04 PM – 02:44 PM, 40m”",
+        "button “Break time, 02:44 PM – 02:49 PM, 5m”",
+        "button “Expense report, 02:49 PM – 03:04 PM, 15m”"
+      ]
+    }
+  },
+  {
+    "view": "Calendar · session sheet",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "aria-allowed-attr",
+        "impact": "critical",
+        "help": "Elements must only use supported ARIA attributes",
+        "tags": [
+          "wcag2a",
+          "wcag412"
+        ],
+        "nodes": [
+          {
+            "target": ".block",
+            "html": "<textarea rows=\"1\" placeholder=\"Intention\" aria-label=\"Intention\" aria-autocomplete=\"list\" aria-expanded=\"false\" aria-controls=\"intent-suggestions\" class=\"block",
+            "summary": "ARIA attribute is not allowed: aria-expanded=\"false\""
+          }
+        ]
+      },
+      {
+        "id": "aria-allowed-role",
+        "impact": "minor",
+        "help": "ARIA role should be appropriate for the element",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "aside",
+            "html": "<aside role=\"dialog\" aria-modal=\"false\" aria-label=\"Edit session\" class=\"absolute inset-y-3 r...\" style=\"opacity: 1; transfor...\">",
+            "summary": "ARIA role dialog is not allowed for given element"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary mt-1\">Start session</button>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".bg-\\[var\\(--cat\\)\\].px-4.text-white",
+            "html": "<button type=\"button\" class=\"h-9 rounded-full bg-[var(--cat)] px-4 text-[13px] font-medium text-white\">Save</button>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".ring-2",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"true\" data-drag=\"move\" class=\"group absolute ",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".h-2",
+            "html": "<div class=\"flex h-2 items-center gap-2\" role=\"img\" aria-label=\"8 of 8 sessions today\" title=\"8 of 8 sessions today\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "h1",
+            "html": "<h1 class=\"text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em]\">What are you focusing on?</h1>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".w-full.relative",
+            "html": "<div class=\"relative w-full\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".px-3.text-2.py-1",
+            "html": "<span class=\"rounded-full border border-line bg-card px-3 py-1 font-mono text-[12px] text-2 tabular-nums\">03:10 PM → 03:35 PM</span>",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 12
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "count": 3
+      }
+    ],
+    "focus": {
+      "stops": 3,
+      "missing": []
+    }
+  },
+  {
+    "view": "Journal · month",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 33,
+      "missing": []
+    }
+  },
+  {
+    "view": "Journal · week",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Journal · day",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "help": "Scrollable region must have keyboard access",
+        "tags": [
+          "wcag2a",
+          "wcag211",
+          "wcag213"
+        ],
+        "nodes": [
+          {
+            "target": ".bg-panel.overflow-y-auto.rounded-\\[var\\(--radius-card\\)\\]:nth-child(2)",
+            "html": "<div class=\"min-w-0 flex-1 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-panel\">",
+            "summary": "Element should have focusable content   Element should be focusable"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · general",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 25,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · profile",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 25,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · timer",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 31,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · sounds",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 1
+      }
+    ],
+    "focus": {
+      "stops": 33,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · ambient",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 38,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · categories",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 58,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · calendars",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 27,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · site-blocker",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 39,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · app-blocker",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 29,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · slack",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 28,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · todo",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 27,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · automations",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 32,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · shortcuts",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Start / pause / resume\"]",
+            "html": "<button type=\"button\" aria-label=\"Start / pause / resume\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-card tex",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Finish session / end break\"]",
+            "html": "<button type=\"button\" aria-label=\"Finish session / end break\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-card",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Take a break\"]",
+            "html": "<button type=\"button\" aria-label=\"Take a break\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-card text-2 hover:",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Start previous session\"]",
+            "html": "<button type=\"button\" aria-label=\"Start previous session\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-card tex",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Show / hide Momentum\"]",
+            "html": "<button type=\"button\" aria-label=\"Show / hide Momentum\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-card text-",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Show / hide the mini player\"]",
+            "html": "<button type=\"button\" aria-label=\"Show / hide the mini player\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-car",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 35,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · menubar",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 25,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · window",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 26,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · appearance",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 26,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · language",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 26,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · window-tracker",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 27,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · data",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 27,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · developer",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 25,
+      "missing": []
+    }
+  },
+  {
+    "view": "Settings · about",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 25,
+      "missing": []
+    }
+  },
+  {
+    "view": "Onboarding",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary h-10 px-6 disabled:opacity-40\">",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 1
+      }
+    ],
+    "focus": {
+      "stops": 4,
+      "missing": []
+    }
+  },
+  {
+    "view": "Mini player",
+    "theme": "dark",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-window=\"mini\" data-vibrancy=\"off\" data-platform=\"web\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "page-has-heading-one",
+        "impact": "moderate",
+        "help": "Page should contain a level-one heading",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"dark\" data-window=\"mini\" data-vibrancy=\"off\" data-platform=\"web\">",
+            "summary": "Page must have a level-one heading"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "p",
+            "html": "<p data-tauri-drag-region=\"true\" class=\"min-w-0 flex-1 truncate text-[13px] text-1\">Write the launch post</p>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".font-mono",
+            "html": "<span data-tauri-drag-region=\"true\" class=\"font-mono text-[13px] tabular-nums text-2\">45:00</span>",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": {
+      "stops": 2,
+      "missing": []
+    }
+  },
+  {
+    "view": "Timer · idle",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "aria-allowed-attr",
+        "impact": "critical",
+        "help": "Elements must only use supported ARIA attributes",
+        "tags": [
+          "wcag2a",
+          "wcag412"
+        ],
+        "nodes": [
+          {
+            "target": "textarea",
+            "html": "<textarea rows=\"1\" placeholder=\"Intention\" aria-label=\"Intention\" aria-autocomplete=\"list\" aria-expanded=\"false\" aria-controls=\"intent-suggestions\" class=\"block",
+            "summary": "ARIA attribute is not allowed: aria-expanded=\"false\""
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary mt-1\">Start session</button>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\]:nth-child(1)",
+            "html": "<span class=\"text-[color:var(--now-line)]\">Thu</span>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #e5484d, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\].text-\\[14px\\].font-medium",
+            "html": "<span class=\"text-[14px] font-medium text-[color:var(--now-line)]\">26</span>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #e5484d, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".rounded-md.text-left.active\\:cursor-grabbing:nth-child(38) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Write the migration for v2 schema</span>",
+            "summary": "Element has insufficient color contrast of 3.29 (foreground color: #ffffff, background color: #e86266, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".rounded-md.text-left.active\\:cursor-grabbing:nth-child(38) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">40m</span>",
+            "summary": "Element has insufficient color contrast of 2.63 (foreground color: #fae0e0, background color: #e86266, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".rounded-md.text-left.active\\:cursor-grabbing:nth-child(40) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Expense report</span>",
+            "summary": "Element has insufficient color contrast of 1.95 (foreground color: #ffffff, background color: #f5ab2e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".rounded-md.text-left.active\\:cursor-grabbing:nth-child(40) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">15m</span>",
+            "summary": "Element has insufficient color contrast of 1.7 (foreground color: #fdeed5, background color: #f5ab2e, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".px-1\\.5",
+            "html": "<span class=\"absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-num",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".rounded-md.text-left.active\\:cursor-grabbing:nth-child(36)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Read: Designing Data...\" title=\"Read: Designing Data...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".rounded-md.text-left.active\\:cursor-grabbing:nth-child(37)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 01:47 PM...\" title=\"Break time · 01:47 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".rounded-md.text-left.active\\:cursor-grabbing:nth-child(38)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".rounded-md.text-left.active\\:cursor-grabbing:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".rounded-md.text-left.active\\:cursor-grabbing:nth-child(40)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Expense report, 02:4...\" title=\"Expense report · 02:...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".h-2",
+            "html": "<div class=\"flex h-2 items-center gap-2\" role=\"img\" aria-label=\"8 of 8 sessions today\" title=\"8 of 8 sessions today\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "h1",
+            "html": "<h1 class=\"text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em]\">What are you focusing on?</h1>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".w-full.relative",
+            "html": "<div class=\"relative w-full\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".px-3",
+            "html": "<span class=\"rounded-full border border-line bg-card px-3 py-1 font-mono text-[12px] text-2 tabular-nums\">03:10 PM → 03:35 PM</span>",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "help": "All touch targets must be 24px large, or leave sufficient space",
+        "tags": [
+          "wcag22aa",
+          "wcag258"
+        ],
+        "nodes": [
+          {
+            "target": ".rounded-md.text-left.active\\:cursor-grabbing:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Target has insufficient size (548.6px by 19px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 3
+      }
+    ],
+    "focus": null
+  },
+  {
+    "view": "Timer · intention suggestions",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "aria-allowed-attr",
+        "impact": "critical",
+        "help": "Elements must only use supported ARIA attributes",
+        "tags": [
+          "wcag2a",
+          "wcag412"
+        ],
+        "nodes": [
+          {
+            "target": "textarea",
+            "html": "<textarea rows=\"1\" placeholder=\"Intention\" aria-label=\"Intention\" aria-autocomplete=\"list\" aria-expanded=\"true\" aria-controls=\"intent-suggestions\" class=\"block ",
+            "summary": "ARIA attribute is not allowed: aria-expanded=\"true\""
+          }
+        ]
+      },
+      {
+        "id": "aria-input-field-name",
+        "impact": "serious",
+        "help": "ARIA input fields must have an accessible name",
+        "tags": [
+          "wcag2a",
+          "wcag412"
+        ],
+        "nodes": [
+          {
+            "target": "#intent-suggestions",
+            "html": "<div id=\"intent-suggestions\" role=\"listbox\" class=\"absolute top-full right-0 left-0 z-40 mt-1.5 overflow-hidden rounded-[var(--radius-popover)] border border-li",
+            "summary": "aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary mt-1\">Start session</button>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\]:nth-child(1)",
+            "html": "<span class=\"text-[color:var(--now-line)]\">Thu</span>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #e5484d, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\].text-\\[14px\\].font-medium",
+            "html": "<span class=\"text-[14px] font-medium text-[color:var(--now-line)]\">26</span>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #e5484d, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(38) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Write the migration for v2 schema</span>",
+            "summary": "Element has insufficient color contrast of 3.29 (foreground color: #ffffff, background color: #e86266, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(38) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">40m</span>",
+            "summary": "Element has insufficient color contrast of 2.63 (foreground color: #fae0e0, background color: #e86266, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(40) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Expense report</span>",
+            "summary": "Element has insufficient color contrast of 1.95 (foreground color: #ffffff, background color: #f5ab2e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(40) > .items-start.py-1.px-2 > .items-baseline.gap-1\\.5.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">15m</span>",
+            "summary": "Element has insufficient color contrast of 1.7 (foreground color: #fdeed5, background color: #f5ab2e, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".px-1\\.5",
+            "html": "<span class=\"absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-num",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(36)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Read: Designing Data...\" title=\"Read: Designing Data...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(37)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 01:47 PM...\" title=\"Break time · 01:47 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(38)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(40)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Expense report, 02:4...\" title=\"Expense report · 02:...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".h-2",
+            "html": "<div class=\"flex h-2 items-center gap-2\" role=\"img\" aria-label=\"8 of 8 sessions today\" title=\"8 of 8 sessions today\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "h1",
+            "html": "<h1 class=\"text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em]\">What are you focusing on?</h1>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "textarea",
+            "html": "<textarea rows=\"1\" placeholder=\"Intention\" aria-label=\"Intention\" aria-autocomplete=\"list\" aria-expanded=\"true\" aria-controls=\"intent-suggestions\" class=\"block ",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".bg-hover.text-1.cursor-pointer > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Expense report</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".bg-hover.text-1.cursor-pointer > .gap-1\\.5.text-\\[12px\\].shrink-0",
+            "html": "<span class=\"flex shrink-0 items-center gap-1.5 text-[12px] text-3\"><span class=\"size-2 rounded-full\" style=\"background: rgb(245, 158, 11);\"></span><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(2) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Read: Designing Data-Intensive Apps</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(2) > .gap-1\\.5.text-\\[12px\\].shrink-0",
+            "html": "<span class=\"flex shrink-0 items-center gap-1.5 text-[12px] text-3\"><span class=\"size-2 rounded-full\" style=\"background: rgb(124, 58, 237);\"></span><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(3) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Draft the release notes</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(3) > .gap-1\\.5.text-\\[12px\\].shrink-0",
+            "html": "<span class=\"flex shrink-0 items-center gap-1.5 text-[12px] text-3\"><span class=\"size-2 rounded-full\" style=\"background: rgb(20, 184, 166);\"></span><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(4) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Draft the quarterly report</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "span[title=\"todo.md\"]",
+            "html": "<span class=\"max-w-36 shrink-0 truncate text-[12px] text-3\" title=\"todo.md\">Markdown · todo.md</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".cursor-pointer.h-8[role=\"option\"]:nth-child(5) > .truncate.flex-1",
+            "html": "<span class=\"flex-1 truncate\">Fix flaky login test</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "span[title=\"octo/repo\"]",
+            "html": "<span class=\"max-w-36 shrink-0 truncate text-[12px] text-3\" title=\"octo/repo\">GitHub · octo/repo</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".pt-1\\.5",
+            "html": "<p class=\"label-mono px-2.5 pt-1.5 pb-1 !text-[10px]\">Tab to accept · Enter to start</p>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".px-3",
+            "html": "<span class=\"rounded-full border border-line bg-card px-3 py-1 font-mono text-[12px] text-2 tabular-nums\">03:10 PM → 03:35 PM</span>",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "help": "All touch targets must be 24px large, or leave sufficient space",
+        "tags": [
+          "wcag22aa",
+          "wcag258"
+        ],
+        "nodes": [
+          {
+            "target": ".text-left.active\\:cursor-grabbing.focus-visible\\:ring-2:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Target has insufficient size (548.6px by 19px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 5
+      }
+    ],
+    "focus": null
+  },
+  {
+    "view": "Timer · running",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary min-w-40\">",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\]:nth-child(1)",
+            "html": "<span class=\"text-[color:var(--now-line)]\">Thu</span>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #e5484d, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\].text-\\[14px\\].font-medium",
+            "html": "<span class=\"text-[14px] font-medium text-[color:var(--now-line)]\">26</span>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #e5484d, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(38) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Write the migration for v2 schema</span>",
+            "summary": "Element has insufficient color contrast of 3.29 (foreground color: #ffffff, background color: #e86266, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(38) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">40m</span>",
+            "summary": "Element has insufficient color contrast of 2.63 (foreground color: #fae0e0, background color: #e86266, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(40) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Expense report</span>",
+            "summary": "Element has insufficient color contrast of 1.95 (foreground color: #ffffff, background color: #f5ab2e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(40) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">15m</span>",
+            "summary": "Element has insufficient color contrast of 1.7 (foreground color: #fdeed5, background color: #f5ab2e, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".px-1\\.5",
+            "html": "<span class=\"absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-num",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(36)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Read: Designing Data...\" title=\"Read: Designing Data...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(37)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 01:47 PM...\" title=\"Break time · 01:47 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(38)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(40)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Expense report, 02:4...\" title=\"Expense report · 02:...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".h-2",
+            "html": "<div class=\"flex h-2 items-center gap-2\" role=\"img\" aria-label=\"8 of 8 sessions today\" title=\"8 of 8 sessions today\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "h1",
+            "html": "<h1 class=\"line-clamp-3 text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em] break-words\">Write the launch post</h1>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".h-8.items-center.flex",
+            "html": "<div class=\"flex h-8 items-center\"><span class=\"inline-flex h-8 items-center gap-2 rounded-full border border-line bg-card px-3 text-[13px] text-2\"><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".-mt-1",
+            "html": "<div class=\"-mt-1 flex flex-col items-center gap-2\">",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "help": "All touch targets must be 24px large, or leave sufficient space",
+        "tags": [
+          "wcag22aa",
+          "wcag258"
+        ],
+        "nodes": [
+          {
+            "target": ".group.text-left.active\\:cursor-grabbing:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Target has insufficient size (548.6px by 19px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 4
+      }
+    ],
+    "focus": null
+  },
+  {
+    "view": "Timer · overtime",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary\" aria-label=\"Start break\">",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\]:nth-child(1)",
+            "html": "<span class=\"text-[color:var(--now-line)]\">Thu</span>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #e5484d, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\].text-\\[14px\\].font-medium",
+            "html": "<span class=\"text-[14px] font-medium text-[color:var(--now-line)]\">26</span>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #e5484d, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(38) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Write the migration for v2 schema</span>",
+            "summary": "Element has insufficient color contrast of 3.29 (foreground color: #ffffff, background color: #e86266, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(38) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">40m</span>",
+            "summary": "Element has insufficient color contrast of 2.63 (foreground color: #fae0e0, background color: #e86266, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(40) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Expense report</span>",
+            "summary": "Element has insufficient color contrast of 1.95 (foreground color: #ffffff, background color: #f5ab2e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(40) > .items-start.py-1.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">15m</span>",
+            "summary": "Element has insufficient color contrast of 1.7 (foreground color: #fdeed5, background color: #f5ab2e, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".px-1\\.5",
+            "html": "<span class=\"absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-num",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(36)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Read: Designing Data...\" title=\"Read: Designing Data...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(37)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 01:47 PM...\" title=\"Break time · 01:47 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(38)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(40)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Expense report, 02:4...\" title=\"Expense report · 02:...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".h-2",
+            "html": "<div class=\"flex h-2 items-center gap-2\" role=\"img\" aria-label=\"8 of 8 sessions today\" title=\"8 of 8 sessions today\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "h1",
+            "html": "<h1 class=\"line-clamp-3 text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em] break-words\">Overtime</h1>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".h-8.items-center.flex",
+            "html": "<div class=\"flex h-8 items-center\"><span class=\"inline-flex h-8 items-center gap-2 rounded-full border border-line bg-card px-3 text-[13px] text-2\"><span class=",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".-mt-1",
+            "html": "<div class=\"-mt-1 flex flex-col items-center gap-2\">",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "help": "All touch targets must be 24px large, or leave sufficient space",
+        "tags": [
+          "wcag22aa",
+          "wcag258"
+        ],
+        "nodes": [
+          {
+            "target": ".group.cursor-grab.text-left:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Target has insufficient size (548.6px by 19px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 3
+      }
+    ],
+    "focus": null
+  },
+  {
+    "view": "Reflection",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary\">Validate session</button>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\]:nth-child(1)",
+            "html": "<span class=\"text-[color:var(--now-line)]\">Thu</span>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #e5484d, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".text-\\[color\\:var\\(--now-line\\)\\].text-\\[14px\\].font-medium",
+            "html": "<span class=\"text-[14px] font-medium text-[color:var(--now-line)]\">26</span>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #e5484d, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(38) > .py-1.items-start.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Write the migration for v2 schema</span>",
+            "summary": "Element has insufficient color contrast of 3.29 (foreground color: #ffffff, background color: #e86266, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(38) > .py-1.items-start.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">40m</span>",
+            "summary": "Element has insufficient color contrast of 2.63 (foreground color: #fae0e0, background color: #e86266, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(40) > .py-1.items-start.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .line-clamp-2.text-\\[12px\\].font-medium",
+            "html": "<span class=\"min-w-0 flex-1 text-[12px] leading-[16px] font-medium line-clamp-2\">Expense report</span>",
+            "summary": "Element has insufficient color contrast of 1.95 (foreground color: #ffffff, background color: #f5ab2e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(40) > .py-1.items-start.px-2 > .gap-1\\.5.items-baseline.min-w-0 > .text-white\\/80.whitespace-nowrap.shrink-0",
+            "html": "<span class=\"shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums text-white/80\">15m</span>",
+            "summary": "Element has insufficient color contrast of 1.7 (foreground color: #fdeed5, background color: #f5ab2e, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".py-px",
+            "html": "<span class=\"absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-num",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(36)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Read: Designing Data...\" title=\"Read: Designing Data...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(37)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 01:47 PM...\" title=\"Break time · 01:47 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(38)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(40)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Expense report, 02:4...\" title=\"Expense report · 02:...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".text-center",
+            "html": "<div class=\"text-center\"><p class=\"text-[14px] text-2\">Let's pause and reflect.</p><h1 class=\"mt-1 text-[26px] leading-[32px] font-semibold tracking-[-0.01em]\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".grid-cols-3",
+            "html": "<div role=\"radiogroup\" aria-label=\"What did you learn during this session?\" class=\"grid w-full grid-cols-3 gap-3\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".label-mono:nth-child(1)",
+            "html": "<span class=\"label-mono\">Focus / pause</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".grid-cols-\\[auto_auto_1fr\\] > .label-mono:nth-child(2)",
+            "html": "<span class=\"label-mono\">Category</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".grid-cols-\\[auto_auto_1fr\\] > .label-mono:nth-child(3)",
+            "html": "<span class=\"label-mono\">Intention</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".text-\\[15px\\]",
+            "html": "<span class=\"font-mono text-[15px] tabular-nums\">0m / 0m</span>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".bg-transparent",
+            "html": "<input aria-label=\"Intention\" class=\"h-8 min-w-0 rounded-md border border-transparent bg-transparent px-1.5 text-[14px] text-1 outline-none select-text hover:bo",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "textarea",
+            "html": "<textarea placeholder=\"Notes, takeaways, ne...\" aria-label=\"Notes, takeaways, ne...\" rows=\"4\" class=\"block w-full resize-...\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "label",
+            "html": "<label class=\"flex cursor-pointer items-center gap-2 self-start text-[13px] text-2\"><input type=\"checkbox\" class=\"size-4 accent-[var(--cat)]\">Start break automa",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".max-w-\\[560px\\] > .gap-2.flex-col.items-center > .label-mono",
+            "html": "<span class=\"label-mono\">Auto-validate in 01:00</span>",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "help": "All touch targets must be 24px large, or leave sufficient space",
+        "tags": [
+          "wcag22aa",
+          "wcag258"
+        ],
+        "nodes": [
+          {
+            "target": ".group.cursor-grab.touch-none:nth-child(39)",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Break time, 02:44 PM...\" title=\"Break time · 02:44 P...\" aria-pressed=\"false\" data-drag=\"move\" class=\"group absolute",
+            "summary": "Target has insufficient size (548.6px by 19px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 7
+      }
+    ],
+    "focus": null
+  },
+  {
+    "view": "Calendar · session sheet",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "aria-allowed-attr",
+        "impact": "critical",
+        "help": "Elements must only use supported ARIA attributes",
+        "tags": [
+          "wcag2a",
+          "wcag412"
+        ],
+        "nodes": [
+          {
+            "target": ".block",
+            "html": "<textarea rows=\"1\" placeholder=\"Intention\" aria-label=\"Intention\" aria-autocomplete=\"list\" aria-expanded=\"false\" aria-controls=\"intent-suggestions\" class=\"block",
+            "summary": "ARIA attribute is not allowed: aria-expanded=\"false\""
+          }
+        ]
+      },
+      {
+        "id": "aria-allowed-role",
+        "impact": "minor",
+        "help": "ARIA role should be appropriate for the element",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "aside",
+            "html": "<aside role=\"dialog\" aria-modal=\"false\" aria-label=\"Edit session\" class=\"absolute inset-y-3 r...\" style=\"opacity: 1; transfor...\">",
+            "summary": "ARIA role dialog is not allowed for given element"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary mt-1\">Start session</button>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".bg-\\[var\\(--cat\\)\\].px-4.text-white",
+            "html": "<button type=\"button\" class=\"h-9 rounded-full bg-[var(--cat)] px-4 text-[13px] font-medium text-white\">Save</button>",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Sunday, November 22, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Sunday, November 22, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Monday, November 23, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Monday, November 23, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Tuesday, November 24, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Tuesday, November 24, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Wednesday, November 25, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Wednesday, November ...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Thursday, November 26, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-label=\"Thursday, November 26, 2026\" class=\"relative flex h-14 flex-col items-center justify-center ro",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Friday, November 27, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Friday, November 27, 2026\" ...>",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Saturday, November 28, 2026\"]",
+            "html": "<button type=\"button\" role=\"tab\" aria-selected=\"false\" aria-label=\"Saturday, November 2...\" class=\"relative flex h-14 f...\">",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": ".ring-2",
+            "html": "<div role=\"button\" tabindex=\"0\" aria-label=\"Write the migration ...\" title=\"Write the migration ...\" aria-pressed=\"true\" data-drag=\"move\" class=\"group absolute ",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": ".h-2",
+            "html": "<div class=\"flex h-2 items-center gap-2\" role=\"img\" aria-label=\"8 of 8 sessions today\" title=\"8 of 8 sessions today\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": "h1",
+            "html": "<h1 class=\"text-center text-[28px] leading-[34px] font-semibold tracking-[-0.01em]\">What are you focusing on?</h1>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".w-full.relative",
+            "html": "<div class=\"relative w-full\">",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".px-3.text-2.py-1",
+            "html": "<span class=\"rounded-full border border-line bg-card px-3 py-1 font-mono text-[12px] text-2 tabular-nums\">03:10 PM → 03:35 PM</span>",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 12
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "count": 3
+      }
+    ],
+    "focus": null
+  },
+  {
+    "view": "Journal · month",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Journal · week",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Journal · day",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "help": "Scrollable region must have keyboard access",
+        "tags": [
+          "wcag2a",
+          "wcag211",
+          "wcag213"
+        ],
+        "nodes": [
+          {
+            "target": ".bg-panel.overflow-y-auto.rounded-\\[var\\(--radius-card\\)\\]:nth-child(2)",
+            "html": "<div class=\"min-w-0 flex-1 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-panel\">",
+            "summary": "Element should have focusable content   Element should be focusable"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · general",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · profile",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · timer",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · sounds",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 1
+      }
+    ],
+    "focus": null
+  },
+  {
+    "view": "Settings · ambient",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · categories",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · calendars",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · site-blocker",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · app-blocker",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · slack",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · todo",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · automations",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · shortcuts",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "tags": [
+          "wcag21a",
+          "wcag253"
+        ],
+        "nodes": [
+          {
+            "target": "button[aria-label=\"Start / pause / resume\"]",
+            "html": "<button type=\"button\" aria-label=\"Start / pause / resume\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-card tex",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Finish session / end break\"]",
+            "html": "<button type=\"button\" aria-label=\"Finish session / end break\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-card",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Take a break\"]",
+            "html": "<button type=\"button\" aria-label=\"Take a break\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-card text-2 hover:",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Start previous session\"]",
+            "html": "<button type=\"button\" aria-label=\"Start previous session\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-card tex",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Show / hide Momentum\"]",
+            "html": "<button type=\"button\" aria-label=\"Show / hide Momentum\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-card text-",
+            "summary": "Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": "button[aria-label=\"Show / hide the mini player\"]",
+            "html": "<button type=\"button\" aria-label=\"Show / hide the mini player\" class=\"h-8 min-w-36 rounded-lg border px-3 font-mono text-xs transition-colors border-line bg-car",
+            "summary": "Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · menubar",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · window",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · appearance",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · language",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · window-tracker",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · data",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · developer",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Settings · about",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  },
+  {
+    "view": "Onboarding",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "tags": [
+          "wcag2aa",
+          "wcag143"
+        ],
+        "nodes": [
+          {
+            "target": ".btn-primary",
+            "html": "<button type=\"button\" class=\"btn-primary h-10 px-6 disabled:opacity-40\">",
+            "summary": "Element has insufficient color contrast of 3.91 (foreground color: #ffffff, background color: #e5484d, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-vibrancy=\"off\" data-platform=\"web\" style=\"--cat: #E5484D;\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 1
+      }
+    ],
+    "focus": null
+  },
+  {
+    "view": "Mini player",
+    "theme": "light",
+    "violations": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-window=\"mini\" data-vibrancy=\"off\" data-platform=\"web\">",
+            "summary": "Document does not have a main landmark"
+          }
+        ]
+      },
+      {
+        "id": "page-has-heading-one",
+        "impact": "moderate",
+        "help": "Page should contain a level-one heading",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "html",
+            "html": "<html lang=\"en\" data-theme=\"light\" data-window=\"mini\" data-vibrancy=\"off\" data-platform=\"web\">",
+            "summary": "Page must have a level-one heading"
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "tags": [],
+        "nodes": [
+          {
+            "target": "p",
+            "html": "<p data-tauri-drag-region=\"true\" class=\"min-w-0 flex-1 truncate text-[13px] text-1\">Write the launch post</p>",
+            "summary": "Some page content is not contained by landmarks"
+          },
+          {
+            "target": ".font-mono",
+            "html": "<span data-tauri-drag-region=\"true\" class=\"font-mono text-[13px] tabular-nums text-2\">45:00</span>",
+            "summary": "Some page content is not contained by landmarks"
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "focus": null
+  }
+]

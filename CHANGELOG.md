@@ -3,6 +3,28 @@
 All notable changes to Momentum. The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] — 2026-12-16
+
+### Added
+
+- Search in Settings (Ctrl+F): finds a setting by its name or description, ignoring case and accents, and
+  opens its section on the setting, highlighted.
+- An on/off switch for the breathing intro in Settings › Timer.
+
+### Changed
+
+- The day calendar zooms to the day's sessions: short sessions keep their title readable, and the first to
+  the last session fit the view when they can.
+- On Windows and Linux the tray icon looks like the app icon, its dial showing the time left.
+- The language is chosen in Settings › Language only; the sound toggle moved to the right of the timer
+  footer.
+- Thin scrollbars, session durations aligned with their titles, and spacing fixes across the calendar.
+
+### Fixed
+
+- Hiding the calendar no longer hides the button that brings it back.
+- The "now" time tag of the calendar is no longer clipped.
+
 ## [1.0.0] — 2026-12-02
 
 First public release, for Windows (x64, ARM64), macOS (universal) and Linux (x64, ARM64).
@@ -36,4 +58,5 @@ First public release, for Windows (x64, ARM64), macOS (universal) and Linux (x64
 - Signed automatic updates, installed when you restart.
 - Local-first: no account, no cloud, no telemetry.
 
+[1.0.1]: https://github.com/alexroussel/momentum/releases/tag/v1.0.1
 [1.0.0]: https://github.com/alexroussel/momentum/releases/tag/v1.0.0

@@ -2731,7 +2731,7 @@ dependencies = [
 
 [[package]]
 name = "momentum"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "futures-util",
  "jiff 1.0.3",
@@ -2770,7 +2770,7 @@ dependencies = [
 
 [[package]]
 name = "momentum-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "csv",
  "jiff 1.0.3",
@@ -2784,7 +2784,7 @@ dependencies = [
 
 [[package]]
 name = "momentum-store"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "momentum-core",
  "rusqlite",

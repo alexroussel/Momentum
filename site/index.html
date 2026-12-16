@@ -488,6 +488,16 @@
       details.faq div p {
         margin: 0 0 10px;
       }
+      details.faq div ul {
+        margin: 0 0 10px;
+        padding-left: 1.2em;
+      }
+      details.faq div li {
+        margin-bottom: 6px;
+      }
+      details.faq code {
+        overflow-wrap: anywhere;
+      }
 
       footer {
         border-top: 1px solid var(--border);
@@ -588,8 +598,8 @@
               <div class="shot">
                 <img
                   src="assets/session-dark.png"
-                  width="2240"
-                  height="1440"
+                  width="2464"
+                  height="1664"
                   loading="lazy"
                   alt="A running 45-minute session: the intention as a title, the dial filled in the category color, 27:35 left, and the day's sessions in the calendar on the right."
                 />
@@ -606,8 +616,8 @@
               <div class="shot">
                 <img
                   src="assets/suggestions.png"
-                  width="2240"
-                  height="1440"
+                  width="2464"
+                  height="1664"
                   loading="lazy"
                   alt="The intention field open with suggestions: recent intentions with their category, and tasks from a Markdown file and GitHub issues."
                 />
@@ -623,10 +633,10 @@
               <div class="shot">
                 <img
                   src="assets/overtime.gif"
-                  width="2240"
-                  height="1440"
+                  width="800"
+                  height="540"
                   loading="lazy"
-                  alt="Overtime: the whole timer panel tinted with the category color, +03:41 and a Start break button."
+                  alt="The last seconds of a 25-minute session: the countdown reaches zero, the timer panel takes the category color and starts counting overtime, with a Start break button."
                 />
               </div>
               <figcaption>
@@ -639,8 +649,8 @@
               <div class="shot">
                 <img
                   src="assets/reflection.png"
-                  width="2240"
-                  height="1440"
+                  width="2464"
+                  height="1664"
                   loading="lazy"
                   alt="The reflection screen: “What did you learn during this session?”, three moods (distracted, neutral, focused), notes and Validate session."
                 />
@@ -655,8 +665,8 @@
               <div class="shot">
                 <img
                   src="assets/analytics.png"
-                  width="2240"
-                  height="1440"
+                  width="2464"
+                  height="1664"
                   loading="lazy"
                   alt="The journal in month view: total focus, average per day, most productive hour, moods and the daily goal streak."
                 />
@@ -672,8 +682,8 @@
               <div class="shot">
                 <img
                   src="assets/blocked.png"
-                  width="2240"
-                  height="1440"
+                  width="2464"
+                  height="1664"
                   loading="lazy"
                   alt="The page shown instead of a blocked site: “Focused on Write the launch post”, a countdown dial at 27:36 and a five-minute emergency unblock."
                 />
@@ -689,10 +699,10 @@
               <div class="shot mini">
                 <img
                   src="assets/mini.gif"
-                  width="544"
-                  height="128"
+                  width="500"
+                  height="185"
                   loading="lazy"
-                  alt="The mini player: the intention, 15:48 left, a progress ring, pause and stop buttons."
+                  alt="The mini player: the intention, the time left and a progress ring; pausing and resuming from its buttons."
                 />
               </div>
               <figcaption>
@@ -705,8 +715,8 @@
               <div class="shot">
                 <img
                   src="assets/automation.png"
-                  width="2240"
-                  height="1440"
+                  width="2464"
+                  height="1664"
                   loading="lazy"
                   alt="Settings › Automations: Do Not Disturb, the momentum:// URL scheme and command-line examples."
                 />
@@ -903,10 +913,25 @@
             <summary>macOS says the app cannot be opened</summary>
             <div>
               <p>
-                Until the app is notarized, open the <code>.dmg</code>, drag Momentum to
-                Applications, then right-click it and choose <em>Open</em> the first time. After
-                that it opens normally.
+                Momentum is not notarized by Apple yet, so macOS blocks its first launch. Open the
+                <code>.dmg</code>, drag Momentum to Applications and open it once, then:
               </p>
+              <ul>
+                <li>
+                  <strong>macOS 15 Sequoia and later</strong>: click <em>Done</em>, open
+                  <em>System Settings → Privacy &amp; Security</em>, scroll to <em>Security</em>,
+                  click <em>Open Anyway</em> next to Momentum and confirm.
+                </li>
+                <li>
+                  <strong>macOS 14 and earlier</strong>: right-click Momentum in Applications and
+                  choose <em>Open</em>.
+                </li>
+                <li>
+                  Or in Terminal:
+                  <code>xattr -dr com.apple.quarantine /Applications/Momentum.app</code>
+                </li>
+              </ul>
+              <p>This is needed once; after that Momentum opens normally.</p>
             </div>
           </details>
           <details class="faq">

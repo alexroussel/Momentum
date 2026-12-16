@@ -135,8 +135,15 @@ Download the installer for your system above.
 
 - **Windows**: run the `-setup.exe`. Windows SmartScreen may warn about an unknown publisher until the app
   is code-signed: choose _More info → Run anyway_.
-- **macOS**: open the `.dmg` and drag Momentum to Applications. Until the app is notarized, right-click it
-  and choose _Open_ the first time.
+- **macOS**: open the `.dmg` and drag Momentum to Applications. The app is not notarized yet, so macOS
+  blocks the first launch:
+  - macOS 15 Sequoia and later: open Momentum, click _Done_, then go to _System Settings → Privacy &
+    Security_, scroll to _Security_ and click _Open Anyway_ next to Momentum, and confirm.
+  - macOS 14 and earlier: right-click Momentum in Applications and choose _Open_.
+  - Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/Momentum.app`.
+
+  This is needed once; after that Momentum opens normally.
+
 - **Linux**: make the AppImage executable (`chmod +x Momentum-linux-*.AppImage`) and run it, or install the
   `.deb` / `.rpm` from the releases page.
 

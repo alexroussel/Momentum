@@ -17,6 +17,7 @@ public static class Win {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr hWnd, int attr, out RECT rect, int size);
 }
 "@
 [Win]::SetProcessDPIAware() | Out-Null
@@ -39,6 +40,18 @@ $ok = [Win]::PrintWindow($hwnd, $hdc, 2)
 $g.ReleaseHdc($hdc)
 $g.Dispose()
 if (-not $ok) { throw "PrintWindow failed" }
+
+# Keep only the visible frame (DWMWA_EXTENDED_FRAME_BOUNDS = 9): GetWindowRect includes the
+# invisible resize borders.
+$visible = New-Object Win+RECT
+$size = [System.Runtime.InteropServices.Marshal]::SizeOf([type][Win+RECT])
+if ([Win]::DwmGetWindowAttribute($hwnd, 9, [ref]$visible, $size) -eq 0) {
+  $crop = New-Object System.Drawing.Rectangle ($visible.Left - $rect.Left), ($visible.Top - $rect.Top), ($visible.Right - $visible.Left), ($visible.Bottom - $visible.Top)
+  Write-Host "visible frame $($crop.Width)x$($crop.Height) at +$($crop.X),+$($crop.Y)"
+  $cropped = $bmp.Clone($crop, $bmp.PixelFormat)
+  $bmp.Dispose()
+  $bmp = $cropped
+}
 $bmp.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png)
 $bmp.Dispose()
 Write-Host "saved $Out"

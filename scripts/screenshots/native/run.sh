@@ -17,6 +17,31 @@ exe="$root/target/debug/momentum"
 native_path() { if [ "$os" = windows ]; then cygpath -w "$1"; else echo "$1"; fi; }
 if [ "$os" = windows ]; then exe="$exe.exe"; fi
 
+# Runners live in UTC: move the clock to mid-afternoon so "today" has sessions to show.
+offset=$((15 - 10#$(date -u +%H)))
+if [ $offset -gt 14 ]; then offset=$((offset - 24)); fi
+if [ $offset -lt -12 ]; then offset=$((offset + 24)); fi
+case "$os" in
+  windows)
+    zones=("Dateline Standard Time" "UTC-11" "Hawaiian Standard Time" "UTC-09" "UTC-08"
+      "US Mountain Standard Time" "Central America Standard Time" "SA Pacific Standard Time"
+      "SA Western Standard Time" "SA Eastern Standard Time" "UTC-02" "Cape Verde Standard Time"
+      "UTC" "W. Central Africa Standard Time" "South Africa Standard Time" "Arab Standard Time"
+      "Arabian Standard Time" "West Asia Standard Time" "Bangladesh Standard Time"
+      "SE Asia Standard Time" "Singapore Standard Time" "Tokyo Standard Time"
+      "West Pacific Standard Time" "Central Pacific Standard Time" "UTC+12" "UTC+13"
+      "Line Islands Standard Time")
+    tzutil //s "${zones[$((offset + 12))]}"
+    ;;
+  *)
+    # Etc/GMT signs are inverted: Etc/GMT-3 is UTC+3.
+    if [ $offset -ge 0 ]; then zone="Etc/GMT-$offset"; else zone="Etc/GMT+$((-offset))"; fi
+    if [ "$os" = macos ]; then sudo ln -sf "/usr/share/zoneinfo/$zone" /etc/localtime; fi
+    export TZ="$zone"
+    ;;
+esac
+echo "UTC$( [ $offset -ge 0 ] && echo + )$offset, local time $(date +%H:%M)"
+
 node "$root/scripts/screenshots/demo-data.mjs" "$out/demo.json"
 MOMENTUM_SHOWCASE_IMPORT="$(native_path "$out/demo.json")"
 MOMENTUM_SHOWCASE_GEOMETRY="$(native_path "$out/geometry.json")"

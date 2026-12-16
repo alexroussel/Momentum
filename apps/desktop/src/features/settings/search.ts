@@ -44,27 +44,49 @@ const readable = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-function strings(value: unknown, keep: (key: string) => boolean, out: string[], top = true) {
-  if (typeof value === "string") {
-    const text = readable(value);
-    if (text.length > 1) out.push(text);
-  } else if (value && typeof value === "object") {
-    for (const [key, v] of Object.entries(value)) {
-      if (top && !keep(key)) continue;
-      // Placeholders, errors and confirmations are not what people look for.
-      if (/(Placeholder|Error|Confirm)$/.test(key)) continue;
-      strings(v, keep, out, false);
+/** A setting as found: the label shown in the results, and all the words it can be found by. */
+interface Entry {
+  label: string;
+  words: string;
+}
+
+/**
+ * Settings of a locale subtree: each label with its `<key>Hint` description, so a word of the
+ * description finds the setting itself. Section intros (`intro`) stand for the section.
+ */
+function entries(
+  value: unknown,
+  keep: (key: string) => boolean,
+  intro: string,
+  out: Entry[],
+  top = true,
+) {
+  if (!value || typeof value !== "object") return;
+  const tree = value as Record<string, unknown>;
+  for (const [key, v] of Object.entries(tree)) {
+    if (top && !keep(key)) continue;
+    // Placeholders, errors and confirmations are not what people look for.
+    if (/(Placeholder|Error|Confirm)$/.test(key)) continue;
+    if (typeof v !== "string") {
+      entries(v, keep, intro, out, false);
+      continue;
     }
+    const text = readable(v);
+    if (text.length < 2) continue;
+    if (key.endsWith("Hint") && typeof tree[key.slice(0, -4)] === "string") continue;
+    const hint = tree[`${key}Hint`];
+    const words = typeof hint === "string" ? `${text} ${readable(hint)}` : text;
+    out.push({ label: key === "intro" ? intro : text, words });
   }
 }
 
-function sectionStrings(section: SettingsSection, language: string): string[] {
-  const out: string[] = [];
+function sectionEntries(section: SettingsSection, title: string, language: string): Entry[] {
+  const out: Entry[] = [];
   for (const source of SOURCES[section]) {
     const { tree, keys } = typeof source === "string" ? { tree: source, keys: () => true } : source;
-    strings(i18n.getResource(language, "common", tree), keys, out);
+    entries(i18n.getResource(language, "common", tree), keys, title, out);
   }
-  return [...new Set(out)];
+  return out;
 }
 
 export interface SettingsHit {
@@ -74,7 +96,8 @@ export interface SettingsHit {
   match?: string;
 }
 
-/** Sections matching every word of the query, best first; at most two settings per section. */
+/** Settings matching every word of the query (label or description), best first; at most two
+ * per section. */
 export function searchSettings(query: string, language = i18n.language): SettingsHit[] {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
@@ -85,14 +108,15 @@ export function searchSettings(query: string, language = i18n.language): Setting
   const hits: (SettingsHit & { rank: number })[] = [];
   for (const section of SETTINGS_SECTIONS) {
     const title = i18n.t(`settings.sections.${section}`, { lng: language });
-    const titleHit = has(title);
+    const found = sectionEntries(section, title, language).filter((e) => has(e.words));
+    const titleHit = has(title) || found.some((e) => e.label === title);
     if (titleHit) hits.push({ section, title, rank: 0 });
-    const matches = sectionStrings(section, language)
-      .filter((s) => has(s) && s !== title)
-      // Short labels before long hints.
+    const labels = [...new Set(found.map((e) => e.label))]
+      .filter((label) => label !== title)
+      // Short labels first.
       .sort((a, b) => a.length - b.length)
       .slice(0, titleHit ? 1 : 2);
-    for (const match of matches) hits.push({ section, title, match, rank: 1 });
+    for (const match of labels) hits.push({ section, title, match, rank: 1 });
   }
   return hits
     .sort((a, b) => a.rank - b.rank)

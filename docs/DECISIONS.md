@@ -531,6 +531,23 @@ Format: context → options → decision → consequences. All ADRs below were a
 - Settings search (Ctrl+F in Settings): matches every word, ignoring case and accents, against
   the section titles and the locale strings of each section (`settings/search.ts` maps sections to
   locale subtrees, so a new setting is searchable once its strings are in the right subtree). A
-  result opens the section, scrolls to the setting and flashes it.
+  result opens the section, scrolls to the setting and flashes it. A setting is listed once, by its label,
+  even when the words are in its description (`<key>Hint`).
 - The calendar toggle shows "panel open" while the calendar is visible and "panel closed" while it
   is hidden.
+
+## ADR-061 — Calendar zoom follows the day's sessions; UI spacing pass
+- The timeline's scale is no longer a fixed 48 px per hour. Per day it takes the larger of: the
+  zoom where the shortest session (5 min at least) is 20 px tall, so its title shows; and the zoom
+  where the first to the last session, with 30 min of margin each side, fits the view. Zooms snap
+  to levels (48, 60, 72, 96, 120, 144, 180, 240 px/h) so a running session doesn't make the scale
+  creep. Readability wins: when both can't hold, the view starts at the first session and scrolls.
+  Opening a day frames its sessions (centered when they fit); a zoom change on the same day keeps
+  the middle of the view in place. Half-hour lines show from 96 px/h.
+- A session's duration sits on its title's first line (shared baseline) whatever the block's
+  height, instead of the bottom-right corner of tall blocks.
+- Spacing fixes: the hour gutter is wide enough for the "now" tag in 12 h format; the day dot of
+  the week strip sits clear of the date; the add button keeps the same gap to the scrollbar as to
+  the bottom; the sound toggle moved to the right of the timer footer, balancing the theme switch.
+- Thin scrollbars without a track across the app (`scrollbar-width: thin`): the default Windows
+  scrollbars (15 px with arrows) crowded every scrolling panel.

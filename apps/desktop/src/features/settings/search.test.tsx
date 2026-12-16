@@ -16,6 +16,16 @@ describe("settings search", () => {
     // Every word must match, in any order.
     expect(searchSettings("login launch", "en").map((h) => h.section)).toContain("general");
     expect(searchSettings("zzzz", "en")).toEqual([]);
+    // A word of the description finds the setting once, by its label.
+    const breath = searchSettings("breath", "en");
+    expect(breath.filter((h) => h.section === "timer")).toEqual([
+      { section: "timer", title: "Timer", match: "Breathing before focus" },
+    ]);
+    expect(searchSettings("tray", "en")).toContainEqual({
+      section: "general",
+      title: "General",
+      match: "Start in the background",
+    });
   });
 
   it("ignores case and accents", () => {

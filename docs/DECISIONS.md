@@ -493,3 +493,13 @@ Format: context → options → decision → consequences. All ADRs below were a
   calendar and analytics look the same on every run; time then flows normally so animations finish.
 - Window chrome (title bar, tray, menu bar) is not part of the captures; the mini player and the
   extension's blocked page (stubbed `chrome` API) are captured on their own.
+
+## ADR-058 — Static download page on GitHub Pages
+- One hand-written HTML file (`site/index.html`), no framework or build step: the workflow `pages.yml`
+  copies it with the README captures and the icon, writes the latest release's version into it, and
+  deploys it to GitHub Pages (`https://alexroussel.github.io/Momentum/`). It redeploys when the page or
+  captures change and when a release is published.
+- No external requests: system fonts (Inter when installed), no analytics, no CDN. The visitor's OS and
+  architecture (User-Agent Client Hints when available) only pick the highlighted installer; every link
+  points at `releases/latest/download/` (ADR-056), so the page never needs editing for a new version.
+- The hero video stays paused when the OS asks for reduced motion.

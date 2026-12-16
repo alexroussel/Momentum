@@ -58,6 +58,11 @@
   (HTTP 200) from `releases/latest/download/`.
 - Builds are not code-signed (Windows SmartScreen and macOS Gatekeeper warn, see README).
 
+### Download page
+- `site/index.html` deployed by `pages.yml` to https://alexroussel.github.io/Momentum/ (ADR-058): hero
+  video, features, three promises, per-OS downloads with the visitor's system highlighted, install FAQ.
+  Checked in the browser preview (desktop dark, mobile light, no horizontal scroll, no console error).
+
 ### Not yet verified
 - An actual update from one signed release to the next (needs two published releases).
 - Screen readers (Narrator, VoiceOver, Orca) on the real app; 60 fps of the dial measured with a profiler.

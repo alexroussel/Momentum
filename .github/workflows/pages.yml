@@ -1,0 +1,55 @@
+name: Download page
+
+# Builds the static download page (site/) with the README captures and deploys it to GitHub Pages.
+# Runs when the page or captures change, and when a release is published (to show its version).
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/assets/**", "assets/icon/**", ".github/workflows/pages.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Assemble the site
+        run: |
+          set -euo pipefail
+          version="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          version="${version#v}"
+          mkdir -p _site/assets
+          sed "s/{{VERSION}}/${version}/g" site/index.html > _site/index.html
+          cp docs/assets/*.png docs/assets/hero.mp4 docs/assets/hero.webm _site/assets/
+          cp assets/icon/momentum.svg _site/assets/icon.svg
+          if grep -q '{{' _site/index.html; then echo "Unreplaced placeholder" >&2; exit 1; fi
+          ls -la _site _site/assets
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

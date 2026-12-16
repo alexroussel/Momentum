@@ -24,7 +24,8 @@ A local-first focus timer for Windows, macOS and Linux — native on x64 and ARM
 [![Linux x64 AppImage](https://img.shields.io/badge/Linux-x64%20AppImage-2b2b2f?style=for-the-badge&logo=linux)](https://github.com/alexroussel/momentum/releases/latest/download/Momentum-linux-x86_64.AppImage)
 [![Linux ARM64 AppImage](https://img.shields.io/badge/Linux-ARM64%20AppImage-2b2b2f?style=for-the-badge&logo=linux)](https://github.com/alexroussel/momentum/releases/latest/download/Momentum-linux-arm64.AppImage)
 
-`.msi`, `.deb` and `.rpm` packages are on the [releases page](https://github.com/alexroussel/momentum/releases/latest).
+`.msi`, `.deb` and `.rpm` packages are on the [download page](https://alexroussel.github.io/Momentum/) and the
+[releases page](https://github.com/alexroussel/momentum/releases/latest).
 Momentum updates itself (signed updates, installed when you restart).
 
 </div>

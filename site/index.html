@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Momentum — a local-first focus timer</title>
+    <meta
+      name="description"
+      content="Momentum is a free, open-source focus timer for Windows, macOS and Linux. Name what you are about to do, turn the dial, focus. No account, no cloud, no telemetry."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#1e1e20" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Momentum — a local-first focus timer" />
+    <meta
+      property="og:description"
+      content="Focus in sessions. Block distractions. See your progress. Free and open source, for Windows, macOS and Linux."
+    />
+    <meta property="og:image" content="assets/session-dark.png" />
+    <meta property="og:type" content="website" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #1e1e20;
+        --panel: #2a2a2d;
+        --card: #323236;
+        --inset: #161618;
+        --border: rgb(63 63 69 / 0.6);
+        --text-1: #f2f2f3;
+        --text-2: #b1b1b9;
+        --text-3: #9c9ca4;
+        --accent: #e5484d;
+        --accent-hi: #f07178;
+        --on-accent: #ffffff;
+        --accent-soft: rgb(229 72 77 / 0.14);
+        --shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+        --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          color-scheme: light;
+          --bg: #f4f3ef;
+          --panel: #fbfaf7;
+          --card: #ffffff;
+          --inset: #e9e7e1;
+          --border: #dedbd3;
+          --text-1: #17171a;
+          --text-2: #55555e;
+          --text-3: #666670;
+          --accent: #d93a40;
+          --accent-hi: #c4313a;
+          --accent-soft: rgb(217 58 64 / 0.1);
+          --shadow: 0 24px 60px rgb(23 23 26 / 0.14);
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text-1);
+        font-family: var(--font);
+        font-size: 17px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      img,
+      video {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+      a {
+        color: inherit;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+      code,
+      kbd {
+        font-family: var(--mono);
+        font-size: 0.88em;
+      }
+      code {
+        background: var(--inset);
+        padding: 0.1em 0.4em;
+        border-radius: 6px;
+      }
+      .wrap {
+        width: min(1120px, 100% - 32px);
+        margin-inline: auto;
+      }
+      .skip {
+        position: absolute;
+        left: -9999px;
+      }
+      .skip:focus {
+        left: 16px;
+        top: 16px;
+        background: var(--card);
+        padding: 8px 12px;
+        border-radius: 8px;
+        z-index: 10;
+      }
+
+      /* Header */
+      header.top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-block: 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 650;
+        font-size: 18px;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .brand img {
+        width: 32px;
+        height: 32px;
+      }
+      nav.links {
+        display: flex;
+        gap: 20px;
+        font-size: 15px;
+        color: var(--text-2);
+      }
+      nav.links a {
+        text-decoration: none;
+      }
+      nav.links a:hover {
+        color: var(--text-1);
+      }
+      @media (max-width: 560px) {
+        nav.links .hide-sm {
+          display: none;
+        }
+      }
+
+      /* Hero */
+      .hero {
+        text-align: center;
+        padding-block: 48px 32px;
+      }
+      .hero h1 {
+        font-size: clamp(36px, 6vw, 64px);
+        line-height: 1.05;
+        letter-spacing: -0.035em;
+        font-weight: 700;
+        margin: 0 auto 18px;
+        text-wrap: balance;
+      }
+      .hero h1 span {
+        display: block;
+        color: var(--accent);
+      }
+      .hero p.lede {
+        font-size: clamp(17px, 2.2vw, 20px);
+        color: var(--text-2);
+        max-width: 38em;
+        margin: 0 auto 32px;
+        text-wrap: pretty;
+      }
+      .cta {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 0 26px;
+        border-radius: 14px;
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition:
+          transform 120ms var(--ease),
+          background-color 120ms var(--ease);
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--on-accent);
+        box-shadow: 0 10px 30px rgb(229 72 77 / 0.35);
+      }
+      .btn-primary:hover {
+        background: var(--accent-hi);
+      }
+      .btn-primary:active {
+        transform: translateY(1px);
+      }
+      .btn svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+      }
+      .cta .meta {
+        font-size: 14px;
+        color: var(--text-3);
+      }
+      .cta .meta a {
+        color: var(--text-2);
+      }
+
+      .stage {
+        margin: 48px auto 0;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        background: var(--inset);
+        max-width: 1000px;
+        aspect-ratio: 1120 / 720;
+      }
+      .stage video,
+      .stage img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 10px;
+        margin: 28px auto 0;
+        padding: 0;
+        list-style: none;
+        font-size: 14px;
+        color: var(--text-2);
+      }
+      .pills li {
+        padding: 6px 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--panel);
+      }
+
+      /* Sections */
+      section {
+        padding-block: 72px;
+      }
+      section h2 {
+        font-size: clamp(26px, 3.6vw, 38px);
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+        margin: 0 0 12px;
+        text-wrap: balance;
+      }
+      section .intro {
+        color: var(--text-2);
+        max-width: 40em;
+        margin: 0 0 40px;
+      }
+
+      .features {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+      @media (max-width: 760px) {
+        .features {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .feature {
+        margin: 0;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .feature .shot {
+        background: var(--inset);
+        aspect-ratio: 1120 / 720;
+        border-bottom: 1px solid var(--border);
+      }
+      .feature .shot img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top left;
+      }
+      .feature .shot.mini {
+        display: grid;
+        place-items: center;
+      }
+      .feature .shot.mini img {
+        width: min(62%, 340px);
+        height: auto;
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+      }
+      .feature figcaption {
+        padding: 20px 22px 24px;
+        color: var(--text-2);
+        font-size: 16px;
+      }
+      .feature figcaption b {
+        display: block;
+        color: var(--text-1);
+        font-size: 18px;
+        margin-bottom: 4px;
+      }
+
+      .principles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      @media (max-width: 760px) {
+        .principles {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .principles li {
+        padding: 24px;
+        border-radius: 16px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        color: var(--text-2);
+      }
+      .principles b {
+        display: block;
+        color: var(--text-1);
+        font-size: 18px;
+        margin-bottom: 6px;
+      }
+      .principles .dot {
+        display: block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-bottom: 16px;
+        box-shadow: 0 0 0 6px var(--accent-soft);
+      }
+
+      /* Downloads */
+      .platforms {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+      @media (max-width: 860px) {
+        .platforms {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .platform {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .platform.is-yours {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px var(--accent-soft);
+      }
+      .platform header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 650;
+        font-size: 19px;
+      }
+      .platform header svg {
+        width: 22px;
+        height: 22px;
+      }
+      .platform header .tag {
+        margin-left: auto;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+      .platform ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .dl {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        text-decoration: none;
+        transition: background-color 120ms var(--ease);
+      }
+      .dl:hover {
+        background: var(--inset);
+      }
+      .dl span:first-child {
+        font-weight: 600;
+      }
+      .dl span:last-child {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text-3);
+      }
+      .platform p {
+        margin: auto 0 0;
+        font-size: 14px;
+        color: var(--text-3);
+      }
+      .after-dl {
+        margin-top: 28px;
+        color: var(--text-2);
+        font-size: 15px;
+      }
+
+      details.faq {
+        border-top: 1px solid var(--border);
+        padding-block: 18px;
+      }
+      details.faq:last-of-type {
+        border-bottom: 1px solid var(--border);
+      }
+      details.faq summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 18px;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      details.faq summary::-webkit-details-marker {
+        display: none;
+      }
+      details.faq summary::after {
+        content: "+";
+        color: var(--text-3);
+        font-weight: 400;
+        font-size: 22px;
+        line-height: 1;
+      }
+      details.faq[open] summary::after {
+        content: "−";
+      }
+      details.faq div {
+        color: var(--text-2);
+        padding-top: 10px;
+        max-width: 46em;
+      }
+      details.faq div p {
+        margin: 0 0 10px;
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        padding-block: 32px 48px;
+        color: var(--text-3);
+        font-size: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      footer nav {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#download">Skip to downloads</a>
+
+    <div class="wrap">
+      <header class="top">
+        <a class="brand" href="./">
+          <img src="assets/icon.svg" alt="" width="32" height="32" />
+          Momentum
+        </a>
+        <nav class="links" aria-label="Main">
+          <a class="hide-sm" href="#features">Features</a>
+          <a href="#download">Download</a>
+          <a href="https://github.com/alexroussel/momentum">GitHub</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="title">
+          <h1 id="title">Focus in sessions. <span>Keep the momentum.</span></h1>
+          <p class="lede">
+            Name what you are about to do, turn the dial, focus. Momentum blocks what distracts you,
+            asks how it went, and shows you when you do your best work. Free, open source, and
+            entirely on your computer.
+          </p>
+
+          <div class="cta">
+            <a class="btn btn-primary" id="primary-dl" href="#download">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+              </svg>
+              <span id="primary-label">Download Momentum</span>
+            </a>
+            <div class="meta">
+              <span id="primary-meta">Version {{VERSION}} · Windows, macOS and Linux</span> ·
+              <a href="#download">Other platforms</a>
+            </div>
+          </div>
+
+          <div class="stage">
+            <video
+              id="hero-video"
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="assets/main-dark.png"
+              aria-label="Typing the intention “Write the launch post”, turning the dial to 45 minutes and starting the session: the dial fills with the category color and counts down."
+            >
+              <source src="assets/hero.webm" type="video/webm" />
+              <source src="assets/hero.mp4" type="video/mp4" />
+            </video>
+          </div>
+
+          <ul class="pills" aria-label="At a glance">
+            <li>Windows · macOS · Linux</li>
+            <li>x64 and ARM64</li>
+            <li>No account</li>
+            <li>No telemetry</li>
+            <li>MIT licensed</li>
+          </ul>
+        </section>
+
+        <section id="features" aria-labelledby="features-title">
+          <h2 id="features-title">Everything a focus session needs, nothing it doesn't</h2>
+          <p class="intro">
+            A dial to set the time, an intention to keep you honest, a short reflection to learn
+            from it. The rest stays out of the way until you need it.
+          </p>
+
+          <div class="features">
+            <figure class="feature">
+              <div class="shot">
+                <img
+                  src="assets/session-dark.png"
+                  width="2240"
+                  height="1440"
+                  loading="lazy"
+                  alt="A running 45-minute session: the intention as a title, the dial filled in the category color, 27:35 left, and the day's sessions in the calendar on the right."
+                />
+              </div>
+              <figcaption>
+                <b>A dial, not a form.</b>
+                Drag, scroll or type a duration (<code>45</code>, <code>1h30</code>,
+                <code>-10</code> for a break). The dial and the window take the color of the
+                category.
+              </figcaption>
+            </figure>
+
+            <figure class="feature">
+              <div class="shot">
+                <img
+                  src="assets/suggestions.png"
+                  width="2240"
+                  height="1440"
+                  loading="lazy"
+                  alt="The intention field open with suggestions: recent intentions with their category, and tasks from a Markdown file and GitHub issues."
+                />
+              </div>
+              <figcaption>
+                <b>Intentions you already had.</b>
+                Recent intentions with their category, plus open tasks from Todoist, Linear, GitHub,
+                a Markdown file or Things.
+              </figcaption>
+            </figure>
+
+            <figure class="feature">
+              <div class="shot">
+                <img
+                  src="assets/overtime.png"
+                  width="2240"
+                  height="1440"
+                  loading="lazy"
+                  alt="Overtime: the whole timer panel tinted with the category color, +03:41 and a Start break button."
+                />
+              </div>
+              <figcaption>
+                <b>Overtime, not an alarm.</b>
+                When the planned time is up the timer keeps counting, so you can finish the thought.
+              </figcaption>
+            </figure>
+
+            <figure class="feature">
+              <div class="shot">
+                <img
+                  src="assets/reflection.png"
+                  width="2240"
+                  height="1440"
+                  loading="lazy"
+                  alt="The reflection screen: “What did you learn during this session?”, three moods (distracted, neutral, focused), notes and Validate session."
+                />
+              </div>
+              <figcaption>
+                <b>A ten-second reflection.</b>
+                Distracted, neutral or focused, plus a note. It becomes your history.
+              </figcaption>
+            </figure>
+
+            <figure class="feature">
+              <div class="shot">
+                <img
+                  src="assets/analytics.png"
+                  width="2240"
+                  height="1440"
+                  loading="lazy"
+                  alt="The journal in month view: total focus, average per day, most productive hour, moods and the daily goal streak."
+                />
+              </div>
+              <figcaption>
+                <b>Analytics that answer questions.</b>
+                Your most productive hour, your most distracted moments, streaks, moods and focus by
+                category, with full-text search.
+              </figcaption>
+            </figure>
+
+            <figure class="feature">
+              <div class="shot">
+                <img
+                  src="assets/blocked.png"
+                  width="2240"
+                  height="1440"
+                  loading="lazy"
+                  alt="The page shown instead of a blocked site: “Focused on Write the launch post”, a countdown dial at 27:36 and a five-minute emergency unblock."
+                />
+              </div>
+              <figcaption>
+                <b>Blocks what distracts you.</b>
+                Sites (browser extension) and apps, allow- or block-list, with an honest five-minute
+                emergency exit.
+              </figcaption>
+            </figure>
+
+            <figure class="feature">
+              <div class="shot mini">
+                <img
+                  src="assets/mini.png"
+                  width="544"
+                  height="128"
+                  loading="lazy"
+                  alt="The mini player: the intention, 15:48 left, a progress ring, pause and stop buttons."
+                />
+              </div>
+              <figcaption>
+                <b>Always within reach.</b>
+                A floating mini player, a menu bar or tray timer, and global shortcuts.
+              </figcaption>
+            </figure>
+
+            <figure class="feature">
+              <div class="shot">
+                <img
+                  src="assets/automation.png"
+                  width="2240"
+                  height="1440"
+                  loading="lazy"
+                  alt="Settings › Automations: Do Not Disturb, the momentum:// URL scheme and command-line examples."
+                />
+              </div>
+              <figcaption>
+                <b>Scriptable.</b>
+                <code>momentum://</code> links, a CLI, scripts and webhooks on every timer event,
+                calendars, Slack status and Do Not Disturb.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section aria-labelledby="principles-title">
+          <h2 id="principles-title">Your focus is nobody else's data</h2>
+          <p class="intro">Momentum is built on three promises that will not change.</p>
+          <ul class="principles">
+            <li>
+              <span class="dot" aria-hidden="true"></span>
+              <b>Local-first</b>
+              Sessions, reflections and settings live in a database on your computer. Export or back
+              them up whenever you like.
+            </li>
+            <li>
+              <span class="dot" aria-hidden="true"></span>
+              <b>No account, no tracking</b>
+              Nothing to sign up for and no telemetry. Nothing leaves your computer unless you
+              connect an integration, and the update check can be turned off.
+            </li>
+            <li>
+              <span class="dot" aria-hidden="true"></span>
+              <b>Light and native</b>
+              Built with Rust and Tauri, it starts in under a second and stays quiet in the
+              background while you work.
+            </li>
+          </ul>
+        </section>
+
+        <section id="download" aria-labelledby="download-title">
+          <h2 id="download-title">Download Momentum {{VERSION}}</h2>
+          <p class="intro">
+            Free for everyone. Momentum updates itself: signed updates are downloaded in the
+            background and installed when you restart.
+          </p>
+
+          <div class="platforms">
+            <article class="platform" data-os="windows">
+              <header>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M3 5.5 10.5 4.4v7.1H3zm8.5-1.2L21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zm8.5 0H21V21l-9.5-1.3z"
+                  />
+                </svg>
+                Windows
+              </header>
+              <ul>
+                <li>
+                  <a
+                    class="dl"
+                    data-arch="x64"
+                    href="https://github.com/alexroussel/momentum/releases/latest/download/Momentum-windows-x64-setup.exe"
+                    ><span>Installer</span><span>x64 · .exe</span></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dl"
+                    data-arch="arm64"
+                    href="https://github.com/alexroussel/momentum/releases/latest/download/Momentum-windows-arm64-setup.exe"
+                    ><span>Installer</span><span>ARM64 · .exe</span></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dl"
+                    href="https://github.com/alexroussel/momentum/releases/latest/download/Momentum-windows-x64.msi"
+                    ><span>MSI package</span><span>x64 · .msi</span></a
+                  >
+                </li>
+              </ul>
+              <p>Windows 10 and 11.</p>
+            </article>
+
+            <article class="platform" data-os="mac">
+              <header>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.3.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1.1-2.8-4.2zM13.9 5.1c.7-.9 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"
+                  />
+                </svg>
+                macOS
+              </header>
+              <ul>
+                <li>
+                  <a
+                    class="dl"
+                    data-arch="any"
+                    href="https://github.com/alexroussel/momentum/releases/latest/download/Momentum-macos-universal.dmg"
+                    ><span>Disk image</span><span>Universal · .dmg</span></a
+                  >
+                </li>
+              </ul>
+              <p>One download for Apple silicon and Intel Macs, macOS 11 or later.</p>
+            </article>
+
+            <article class="platform" data-os="linux">
+              <header>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="14" rx="2" />
+                  <path d="m7 9 3 2.5L7 14m5 0h5" />
+                </svg>
+                Linux
+              </header>
+              <ul>
+                <li>
+                  <a
+                    class="dl"
+                    data-arch="x64"
+                    href="https://github.com/alexroussel/momentum/releases/latest/download/Momentum-linux-x86_64.AppImage"
+                    ><span>AppImage</span><span>x64</span></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dl"
+                    data-arch="arm64"
+                    href="https://github.com/alexroussel/momentum/releases/latest/download/Momentum-linux-arm64.AppImage"
+                    ><span>AppImage</span><span>ARM64</span></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dl"
+                    href="https://github.com/alexroussel/momentum/releases/latest/download/Momentum-linux-amd64.deb"
+                    ><span>Debian, Ubuntu</span><span>x64 · .deb</span></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dl"
+                    href="https://github.com/alexroussel/momentum/releases/latest/download/Momentum-linux-arm64.deb"
+                    ><span>Debian, Ubuntu</span><span>ARM64 · .deb</span></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dl"
+                    href="https://github.com/alexroussel/momentum/releases/latest/download/Momentum-linux-x86_64.rpm"
+                    ><span>Fedora, openSUSE</span><span>x64 · .rpm</span></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dl"
+                    href="https://github.com/alexroussel/momentum/releases/latest/download/Momentum-linux-aarch64.rpm"
+                    ><span>Fedora, openSUSE</span><span>ARM64 · .rpm</span></a
+                  >
+                </li>
+              </ul>
+            </article>
+          </div>
+
+          <p class="after-dl">
+            Release notes and older versions are on
+            <a href="https://github.com/alexroussel/momentum/releases">GitHub Releases</a>. The site
+            blocker is a browser extension: see
+            <a href="https://github.com/alexroussel/momentum#browser-extension-site-blocker"
+              >how to install it</a
+            >.
+          </p>
+        </section>
+
+        <section aria-labelledby="faq-title">
+          <h2 id="faq-title">Before you install</h2>
+          <details class="faq">
+            <summary>Windows says “Windows protected your PC”</summary>
+            <div>
+              <p>
+                Momentum is not code-signed yet, so SmartScreen does not know the publisher. Choose
+                <em>More info</em>, then <em>Run anyway</em>. The installer is built from the public
+                source by GitHub Actions.
+              </p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>macOS says the app cannot be opened</summary>
+            <div>
+              <p>
+                Until the app is notarized, open the <code>.dmg</code>, drag Momentum to
+                Applications, then right-click it and choose <em>Open</em> the first time. After
+                that it opens normally.
+              </p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>How do I run the AppImage?</summary>
+            <div>
+              <p>
+                Make it executable with <code>chmod +x Momentum-linux-*.AppImage</code> and run it,
+                or install the <code>.deb</code> or <code>.rpm</code> package instead.
+              </p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>I used Session before. Can I bring my history?</summary>
+            <div>
+              <p>
+                Yes. Momentum reads Session's CSV and JSON exports: Settings › Data, or Journal ›
+                Data › Import. Duplicates are skipped and categories are matched by name, so
+                importing twice is safe.
+              </p>
+            </div>
+          </details>
+        </section>
+      </main>
+
+      <footer>
+        <span>Momentum · MIT License · Made with Rust, Tauri and React</span>
+        <nav aria-label="Footer">
+          <a href="https://github.com/alexroussel/momentum">Source code</a>
+          <a href="https://github.com/alexroussel/momentum/blob/main/CHANGELOG.md">Changelog</a>
+          <a href="https://github.com/alexroussel/momentum/issues">Report an issue</a>
+        </nav>
+      </footer>
+    </div>
+
+    <script>
+      (async () => {
+        const BASE = "https://github.com/alexroussel/momentum/releases/latest/download/";
+        const files = {
+          "windows-x64": ["Momentum-windows-x64-setup.exe", "Windows"],
+          "windows-arm64": ["Momentum-windows-arm64-setup.exe", "Windows (ARM64)"],
+          mac: ["Momentum-macos-universal.dmg", "macOS"],
+          "linux-x64": ["Momentum-linux-x86_64.AppImage", "Linux"],
+          "linux-arm64": ["Momentum-linux-arm64.AppImage", "Linux (ARM64)"],
+        };
+
+        const ua = navigator.userAgent;
+        let os = null;
+        let arm = /aarch64|arm64|armv8/i.test(ua);
+        const uad = navigator.userAgentData;
+        const platform = (uad && uad.platform) || navigator.platform || "";
+        if (/win/i.test(platform) || /Windows/.test(ua)) os = "windows";
+        else if (/mac/i.test(platform) || /Mac OS X/.test(ua)) os = "mac";
+        else if (/linux/i.test(platform) || /Linux|X11/.test(ua)) os = "linux";
+        if (
+          /Android|iPhone|iPad|iPod/i.test(ua) &&
+          !(os === "mac" && navigator.maxTouchPoints === 0)
+        )
+          os = null;
+
+        if (uad && uad.getHighEntropyValues && os !== "mac") {
+          try {
+            const v = await uad.getHighEntropyValues(["architecture"]);
+            if (v.architecture) arm = v.architecture === "arm";
+          } catch {}
+        }
+
+        if (os) {
+          const key = os === "mac" ? "mac" : `${os}-${arm ? "arm64" : "x64"}`;
+          const [file, label] = files[key];
+          const btn = document.getElementById("primary-dl");
+          btn.href = BASE + file;
+          document.getElementById("primary-label").textContent = `Download for ${label}`;
+          const card = document.querySelector(`.platform[data-os="${os}"]`);
+          if (card) {
+            card.classList.add("is-yours");
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = "Your system";
+            card.querySelector("header").append(tag);
+          }
+        }
+
+        // The hero video plays only when motion is welcome; otherwise the poster stays.
+        const video = document.getElementById("hero-video");
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const sync = () => {
+          if (reduce.matches) video.pause();
+          else video.play().catch(() => {});
+        };
+        sync();
+        reduce.addEventListener("change", sync);
+      })();
+    </script>
+  </body>
+</html>

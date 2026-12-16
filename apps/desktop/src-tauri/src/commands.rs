@@ -420,7 +420,11 @@ pub struct ImportReport {
     pub issue_count: u32,
 }
 
-fn import_content(app: &AppHandle, state: &AppState, content: &str) -> CmdResult<ImportReport> {
+pub(crate) fn import_content(
+    app: &AppHandle,
+    state: &AppState,
+    content: &str,
+) -> CmdResult<ImportReport> {
     let (sessions, issues) = interchange::parse_import(content).map_err(err)?;
     let summary = state
         .store

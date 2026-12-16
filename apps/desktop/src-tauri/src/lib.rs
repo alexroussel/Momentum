@@ -16,6 +16,8 @@ mod integration_commands;
 mod integrations;
 mod notify;
 mod presence;
+#[cfg(debug_assertions)]
+mod showcase;
 mod smoke;
 mod state;
 mod system;
@@ -197,6 +199,8 @@ pub fn run() {
                 presence::show_main(app.handle());
             }
             presence::apply(app.handle());
+            #[cfg(debug_assertions)]
+            showcase::apply(app.handle());
             setup_deep_links(app.handle());
             if let Err(e) = cli::serve(app.handle()) {
                 log::warn!("command-line control unavailable: {e}");

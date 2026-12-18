@@ -58,6 +58,8 @@
   every Tab stop shows its focus. Text on category colors via `lib/onColor.ts`, opaque AA focus
   ring, AA "now" red, `main` + named timer panel, timer announcements (EN/FR), names that start
   with the visible text, 24 px minimum calendar blocks. Real screen readers not tried yet.
+- Captures regenerated with these colors. Taller zoom side effect handled: today opens at the
+  start of the session it would cut, and a tall block's title sticks to the top of the view.
 
 ### Captures (after 1.0.1)
 - All README and download-page captures regenerated with the new UI; animations recorded from 2x

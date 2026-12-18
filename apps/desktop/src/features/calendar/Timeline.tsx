@@ -528,7 +528,7 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
       onPointerCancel={onPointerCancel}
       onKeyDown={onKeyDown}
       onDoubleClick={(e) => e.stopPropagation()}
-      className={`group absolute z-10 cursor-grab touch-none overflow-hidden rounded-md text-left outline-none select-none active:cursor-grabbing focus-visible:ring-[2px] focus-visible:ring-[color:var(--focus-ring)] ${
+      className={`group absolute z-10 cursor-grab touch-none overflow-clip rounded-md text-left outline-none select-none active:cursor-grabbing focus-visible:ring-[2px] focus-visible:ring-[color:var(--focus-ring)] ${
         selected ? "ring-[2px] ring-[color:var(--text-1)]" : ""
       } ${preview ? "z-30 shadow-[var(--shadow-popover)]" : ""} ${abandoned ? "opacity-50" : ""}`}
       style={{
@@ -561,9 +561,13 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
       {tiny ? (
         <span className="sr-only">{`${title} ${duration}, ${range}`}</span>
       ) : (
-        // Title and duration share the first line's baseline, whatever the block's height.
+        // Title and duration share the first line's baseline, whatever the block's height. On a
+        // tall block they stick to the top of the view while the block's start is scrolled off
+        // (the block clips rather than hides its overflow, so it isn't the sticky's scroller).
         <div className={`relative flex h-full px-2 ${short ? "items-center" : "items-start py-1"}`}>
-          <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
+          <div
+            className={`flex min-w-0 flex-1 items-baseline gap-1.5 ${short ? "" : "sticky top-1"}`}
+          >
             <span
               className={`min-w-0 flex-1 text-[12px] leading-[16px] font-medium ${px < 52 ? "truncate" : "line-clamp-2"}`}
             >

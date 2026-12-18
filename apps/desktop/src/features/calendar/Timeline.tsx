@@ -97,10 +97,16 @@ export function Timeline({ now, live }: Props) {
       const span = y(last + ZOOM_MARGIN) - top;
       // Center the sessions when they fit; otherwise today shows the current time, another day
       // starts at its first session.
-      el.scrollTop = Math.max(
-        0,
-        span <= height ? top - (height - span) / 2 : isToday ? y(now) - height * 0.6 : top,
-      );
+      let scroll =
+        span <= height ? top - (height - span) / 2 : isToday ? y(now) - height * 0.6 : top;
+      if (span > height && isToday) {
+        // Don't cut a session's title off at the top: move up to its start when the current
+        // time stays in view.
+        const cut = spans.find((s) => y(s.start) < scroll && y(s.end) > scroll);
+        const up = cut ? y(cut.start) - 8 : scroll;
+        if (y(now) < up + height - 24) scroll = up;
+      }
+      el.scrollTop = Math.max(0, scroll);
     } else {
       el.scrollTop = Math.max(0, isToday ? y(now) - height * 0.6 : y(day + 8 * HOUR));
     }

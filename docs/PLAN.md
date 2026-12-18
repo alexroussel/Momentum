@@ -203,10 +203,10 @@ creates the window, and exits 0 (Linux under `xvfb`); real-hardware checks are l
 Rough size (single developer + agent, for ordering only): P1 S · P2 L · P3 M · P4 L · P5 M · P6 L · P7 XL · P8 M.
 
 ### After 1.0 — backlog
-- **Accessibility**: visible focus on every control, panels that screen readers announce and
+- ✅ **Accessibility**: visible focus on every control, panels that screen readers announce and
   navigate (landmarks, headings, live regions), WCAG AA contrast everywhere (text, icons, focus
-  rings, both themes). The axe-core audit of every view ([`docs/a11y/AUDIT.md`](a11y/AUDIT.md), `pnpm a11y`) lists the
-  fixes by priority.
+  rings, both themes). Audited with axe-core ([`docs/a11y/AUDIT.md`](a11y/AUDIT.md), `pnpm a11y`), all
+  findings fixed (ADR-063). Still to try: real screen readers on the native app.
 
 ---
 

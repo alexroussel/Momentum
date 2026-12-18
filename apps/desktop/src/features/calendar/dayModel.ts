@@ -137,9 +137,10 @@ export function formatHoursMinutes(ms: number): string {
 }
 
 /** Zoom levels of the timeline, in pixels per hour. */
-export const ZOOM_LEVELS = [48, 60, 72, 96, 120, 144, 180, 240] as const;
-/** A block this tall shows one line of text. */
-export const MIN_TEXT_PX = 20;
+export const ZOOM_LEVELS = [48, 60, 72, 96, 120, 144, 180, 240, 300] as const;
+const MAX_ZOOM = ZOOM_LEVELS[ZOOM_LEVELS.length - 1] as number;
+/** A block this tall shows one line of text and is a 24 px target (WCAG 2.5.8; blocks lose 1 px). */
+export const MIN_TEXT_PX = 25;
 /** Shorter spans don't zoom further in (a 1 min abandoned session stays a sliver). */
 const MIN_READABLE_SPAN = 5 * 60_000;
 /** Room kept above the first and below the last session when they fit the view. */
@@ -157,7 +158,7 @@ export function hourHeight(spans: Span[], viewportPx: number): number {
   const first = Math.min(...spans.map((s) => s.start));
   const last = Math.max(...spans.map((s) => s.end));
   const fit = viewportPx / ((last - first + 2 * ZOOM_MARGIN) / HOUR);
-  const readable = ZOOM_LEVELS.find((z) => z >= need) ?? ZOOM_LEVELS[7];
+  const readable = ZOOM_LEVELS.find((z) => z >= need) ?? MAX_ZOOM;
   const fitting = [...ZOOM_LEVELS].reverse().find((z) => z <= fit) ?? ZOOM_LEVELS[0];
   return Math.max(readable, fitting);
 }

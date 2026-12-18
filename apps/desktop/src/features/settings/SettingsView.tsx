@@ -485,12 +485,21 @@ export function ShortcutRecorder({
     setRecording(false);
   };
 
+  const shown = recording
+    ? invalid
+      ? t("settings.shortcuts.needModifier")
+      : t("settings.shortcuts.recording")
+    : value
+      ? formatAccelerator(value, isMac)
+      : t("settings.shortcuts.none");
+
   return (
     <div className="flex items-center gap-2">
       <button
         ref={ref}
         type="button"
-        aria-label={label}
+        // Starts with what the button shows (the keys) for voice control.
+        aria-label={`${shown}, ${label}`}
         data-recording={recording ? "" : undefined}
         onClick={() => {
           setInvalid(false);
@@ -504,13 +513,7 @@ export function ShortcutRecorder({
             : "border-line bg-card text-2 hover:text-1"
         }`}
       >
-        {recording
-          ? invalid
-            ? t("settings.shortcuts.needModifier")
-            : t("settings.shortcuts.recording")
-          : value
-            ? formatAccelerator(value, isMac)
-            : t("settings.shortcuts.none")}
+        {shown}
       </button>
       {value && !recording && (
         <button

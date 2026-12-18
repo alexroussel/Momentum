@@ -121,7 +121,7 @@ export function SessionSheet({ sheet }: { sheet: Sheet }) {
     "h-9 rounded-[var(--radius-input)] border border-line bg-card px-3 text-[14px] text-1 outline-none select-text focus:border-[color-mix(in_oklch,var(--cat)_55%,var(--border))]";
 
   return (
-    <motion.aside
+    <motion.div
       role="dialog"
       aria-modal="false"
       aria-label={session ? t("calendar.editSession") : t("calendar.addSession")}
@@ -273,7 +273,7 @@ export function SessionSheet({ sheet }: { sheet: Sheet }) {
       </label>
 
       {(localError || error) && (
-        <p role="alert" className="text-[12px] text-[color:var(--now-line)]">
+        <p role="alert" className="text-[12px] text-[color:var(--now-text)]">
           {localError ?? error}
         </p>
       )}
@@ -283,7 +283,7 @@ export function SessionSheet({ sheet }: { sheet: Sheet }) {
           <button
             type="button"
             onClick={() => void remove(session.id)}
-            className="flex size-9 items-center justify-center rounded-full border border-line text-3 hover:bg-hover hover:text-[color:var(--now-line)]"
+            className="flex size-9 items-center justify-center rounded-full border border-line text-3 hover:bg-hover hover:text-[color:var(--now-text)]"
             aria-label={t("calendar.delete")}
             title={t("calendar.delete")}
           >
@@ -301,11 +301,11 @@ export function SessionSheet({ sheet }: { sheet: Sheet }) {
         <button
           type="button"
           onClick={() => void submit()}
-          className="h-9 rounded-full bg-[var(--cat)] px-4 text-[13px] font-medium text-white"
+          className="h-9 rounded-full bg-[var(--cat-fill)] px-4 text-[13px] font-medium text-[color:var(--on-cat)]"
         >
           {session ? t("calendar.save") : t("calendar.add")}
         </button>
       </div>
-    </motion.aside>
+    </motion.div>
   );
 }

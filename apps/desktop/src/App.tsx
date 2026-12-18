@@ -89,42 +89,44 @@ export function App() {
       <TitleBar platform={info?.platform ?? "web"} />
       <UpdateBanner />
 
-      {onboarding && <Onboarding />}
-      {!onboarding && journalOpen && <JournalView />}
-      {!onboarding && settingsOpen && !journalOpen && <SettingsView />}
-      {!onboarding && (
-        <div className={covered ? "hidden" : "flex min-h-0 flex-1"}>
-          <div
-            className={`relative flex min-w-0 flex-col ${
-              collapsed
-                ? "flex-1"
-                : "flex-1 min-[820px]:w-[clamp(400px,42%,560px)] min-[820px]:flex-none"
-            }`}
-          >
-            <button
-              type="button"
-              onClick={toggleCalendar}
-              className="absolute top-0 right-3 z-20 flex size-8 items-center justify-center rounded-full text-3 transition-colors hover:bg-hover hover:text-1"
-              aria-label={calendarShown ? t("window.hideCalendar") : t("window.showCalendar")}
-              title={`${calendarShown ? t("window.hideCalendar") : t("window.showCalendar")} (Ctrl+\\)`}
-              aria-expanded={calendarShown}
+      <main className="flex min-h-0 flex-1 flex-col">
+        {onboarding && <Onboarding />}
+        {!onboarding && journalOpen && <JournalView />}
+        {!onboarding && settingsOpen && !journalOpen && <SettingsView />}
+        {!onboarding && (
+          <div className={covered ? "hidden" : "flex min-h-0 flex-1"}>
+            <div
+              className={`relative flex min-w-0 flex-col ${
+                collapsed
+                  ? "flex-1"
+                  : "flex-1 min-[820px]:w-[clamp(400px,42%,560px)] min-[820px]:flex-none"
+              }`}
             >
-              {calendarShown ? (
-                <PanelRightOpen size={16} strokeWidth={1.5} />
-              ) : (
-                <PanelRightClose size={16} strokeWidth={1.5} />
-              )}
-            </button>
-            <TimerPanel />
-            <Footer theme={prefs.theme} onTheme={(v) => void setTheme(v)} />
-          </div>
-          {!collapsed && (
-            <div className="hidden min-w-0 flex-1 pb-4 min-[820px]:flex">
-              <CalendarPanel />
+              <button
+                type="button"
+                onClick={toggleCalendar}
+                className="absolute top-0 right-3 z-20 flex size-8 items-center justify-center rounded-full text-3 transition-colors hover:bg-hover hover:text-1"
+                aria-label={calendarShown ? t("window.hideCalendar") : t("window.showCalendar")}
+                title={`${calendarShown ? t("window.hideCalendar") : t("window.showCalendar")} (Ctrl+\\)`}
+                aria-expanded={calendarShown}
+              >
+                {calendarShown ? (
+                  <PanelRightOpen size={16} strokeWidth={1.5} />
+                ) : (
+                  <PanelRightClose size={16} strokeWidth={1.5} />
+                )}
+              </button>
+              <TimerPanel />
+              <Footer theme={prefs.theme} onTheme={(v) => void setTheme(v)} />
             </div>
-          )}
-        </div>
-      )}
+            {!collapsed && (
+              <div className="hidden min-w-0 flex-1 pb-4 min-[820px]:flex">
+                <CalendarPanel />
+              </div>
+            )}
+          </div>
+        )}
+      </main>
     </div>
   );
 }
@@ -209,7 +211,7 @@ function Footer({
       </div>
 
       <nav
-        aria-label="toolbar"
+        aria-label={t("toolbar.label")}
         className="flex items-center gap-1 rounded-full border border-line bg-panel p-1"
       >
         <ToolbarIcon label={`${t("toolbar.analytics")} (Ctrl+J)`} onClick={openJournal}>

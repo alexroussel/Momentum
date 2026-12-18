@@ -122,8 +122,7 @@ export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function Inten
         placeholder={t("timer.intentPlaceholder")}
         aria-label={t("timer.intentLabel")}
         aria-autocomplete="list"
-        aria-expanded={showList}
-        aria-controls="intent-suggestions"
+        aria-controls={showList ? "intent-suggestions" : undefined}
         onChange={(e) => {
           onChange(e.target.value.replace(/\n/g, " "));
           setOpen(true);
@@ -131,12 +130,13 @@ export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function Inten
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         onKeyDown={onKeyDown}
-        className="block w-full resize-none overflow-hidden rounded-[var(--radius-input)] border border-line bg-card px-4 py-3 text-center text-[15px] leading-[22px] text-1 transition-colors outline-none select-text placeholder:text-3 focus:border-[color-mix(in_oklch,var(--cat)_55%,var(--border))]"
+        className="block w-full resize-none overflow-hidden rounded-[var(--radius-input)] border border-line bg-card px-4 py-3 text-center text-[15px] leading-[22px] text-1 transition-colors outline-none select-text placeholder:text-3 focus:border-[color:var(--focus-ring)]"
       />
       {showList && (
         <div
           id="intent-suggestions"
           role="listbox"
+          aria-label={t("timer.intentLabel")}
           className="absolute top-full right-0 left-0 z-40 mt-1.5 overflow-hidden rounded-[var(--radius-popover)] border border-line bg-panel p-1 shadow-[var(--shadow-popover)]"
         >
           {suggestions.map((item, i) => {
@@ -166,14 +166,16 @@ export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function Inten
                   {item.kind === "history" ? item.s.intent : item.task.title}
                 </span>
                 {cat && (
-                  <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-3">
+                  <span
+                    className={`flex shrink-0 items-center gap-1.5 text-[12px] ${i === active ? "text-2" : "text-3"}`}
+                  >
                     <span className="size-2 rounded-full" style={{ background: cat.hexColor }} />
                     <span className="max-w-24 truncate">{cat.title}</span>
                   </span>
                 )}
                 {item.kind === "task" && (
                   <span
-                    className="max-w-36 shrink-0 truncate text-[12px] text-3"
+                    className={`max-w-36 shrink-0 truncate text-[12px] ${i === active ? "text-2" : "text-3"}`}
                     title={item.task.context}
                   >
                     {t(`timer.taskSource.${item.task.source}`)}

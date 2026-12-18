@@ -538,7 +538,7 @@ Format: context → options → decision → consequences. All ADRs below were a
 
 ## ADR-061 — Calendar zoom follows the day's sessions; UI spacing pass
 - The timeline's scale is no longer a fixed 48 px per hour. Per day it takes the larger of: the
-  zoom where the shortest session (5 min at least) is 20 px tall, so its title shows; and the zoom
+  zoom where the shortest session (5 min at least) is 20 px tall (25 px since ADR-063), so its title shows; and the zoom
   where the first to the last session, with 30 min of margin each side, fits the view. Zooms snap
   to levels (48, 60, 72, 96, 120, 144, 180, 240 px/h) so a running session doesn't make the scale
   creep. Readability wins: when both can't hold, the view shows the current time today and the
@@ -567,3 +567,23 @@ Format: context → options → decision → consequences. All ADRs below were a
 - The day view keeps framing the sessions as they load or the zoom changes until the user scrolls
   it; afterwards a zoom change keeps the middle of the view (ADR-061).
 
+## ADR-063 — Accessibility fixes after the axe-core audit
+- Audit and method in `docs/a11y/AUDIT.md` (`pnpm a11y`): every finding is fixed; axe-core reports
+  no violation on the 32 views in either theme and every Tab stop shows a focus indicator.
+- **Text on a category color** (`lib/onColor.ts`): white text is kept when darkening the fill by at
+  most 0.08 OKLab lightness reaches 4.5:1 (red, blue, pink, indigo, grey); otherwise the fill keeps
+  its color and the text turns `#141416` (teal, amber, green, orange, cyan, lime). Chosen over
+  "always dark text" (the default red would lose its white label) and "always darken" (amber turns
+  brown, green turns dark). The timer sets `--cat-fill` and `--on-cat` with `--cat`; calendar blocks
+  compute theirs per category and are now opaque.
+- **Focus ring**: the category's hue at a fixed lightness (0.8 dark, 0.5 light), opaque, ≥ 3:1 on
+  every surface; it was the category color at 70 % opacity (1.6–4.3:1). Tailwind's `ring-2` drew
+  nothing because the theme has a color named `2`: widths are written `ring-[2px]`.
+- **"Now" red**: `--now-text` for text (today, errors) and `--now-fill` behind the now tag's white
+  time; the line and dot keep `--now-line`.
+- **Structure**: one `main`, a named timer panel, a translated toolbar name; a polite status region
+  announces timer changes (started, paused, resumed, overtime, complete, break) while the countdown
+  stays silent; names of day tabs, calendar blocks and shortcut recorders start with their visible
+  text (WCAG 2.5.3).
+- **Target size**: the calendar zoom keeps every block at least 24 px tall (a 300 px/h level was
+  added for 5 min breaks).

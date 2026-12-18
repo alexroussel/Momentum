@@ -97,6 +97,10 @@ export function JournalView() {
         {/* Keyed so a new period or day starts scrolled to the top. */}
         <div
           key={`${granularity}:${period.from}:${day ?? ""}`}
+          // Scrollable: reachable with the keyboard even when it holds no control.
+          tabIndex={0}
+          role="region"
+          aria-label={t("journal.detailLabel")}
           className="min-w-0 flex-1 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-panel"
         >
           <Detail />

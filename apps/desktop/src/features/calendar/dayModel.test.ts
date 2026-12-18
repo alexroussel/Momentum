@@ -129,17 +129,17 @@ describe("hourHeight", () => {
   });
 
   it("zooms in so the shortest session shows its text", () => {
-    // 5 min at 20 px needs 240 px per hour, even if the day then doesn't fit.
+    // 5 min at 25 px needs 300 px per hour, even if the day then doesn't fit.
     const day = [span("a", at(7), at(8)), span("b", at(18), at(18, 5))];
-    expect(hourHeight(day, 600)).toBe(240);
-    // 15 min needs 80 px per hour: the 96 level.
-    expect(hourHeight([span("a", at(7), at(8)), span("b", at(18), at(18, 15))], 600)).toBe(96);
+    expect(hourHeight(day, 600)).toBe(300);
+    // 15 min needs 100 px per hour: the 120 level.
+    expect(hourHeight([span("a", at(7), at(8)), span("b", at(18), at(18, 15))], 600)).toBe(120);
   });
 
   it("zooms in to fit the first and last sessions of the day", () => {
     // 9:00–12:00 plus margins is 4 h: 600 px / 4 h = 150 → the 144 level.
     expect(hourHeight([span("a", at(9), at(10)), span("b", at(11), at(12))], 600)).toBe(144);
     // A short day never zooms past the last level.
-    expect(hourHeight([span("a", at(9), at(9, 25))], 600)).toBe(240);
+    expect(hourHeight([span("a", at(9), at(9, 25))], 600)).toBe(300);
   });
 });

@@ -83,8 +83,8 @@
     height: 44px;
     padding: 0 28px;
     border-radius: 999px;
-    background: var(--cat);
-    color: #fff;
+    background: var(--cat-fill);
+    color: var(--on-cat);
     font-family: var(--font-mono);
     font-size: 13px;
     font-weight: 600;

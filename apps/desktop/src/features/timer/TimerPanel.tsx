@@ -1,17 +1,21 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { onColor } from "@/lib/onColor";
 import { categoryById, useTimerStore } from "@/stores/timer";
 import { BreathingView } from "./BreathingView";
 import { IdleView } from "./IdleView";
 import { ReflectionView } from "./ReflectionView";
 import { SessionView } from "./SessionView";
 import { UndoToast } from "./UndoToast";
+import { TimerAnnouncer } from "./TimerAnnouncer";
 import { useTimerShortcuts } from "./useTimerShortcuts";
 
 type View = "idle" | "breathing" | "session" | "reflection";
 
 /** Left panel: the timer in all its phases (docs/DESIGN.md §4.1). */
 export function TimerPanel() {
+  const { t } = useTranslation();
   const ready = useTimerStore((s) => s.ready);
   const snapshot = useTimerStore((s) => s.snapshot);
   const categories = useTimerStore((s) => s.categories);
@@ -44,16 +48,22 @@ export function TimerPanel() {
 
   useEffect(() => {
     // Expose the tint to portals (popovers, menus) rendered outside this subtree.
-    document.documentElement.style.setProperty("--cat", color);
+    const root = document.documentElement.style;
+    const on = onColor(color);
+    root.setProperty("--cat", color);
+    root.setProperty("--cat-fill", on.fill);
+    root.setProperty("--on-cat", on.text);
   }, [color]);
 
   if (!ready || !snapshot) return <div className="flex-1" />;
 
   return (
     <section
+      aria-label={t("timer.panel")}
       className="relative flex flex-1 items-start justify-center overflow-y-auto px-6 pt-2 pb-6"
       style={{ background, transition: "background-color 2s var(--ease-in-out)" }}
     >
+      <TimerAnnouncer snapshot={snapshot} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={view}

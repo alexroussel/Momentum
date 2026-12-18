@@ -47,7 +47,6 @@ export function WeekStrip({ now }: { now: number }) {
               type="button"
               role="tab"
               aria-selected={selected}
-              aria-label={full.format(d)}
               onClick={() => setDay(d)}
               className={`relative flex h-14 flex-col items-center justify-center rounded-lg pb-2 border font-mono text-[11px] tracking-wide uppercase transition-colors ${
                 selected
@@ -55,14 +54,16 @@ export function WeekStrip({ now }: { now: number }) {
                   : "border-transparent text-3 hover:bg-hover hover:text-2"
               }`}
             >
-              <span className={isToday ? "text-[color:var(--now-line)]" : undefined}>
+              <span className={isToday ? "text-[color:var(--now-text)]" : undefined}>
                 {weekday.format(d).replace(".", "")}
-              </span>
+              </span>{" "}
               <span
-                className={`text-[14px] font-medium ${isToday ? "text-[color:var(--now-line)]" : ""}`}
+                className={`text-[14px] font-medium ${isToday ? "text-[color:var(--now-text)]" : ""}`}
               >
                 {new Date(d).getDate()}
               </span>
+              {/* The name is what the tab shows ("Sun 22") followed by the full date. */}
+              <span className="sr-only">, {full.format(d)}</span>
               {hasFocus && (
                 <span
                   aria-hidden

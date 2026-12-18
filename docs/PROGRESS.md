@@ -53,7 +53,11 @@
 - `pnpm a11y` runs axe-core on 32 views in both themes plus a keyboard focus pass; findings and
   fixes by priority in `docs/a11y/AUDIT.md` (backlog item in PLAN). Main issues: `ring-2` draws no
   ring (color named `2`), no focus on the dial, white text on category colors, no `main` landmark
-  and no announcements of timer state changes. Nothing fixed yet.
+  and no announcements of timer state changes.
+- All findings fixed (ADR-063): axe-core reports no violation on the 32 views in both themes and
+  every Tab stop shows its focus. Text on category colors via `lib/onColor.ts`, opaque AA focus
+  ring, AA "now" red, `main` + named timer panel, timer announcements (EN/FR), names that start
+  with the visible text, 24 px minimum calendar blocks. Real screen readers not tried yet.
 
 ### Captures (after 1.0.1)
 - All README and download-page captures regenerated with the new UI; animations recorded from 2x

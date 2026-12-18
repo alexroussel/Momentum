@@ -19,6 +19,11 @@
   --text-3: #9c9ca4;
 
   --now-line: #ff4d4f;
+  /* "Now" as text (today in the day strip, errors) and behind white text (the now tag): AA. */
+  --now-text: #ff8082;
+  --now-fill: #cf3539;
+  /* Focus ring lightness: the category's hue at a lightness that keeps 3:1 on every surface. */
+  --focus-l: 0.8;
   /* Status: deltas in the journal (always paired with an arrow and a sign). */
   --good: #4ade80;
   --bad: #f87171;
@@ -41,6 +46,9 @@
   --text-3: #666670;
 
   --now-line: #e5484d;
+  --now-text: #c62f33;
+  --now-fill: #cf3539;
+  --focus-l: 0.5;
   --good: #166534;
   --bad: #b23a0a;
   --shadow-popover: 0 8px 24px rgb(23 23 26 / 0.12);
@@ -56,7 +64,11 @@
   --brk: oklch(from var(--cat) 0.72 calc(c * 0.3) 235);
   --overtime-bg: color-mix(in oklch, var(--cat) 55%, var(--bg-app));
   --brk-overtime-bg: color-mix(in oklch, var(--brk) 25%, #0e0e10);
-  --focus-ring: color-mix(in oklch, var(--cat) 70%, transparent);
+  /* Filled surfaces and their text: set with --cat from lib/onColor.ts (AA on any category). */
+  --cat-fill: #d83b43;
+  --on-cat: #fff;
+  /* Opaque, category-hued, ≥ 3:1 against the app, panel and card surfaces (WCAG 1.4.11). */
+  --focus-ring: oklch(from var(--cat) var(--focus-l) min(c, 0.16) h);
 
   --radius-window: 12px;
   --radius-card: 12px;

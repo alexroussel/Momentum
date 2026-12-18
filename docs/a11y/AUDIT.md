@@ -1,5 +1,9 @@
 # Accessibility audit — 2026-12-16 (v1.0.1)
 
+> **Status (2026-12-18): every finding below is fixed** (ADR-063). Re-run after the fixes: no axe
+> violation on the 32 views in either theme, and no Tab stop without a visible focus. The findings
+> are kept as recorded on v1.0.1.
+
 Scope: the desktop frontend with the mocked backend (`?showcase` data), 1120×720, both themes.
 Tools: axe-core 4 (`@axe-core/playwright`, WCAG 2.0/2.1/2.2 A + AA and best practices) on 32
 views × 2 themes, a keyboard pass that tabs through each view and checks that every stop changes

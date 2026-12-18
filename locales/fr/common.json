@@ -42,6 +42,18 @@
       "github": "GitHub",
       "markdown": "Markdown",
       "things": "Things"
+    },
+    "panel": "Minuteur",
+    "announce": {
+      "paused": "En pause.",
+      "resumed": "Reprise.",
+      "focus_one": "Session démarrée : {{intent}}, {{count}} minute.",
+      "focus_other": "Session démarrée : {{intent}}, {{count}} minutes.",
+      "overtime": "Temps écoulé. Le dépassement est compté.",
+      "complete": "Session terminée.",
+      "break_one": "Pause démarrée, {{count}} minute.",
+      "break_other": "Pause démarrée, {{count}} minutes.",
+      "breakOver": "La pause est terminée."
     }
   },
   "breathing": {
@@ -142,7 +154,8 @@
     "settings": "Réglages",
     "sound": "Sons",
     "soundOn": "Sons activés",
-    "soundOff": "Sons coupés"
+    "soundOff": "Sons coupés",
+    "label": "Barre d’outils"
   },
   "status": {
     "schema": "BD v{{version}}"
@@ -270,7 +283,8 @@
       "demo": "Générer des données de démo",
       "demoConfirm": "Ajouter environ trois mois de sessions de démo réalistes à votre journal ? Vous pourrez les retirer en restaurant une sauvegarde.",
       "failed": "Une erreur est survenue : {{error}}"
-    }
+    },
+    "detailLabel": "Détails de la période"
   },
   "tray": {
     "idle": "Prêt à se concentrer",

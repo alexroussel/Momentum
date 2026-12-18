@@ -42,6 +42,18 @@
       "github": "GitHub",
       "markdown": "Markdown",
       "things": "Things"
+    },
+    "panel": "Timer",
+    "announce": {
+      "paused": "Paused.",
+      "resumed": "Resumed.",
+      "focus_one": "Session started: {{intent}}, {{count}} minute.",
+      "focus_other": "Session started: {{intent}}, {{count}} minutes.",
+      "overtime": "Time is up. Overtime is counting.",
+      "complete": "Session complete.",
+      "break_one": "Break started, {{count}} minute.",
+      "break_other": "Break started, {{count}} minutes.",
+      "breakOver": "The break is over."
     }
   },
   "breathing": {
@@ -142,7 +154,8 @@
     "settings": "Settings",
     "sound": "Sounds",
     "soundOn": "Sounds on",
-    "soundOff": "Sounds off"
+    "soundOff": "Sounds off",
+    "label": "Toolbar"
   },
   "status": {
     "schema": "DB v{{version}}"
@@ -270,7 +283,8 @@
       "demo": "Generate demo data",
       "demoConfirm": "Add about three months of realistic demo sessions to your journal? You can remove them by restoring a backup.",
       "failed": "Something went wrong: {{error}}"
-    }
+    },
+    "detailLabel": "Period details"
   },
   "tray": {
     "idle": "Ready to focus",

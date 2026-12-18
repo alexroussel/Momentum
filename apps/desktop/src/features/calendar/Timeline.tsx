@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NotebookPen } from "lucide-react";
 import { addDays, HOUR, MINUTE, snapTo } from "@/lib/date";
+import { onColor } from "@/lib/onColor";
 import { formatMinutes, formatTimeOfDay } from "@/lib/time";
 import { ipc, type ExternalEvent, type StoredSession } from "@/lib/ipc";
 import { useCalendarStore } from "@/stores/calendar";
@@ -266,7 +267,7 @@ function ExternalBlock({
         aria-expanded={open}
         aria-label={`${event.title}, ${range}`}
         title={[event.title, range, event.location].filter(Boolean).join(" · ")}
-        className="h-full w-full overflow-hidden rounded-md border border-dashed px-2 py-0.5 text-left text-[11px] text-2 outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]"
+        className="h-full w-full overflow-hidden rounded-md border border-dashed px-2 py-0.5 text-left text-[11px] text-2 outline-none focus-visible:ring-[2px] focus-visible:ring-[color:var(--focus-ring)]"
         style={{
           borderColor: `color-mix(in oklch, ${color} 55%, transparent)`,
           background: `color-mix(in oklch, ${color} 12%, var(--bg-panel))`,
@@ -291,7 +292,7 @@ function ExternalBlock({
                 (e) => setError(String(e)),
               )
             }
-            className="h-8 w-full rounded-lg bg-[color:var(--cat)] px-3 text-xs font-medium text-white disabled:opacity-40"
+            className="h-8 w-full rounded-lg bg-[color:var(--cat-fill)] px-3 text-xs font-medium text-[color:var(--on-cat)] disabled:opacity-40"
           >
             {t("calendar.startOnSlot", { minutes })}
           </button>
@@ -330,7 +331,7 @@ function NowLine({ top, label }: { top: number; label: string }) {
   return (
     <div className="pointer-events-none absolute right-0 left-0 z-20" style={{ top }} aria-hidden>
       <span
-        className="absolute -translate-y-1/2 rounded-full bg-[var(--now-line)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-nums"
+        className="absolute -translate-y-1/2 rounded-full bg-[var(--now-fill)] px-1.5 py-px font-mono text-[10px] font-medium whitespace-nowrap text-white tabular-nums"
         style={{ right: `calc(100% - ${GUTTER - 2}px)` }}
       >
         {label}
@@ -413,6 +414,8 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
   const isBreak = session.kind !== "focus";
   const cat = categoryById(categories, session.categoryId);
   const color = isBreak ? "var(--brk)" : (cat?.hexColor ?? "var(--text-3)");
+  // Text on the category color reaches AA whatever the color (lib/onColor.ts).
+  const on = !isBreak && cat ? onColor(cat.hexColor) : null;
   const start = preview?.start ?? session.startedAt;
   const end = preview?.end ?? session.endedAt;
   const top = (Math.max(start, day) - day) / HOUR;
@@ -510,7 +513,6 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
     <div
       role="button"
       tabIndex={0}
-      aria-label={`${title}, ${range}, ${duration}`}
       title={`${title} · ${range} · ${duration}`}
       aria-pressed={selected}
       data-drag="move"
@@ -520,16 +522,16 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
       onPointerCancel={onPointerCancel}
       onKeyDown={onKeyDown}
       onDoubleClick={(e) => e.stopPropagation()}
-      className={`group absolute z-10 cursor-grab touch-none overflow-hidden rounded-md text-left outline-none select-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] ${
-        selected ? "ring-2 ring-[color:var(--text-1)]" : ""
+      className={`group absolute z-10 cursor-grab touch-none overflow-hidden rounded-md text-left outline-none select-none active:cursor-grabbing focus-visible:ring-[2px] focus-visible:ring-[color:var(--focus-ring)] ${
+        selected ? "ring-[2px] ring-[color:var(--text-1)]" : ""
       } ${preview ? "z-30 shadow-[var(--shadow-popover)]" : ""} ${abandoned ? "opacity-50" : ""}`}
       style={{
         ...blockBox(placed, top, height, hourPx),
         background: isBreak
           ? `color-mix(in oklch, ${color} 22%, var(--bg-panel))`
-          : `color-mix(in oklch, ${color} 85%, transparent)`,
+          : (on?.fill ?? `color-mix(in oklch, ${color} 85%, transparent)`),
         border: abandoned ? `1px dashed ${color}` : undefined,
-        color: isBreak ? "var(--text-2)" : "#fff",
+        color: isBreak ? "var(--text-2)" : (on?.text ?? "#fff"),
       }}
     >
       {session.pauses.map((p) => (
@@ -549,7 +551,10 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
         className={`${handle} top-0`}
         aria-hidden
       />
-      {!tiny && (
+      {/* The name is what the block shows (title, duration) then its times, for voice control. */}
+      {tiny ? (
+        <span className="sr-only">{`${title} ${duration}, ${range}`}</span>
+      ) : (
         // Title and duration share the first line's baseline, whatever the block's height.
         <div className={`relative flex h-full px-2 ${short ? "items-center" : "items-start py-1"}`}>
           <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
@@ -557,9 +562,9 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
               className={`min-w-0 flex-1 text-[12px] leading-[16px] font-medium ${px < 52 ? "truncate" : "line-clamp-2"}`}
             >
               {title}
-            </span>
+            </span>{" "}
             <span
-              className={`shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums ${isBreak ? "text-3" : "text-white/80"}`}
+              className={`shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums ${isBreak ? "text-2" : ""}`}
             >
               {session.notesMd.trim() && (
                 <NotebookPen
@@ -570,6 +575,7 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
               )}
               {preview ? range : duration}
             </span>
+            <span className="sr-only">, {range}</span>
           </div>
         </div>
       )}

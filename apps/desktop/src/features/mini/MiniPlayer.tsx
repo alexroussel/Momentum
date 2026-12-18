@@ -81,7 +81,11 @@ export function MiniPlayer() {
   const running = run != null && !["idle", "reflection"].includes(phase);
 
   return (
-    <div className="flex h-full items-center justify-center p-1" style={{ opacity: opacity / 100 }}>
+    <main
+      className="flex h-full items-center justify-center p-1"
+      style={{ opacity: opacity / 100 }}
+    >
+      <h1 className="sr-only">{t("toolbar.miniPlayer")}</h1>
       <div
         data-tauri-drag-region
         onDoubleClick={openMain}
@@ -150,7 +154,7 @@ export function MiniPlayer() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

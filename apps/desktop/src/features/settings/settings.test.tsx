@@ -32,7 +32,7 @@ describe("settings", () => {
     );
 
     await user.click(within(view).getByRole("button", { name: "Keyboard shortcuts" }));
-    const recorder = within(view).getByRole("button", { name: "Take a break" });
+    const recorder = within(view).getByRole("button", { name: /, Take a break$/ });
     expect(recorder).toHaveTextContent("Ctrl+Alt+B");
     await user.click(recorder);
     expect(recorder).toHaveTextContent("Press keys…");

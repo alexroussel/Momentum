@@ -68,7 +68,7 @@ export function TrackerPromptView() {
         <button
           type="button"
           onClick={() => void respond(true)}
-          className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[color:var(--cat)] px-3 text-xs font-medium text-white"
+          className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[color:var(--cat-fill)] px-3 text-xs font-medium text-[color:var(--on-cat)]"
         >
           <Play size={12} /> {t("prompt.start")}
         </button>

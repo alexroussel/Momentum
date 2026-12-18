@@ -19,8 +19,8 @@ describe("day calendar", () => {
     await user.click(within(sheet).getByRole("radio", { name: "Focused" }));
     await user.click(within(sheet).getByRole("button", { name: "Add" }));
 
-    const block = await within(calendar).findByRole("button", { name: /^Plan the week, / });
-    expect(block).toHaveAccessibleName(/25m$/);
+    const block = await within(calendar).findByRole("button", { name: /^Plan the week / });
+    expect(block).toHaveAccessibleName(/^Plan the week 25m, /);
     expect(await within(calendar).findByText(/1 ↑ · 0 → · 0 ↓/)).toBeInTheDocument();
 
     await user.click(block);
@@ -29,14 +29,14 @@ describe("day calendar", () => {
     await user.clear(intent);
     await user.type(intent, "Plan the sprint");
     await user.click(within(edit).getByRole("button", { name: "Save" }));
-    const renamed = await within(calendar).findByRole("button", { name: /^Plan the sprint, / });
+    const renamed = await within(calendar).findByRole("button", { name: /^Plan the sprint / });
 
     renamed.focus();
     await user.keyboard("{Delete}");
-    expect(within(calendar).queryByRole("button", { name: /^Plan the sprint, / })).toBeNull();
+    expect(within(calendar).queryByRole("button", { name: /^Plan the sprint / })).toBeNull();
     await user.click(await screen.findByRole("button", { name: "Undo" }));
     expect(
-      await within(calendar).findByRole("button", { name: /^Plan the sprint, / }),
+      await within(calendar).findByRole("button", { name: /^Plan the sprint / }),
     ).toBeInTheDocument();
   });
 

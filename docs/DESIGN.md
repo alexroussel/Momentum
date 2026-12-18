@@ -53,7 +53,8 @@ recessed well with darker ticks, glows are replaced by soft colored shadows at 2
 | `--overtime-bg` | `color-mix(in oklch, --cat 55 %, --bg-app)` | full-window overtime background |
 | `--brk-overtime-bg` | `color-mix(in oklch, --brk 25 %, #0E0E10)` | break overtime: darker |
 
-Text on `--cat` uses `--text-on-cat`, picked automatically (white or `#141416`) to reach AA contrast.
+Filled surfaces use `--cat-fill` with `--on-cat` text, picked by `lib/onColor.ts` to reach AA: white on a slightly
+darkened fill when that is enough, otherwise `#141416` on the category color (ADR-063).
 
 ### 1.3 Typography
 

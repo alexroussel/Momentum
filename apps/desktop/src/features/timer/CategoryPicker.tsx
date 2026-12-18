@@ -219,7 +219,7 @@ export function CategoryPicker({ value, onChange, open, onOpenChange, disabled }
             </div>
           )}
           {error && (
-            <p className="px-2.5 py-1.5 text-[12px] text-[color:var(--now-line)]">{error}</p>
+            <p className="px-2.5 py-1.5 text-[12px] text-[color:var(--now-text)]">{error}</p>
           )}
         </Popover.Content>
       </Popover.Portal>
@@ -291,7 +291,7 @@ function CategoryActions({
             {PALETTE.map((hex) => (
               <Menu.Item
                 key={hex}
-                className="size-4 rounded-full outline-none data-[highlighted]:ring-2 data-[highlighted]:ring-[color:var(--text-2)]"
+                className="size-4 rounded-full outline-none data-[highlighted]:ring-[2px] data-[highlighted]:ring-[color:var(--text-2)]"
                 style={{ background: hex }}
                 aria-label={hex}
                 onSelect={() => onColor(hex)}
@@ -309,7 +309,7 @@ function CategoryActions({
             {t("categories.archive")}
           </Menu.Item>
           <Menu.Item
-            className={`${item} data-[highlighted]:!text-[color:var(--now-line)]`}
+            className={`${item} data-[highlighted]:!text-[color:var(--now-text)]`}
             onSelect={onDelete}
           >
             {t("categories.delete")}

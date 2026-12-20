@@ -207,7 +207,8 @@ Rough size (single developer + agent, for ordering only): P1 S · P2 L · P3 M �
   navigate (landmarks, headings, live regions), WCAG AA contrast everywhere (text, icons, focus
   rings, both themes). Audited with axe-core ([`docs/a11y/AUDIT.md`](a11y/AUDIT.md), `pnpm a11y`), all
   findings fixed (ADR-063). Windows UI Automation tree checked on the native app. Still to try:
-  listening with real screen readers (Narrator, NVDA, VoiceOver, Orca).
+  listening with real screen readers (Narrator, NVDA, VoiceOver, Orca), following
+  [`docs/a11y/SCREEN_READERS.md`](a11y/SCREEN_READERS.md).
 
 ---
 

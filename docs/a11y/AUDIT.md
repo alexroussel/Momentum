@@ -134,5 +134,6 @@ Fixed after this check:
   Text in `label-mono` and `btn-primary` goes through `<Caps>`, which gives assistive technology
   the words as written and draws the caps from a pseudo-element.
 
-Not covered: listening with Narrator, NVDA, VoiceOver or Orca; the stop menu (it opens on pointer
+Not covered: listening with Narrator, NVDA, VoiceOver or Orca (steps in
+[`SCREEN_READERS.md`](SCREEN_READERS.md)); the stop menu (it opens on pointer
 or keyboard input, which UI Automation's Invoke doesn't send).

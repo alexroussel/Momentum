@@ -9,6 +9,7 @@ import { Dial } from "./Dial";
 import { GoalDots } from "./GoalDots";
 import { IntentField } from "./IntentField";
 import { useDialTicks } from "./useDialTicks";
+import { Caps } from "@/components/Caps";
 
 export function IdleView({
   categoryOpen,
@@ -149,7 +150,7 @@ export function IdleView({
         disabled={draft.minutes === 0}
         onClick={() => void startFromDraft()}
       >
-        {isBreak ? t("timer.startBreak") : t("timer.start")}
+        <Caps>{isBreak ? t("timer.startBreak") : t("timer.start")}</Caps>
       </button>
     </div>
   );

@@ -62,7 +62,8 @@
   start of the session it would cut, and a tall block's title sticks to the top of the view.
 - Native app checked through Windows UI Automation (what Narrator reads): names, roles and
   timer announcements come through. Keyboard hints left control names (`aria-keyshortcuts`) and
-  setting hints now describe their control (`aria-describedby`).
+  setting hints now describe their control (`aria-describedby`). Day summaries read as one
+  sentence, "has notes" comes after a block's times, and caps labels read as written (`<Caps>`).
 
 ### Captures (after 1.0.1)
 - All README and download-page captures regenerated with the new UI; animations recorded from 2x

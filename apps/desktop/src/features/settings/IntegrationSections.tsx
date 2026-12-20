@@ -21,6 +21,7 @@ import {
 import { formatTimeOfDay } from "@/lib/time";
 import { useTimerStore } from "@/stores/timer";
 import { Row, Rows, Toggle } from "./controls";
+import { Caps } from "@/components/Caps";
 
 const button =
   "flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-xs text-2 hover:bg-hover hover:text-1 disabled:opacity-40";
@@ -134,7 +135,11 @@ function ErrorLine({ error }: { error: string | null | undefined }) {
 }
 
 function Title({ children }: { children: React.ReactNode }) {
-  return <h3 className="label-mono pb-2 text-3">{children}</h3>;
+  return (
+    <h3 className="label-mono pb-2 text-3">
+      {typeof children === "string" ? <Caps>{children}</Caps> : children}
+    </h3>
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -176,7 +181,7 @@ export function CalendarsSection() {
                     {c.name}
                   </span>
                   <span className="label-mono shrink-0 text-3">
-                    {t(`settings.calendars.kind.${c.kind}`)}
+                    <Caps>{t(`settings.calendars.kind.${c.kind}`)}</Caps>
                   </span>
                   <TestButton
                     onTest={() =>

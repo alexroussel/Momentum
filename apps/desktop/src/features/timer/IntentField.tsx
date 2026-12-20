@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { CheckSquare, History } from "lucide-react";
 import { ipc, type IntentSuggestion, type Task } from "@/lib/ipc";
 import { categoryById, useTimerStore } from "@/stores/timer";
+import { Caps } from "@/components/Caps";
 
 interface Props {
   value: string;
@@ -185,7 +186,9 @@ export const IntentField = forwardRef<HTMLTextAreaElement, Props>(function Inten
               </div>
             );
           })}
-          <p className="label-mono px-2.5 pt-1.5 pb-1 !text-[10px]">{t("timer.suggestionsHint")}</p>
+          <p className="label-mono px-2.5 pt-1.5 pb-1 !text-[10px]">
+            <Caps>{t("timer.suggestionsHint")}</Caps>
+          </p>
         </div>
       )}
     </div>

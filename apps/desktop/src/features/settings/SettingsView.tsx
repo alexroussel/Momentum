@@ -51,6 +51,7 @@ import {
 } from "./CoreSections";
 import { SETTINGS_SECTIONS, useSettingsStore, type SettingsSection } from "@/stores/settings";
 import { normalize, searchSettings, type SettingsHit } from "./search";
+import { Caps } from "@/components/Caps";
 
 const ICONS: Record<SettingsSection, typeof Info> = {
   general: Settings2,
@@ -609,7 +610,9 @@ function AutomationsSection() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h3 className="label-mono pb-2 text-3">{t("settings.automations.dndTitle")}</h3>
+        <h3 className="label-mono pb-2 text-3">
+          <Caps>{t("settings.automations.dndTitle")}</Caps>
+        </h3>
         <Rows>
           <Toggle
             label={t("settings.automations.dnd")}
@@ -652,7 +655,9 @@ function AutomationsSection() {
         </Rows>
       </div>
       <div>
-        <h3 className="label-mono pb-2 text-3">{t("settings.automations.urlTitle")}</h3>
+        <h3 className="label-mono pb-2 text-3">
+          <Caps>{t("settings.automations.urlTitle")}</Caps>
+        </h3>
         <p className="pb-2 text-[13px] text-2">{t("settings.automations.urlIntro")}</p>
         <CodeBlock
           lines={[
@@ -664,7 +669,9 @@ function AutomationsSection() {
         />
       </div>
       <div>
-        <h3 className="label-mono pb-2 text-3">{t("settings.automations.cliTitle")}</h3>
+        <h3 className="label-mono pb-2 text-3">
+          <Caps>{t("settings.automations.cliTitle")}</Caps>
+        </h3>
         <p className="pb-2 text-[13px] text-2">{t("settings.automations.cliIntro")}</p>
         <CodeBlock
           lines={[

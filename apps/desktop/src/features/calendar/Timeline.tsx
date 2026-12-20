@@ -434,6 +434,8 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
     : session.intent || t("timer.noIntent");
   const range = `${formatTimeOfDay(start, i18n.language)} – ${formatTimeOfDay(end, i18n.language)}`;
   const duration = formatMinutes((isBreak ? end - start : session.focusSec * 1000) / MINUTE);
+  // Said after the times, not between the title and the duration where the icon sits.
+  const notes = session.notesMd.trim() ? `, ${t("calendar.hasNotes")}` : "";
   const abandoned = session.result === "abandoned";
 
   const limit = Math.min(dayEnd, now);
@@ -559,7 +561,7 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
       />
       {/* The name is what the block shows (title, duration) then its times, for voice control. */}
       {tiny ? (
-        <span className="sr-only">{`${title} ${duration}, ${range}`}</span>
+        <span className="sr-only">{`${title} ${duration}, ${range}${notes}`}</span>
       ) : (
         // Title and duration share the first line's baseline, whatever the block's height. On a
         // tall block they stick to the top of the view while the block's start is scrolled off
@@ -577,15 +579,14 @@ function SessionBlock({ placed, session, day, dayEnd, now, selected, hourPx }: S
               className={`shrink-0 font-mono text-[10px] leading-[16px] whitespace-nowrap tabular-nums ${isBreak ? "text-2" : ""}`}
             >
               {session.notesMd.trim() && (
-                <NotebookPen
-                  size={10}
-                  className="mr-1 inline-block align-[-1px]"
-                  aria-label={t("calendar.hasNotes")}
-                />
+                <NotebookPen size={10} className="mr-1 inline-block align-[-1px]" aria-hidden />
               )}
               {preview ? range : duration}
             </span>
-            <span className="sr-only">, {range}</span>
+            <span className="sr-only">
+              , {range}
+              {notes}
+            </span>
           </div>
         </div>
       )}

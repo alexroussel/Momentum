@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/stores/app";
 import { categoryById, useTimerStore } from "@/stores/timer";
+import { Caps } from "@/components/Caps";
 
 /**
  * "Focused on: <intention>" flashed at the top of the screen when the app blocker pushes a
@@ -46,7 +47,9 @@ export function FocusOverlay() {
       >
         <span className="size-2.5 shrink-0 rounded-full" style={{ background: color }} />
         <p className="min-w-0 flex-1 truncate text-[13px] text-1">
-          <span className="label-mono pr-2 text-2">{t("blocker.overlayLabel")}</span>
+          <span className="label-mono pr-2 text-2">
+            <Caps>{t("blocker.overlayLabel")}</Caps>
+          </span>
           {run?.intent || t("timer.noIntent")}
         </p>
       </div>

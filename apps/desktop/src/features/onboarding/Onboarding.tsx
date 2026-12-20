@@ -10,6 +10,7 @@ import { inTauri, ipc } from "@/lib/ipc";
 import { useAppStore } from "@/stores/app";
 import { useSettingsStore } from "@/stores/settings";
 import { useTimerStore } from "@/stores/timer";
+import { Caps } from "@/components/Caps";
 
 const STEPS = 4;
 const SUGGESTIONS = ["work", "study", "writing", "code", "reading", "admin", "creative"] as const;
@@ -128,7 +129,7 @@ export function Onboarding() {
       <div className="flex w-full max-w-[440px] flex-col gap-6">
         <div className="flex items-center justify-between">
           <p className="label-mono text-3" aria-live="polite">
-            {t("onboarding.step", { n: step + 1, total: STEPS })}
+            <Caps>{t("onboarding.step", { n: step + 1, total: STEPS })}</Caps>
           </p>
           <button type="button" onClick={skip} className="text-xs text-3 hover:text-1">
             {t("onboarding.skip")}
@@ -339,7 +340,7 @@ export function Onboarding() {
             onClick={() => (step === STEPS - 1 ? void finish() : go(1))}
             className="btn-primary h-10 px-6 disabled:opacity-40"
           >
-            {step === STEPS - 1 ? t("onboarding.start") : t("onboarding.next")}
+            <Caps>{step === STEPS - 1 ? t("onboarding.start") : t("onboarding.next")}</Caps>
             <ArrowRight size={14} />
           </button>
         </div>

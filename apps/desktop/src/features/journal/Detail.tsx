@@ -26,6 +26,7 @@ import {
   weekdayNames,
 } from "./format";
 import { useJournalData } from "./useJournalData";
+import { Caps } from "@/components/Caps";
 
 export function Detail() {
   const granularity = useJournalStore((s) => s.granularity);
@@ -63,7 +64,9 @@ function SectionTitle({
 }) {
   return (
     <div className="flex items-center justify-between pb-3">
-      <h3 className="label-mono text-2">{children}</h3>
+      <h3 className="label-mono text-2">
+        {typeof children === "string" ? <Caps>{children}</Caps> : children}
+      </h3>
       {action}
     </div>
   );
@@ -256,7 +259,7 @@ function PeriodReport() {
         <Card>
           <SectionTitle>
             <span className="inline-flex items-center gap-1.5">
-              <Flame size={12} /> {t("journal.streak.title", { goal: dailyGoal })}
+              <Flame size={12} /> <Caps>{t("journal.streak.title", { goal: dailyGoal })}</Caps>
             </span>
           </SectionTitle>
           <div className="flex items-end gap-6">
@@ -335,7 +338,9 @@ function PeriodReport() {
                   <span className="text-sm font-semibold text-1">
                     {formatDuration(report.focusMs)}
                   </span>
-                  <span className="label-mono text-3">{t("calendar.focus")}</span>
+                  <span className="label-mono text-3">
+                    <Caps>{t("calendar.focus")}</Caps>
+                  </span>
                 </>
               }
             />

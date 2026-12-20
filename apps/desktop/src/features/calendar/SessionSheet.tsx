@@ -8,6 +8,7 @@ import type { Mood, SessionKind } from "@/lib/ipc";
 import { editOf, useCalendarStore, type Sheet } from "@/stores/calendar";
 import { useTimerStore } from "@/stores/timer";
 import { CategoryPicker } from "@/features/timer/CategoryPicker";
+import { Caps } from "@/components/Caps";
 
 const MOODS: { mood: Mood; emoji: string }[] = [
   { mood: "distracted", emoji: "😔" },
@@ -180,7 +181,9 @@ export function SessionSheet({ sheet }: { sheet: Sheet }) {
       {!isBreak && (
         <>
           <label className={field}>
-            <span className="label-mono">{t("reflection.intention")}</span>
+            <span className="label-mono">
+              <Caps>{t("reflection.intention")}</Caps>
+            </span>
             <input
               ref={firstRef}
               value={draft.intent}
@@ -190,7 +193,9 @@ export function SessionSheet({ sheet }: { sheet: Sheet }) {
             />
           </label>
           <div className={field}>
-            <span className="label-mono">{t("reflection.category")}</span>
+            <span className="label-mono">
+              <Caps>{t("reflection.category")}</Caps>
+            </span>
             <div>
               <CategoryPicker
                 value={draft.categoryId}
@@ -205,7 +210,9 @@ export function SessionSheet({ sheet }: { sheet: Sheet }) {
 
       <div className="grid grid-cols-2 gap-3">
         <label className={field}>
-          <span className="label-mono">{t("calendar.start")}</span>
+          <span className="label-mono">
+            <Caps>{t("calendar.start")}</Caps>
+          </span>
           <input
             type="time"
             value={draft.start}
@@ -215,7 +222,9 @@ export function SessionSheet({ sheet }: { sheet: Sheet }) {
           />
         </label>
         <label className={field}>
-          <span className="label-mono">{t("calendar.end")}</span>
+          <span className="label-mono">
+            <Caps>{t("calendar.end")}</Caps>
+          </span>
           <input
             type="time"
             value={draft.end}
@@ -234,7 +243,9 @@ export function SessionSheet({ sheet }: { sheet: Sheet }) {
 
       {!isBreak && (
         <div className={field}>
-          <span className="label-mono">{t("calendar.mood")}</span>
+          <span className="label-mono">
+            <Caps>{t("calendar.mood")}</Caps>
+          </span>
           <div role="radiogroup" aria-label={t("calendar.mood")} className="grid grid-cols-3 gap-2">
             {MOODS.map((m) => {
               const on = draft.mood === m.mood;
@@ -262,7 +273,9 @@ export function SessionSheet({ sheet }: { sheet: Sheet }) {
       )}
 
       <label className={field}>
-        <span className="label-mono">{t("calendar.notes")}</span>
+        <span className="label-mono">
+          <Caps>{t("calendar.notes")}</Caps>
+        </span>
         <textarea
           value={draft.notesMd}
           onChange={(e) => patch({ notesMd: e.target.value })}

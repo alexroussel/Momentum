@@ -34,6 +34,7 @@ import { useAppStore, type ThemePreference } from "@/stores/app";
 import { useTimerStore } from "@/stores/timer";
 import { useSettingsStore } from "@/stores/settings";
 import { Button, NumberRow, Row, Rows, TextRow, Toggle } from "./controls";
+import { Caps } from "@/components/Caps";
 
 const MIN = 60;
 
@@ -61,7 +62,11 @@ function useTimerConfig() {
 }
 
 function SubTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="label-mono pt-2 pb-1 text-3">{children}</h3>;
+  return (
+    <h3 className="label-mono pt-2 pb-1 text-3">
+      {typeof children === "string" ? <Caps>{children}</Caps> : children}
+    </h3>
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -419,7 +424,11 @@ function CategoryRow({
         onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
         className="h-8 min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 text-[13px] text-1 select-text hover:border-line focus:border-line focus:bg-inset"
       />
-      {c.archived && <span className="label-mono text-3">{t("categories.archived")}</span>}
+      {c.archived && (
+        <span className="label-mono text-3">
+          <Caps>{t("categories.archived")}</Caps>
+        </span>
+      )}
       {!c.archived && (
         <>
           <button
@@ -618,7 +627,7 @@ export function DataSection() {
               <li key={b.name} className="flex items-center gap-3 py-2 text-[13px] text-2">
                 <span className="flex-1">{when(b)}</span>
                 <span className="label-mono text-3">
-                  {t(b.automatic ? "journal.data.auto" : "journal.data.manual")}
+                  <Caps>{t(b.automatic ? "journal.data.auto" : "journal.data.manual")}</Caps>
                 </span>
                 <Button
                   label={`${t("journal.data.restore")} · ${when(b)}`}

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, MoreHorizontal, Plus } from "lucide-react";
 import { ipc, type CategoryDto } from "@/lib/ipc";
 import { useTimerStore } from "@/stores/timer";
+import { Caps } from "@/components/Caps";
 
 const PALETTE = [
   "#E5484D",
@@ -199,7 +200,9 @@ export function CategoryPicker({ value, onChange, open, onOpenChange, disabled }
           </ul>
           {archived.length > 0 && !query && (
             <div className="mt-1 border-t border-line pt-1">
-              <p className="label-mono px-2.5 py-1">{t("categories.archived")}</p>
+              <p className="label-mono px-2.5 py-1">
+                <Caps>{t("categories.archived")}</Caps>
+              </p>
               {archived.map((c) => (
                 <div key={c.id} className="flex h-7 items-center gap-2 px-2.5 text-[12px] text-3">
                   <span

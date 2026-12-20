@@ -9,6 +9,7 @@ import { Dial } from "./Dial";
 import { GoalDots } from "./GoalDots";
 import { StopMenu } from "./StopMenu";
 import { useDialTicks } from "./useDialTicks";
+import { Caps } from "@/components/Caps";
 
 /** Running focus or break, including pause and overtime. */
 export function SessionView({ snapshot }: { snapshot: TimerSnapshot }) {
@@ -91,9 +92,13 @@ export function SessionView({ snapshot }: { snapshot: TimerSnapshot }) {
         </div>
         <span className="rounded-full border border-line bg-card px-3 py-1 font-mono text-[12px] text-2 tabular-nums">
           {paused ? (
-            <span className="label-mono !text-[12px] !text-2">{t("timer.paused")}</span>
+            <span className="label-mono !text-[12px] !text-2">
+              <Caps>{t("timer.paused")}</Caps>
+            </span>
           ) : overtime ? (
-            <span className="label-mono !text-[12px] !text-2">{t("timer.overtime")}</span>
+            <span className="label-mono !text-[12px] !text-2">
+              <Caps>{t("timer.overtime")}</Caps>
+            </span>
           ) : (
             <>
               {formatTimeOfDay(startAt, i18n.language)} → {formatTimeOfDay(endAt, i18n.language)}
@@ -124,7 +129,7 @@ export function SessionView({ snapshot }: { snapshot: TimerSnapshot }) {
             ) : (
               <Pause size={16} fill="currentColor" />
             )}
-            {paused ? t("timer.resume") : t("timer.pause")}
+            <Caps>{paused ? t("timer.resume") : t("timer.pause")}</Caps>
           </button>
         )}
         {isBreak ? (

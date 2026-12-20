@@ -35,6 +35,7 @@ import { Detail } from "./Detail";
 import { generateDemoSessions } from "./demoData";
 import { dayLabel, formatDuration, periodLabel, weekdayNames } from "./format";
 import { useJournalData } from "./useJournalData";
+import { Caps } from "@/components/Caps";
 
 const PERIOD_COUNT: Record<Granularity, number> = { month: 12, week: 16, day: 31 };
 const MOODS: Mood[] = ["focused", "neutral", "distracted"];
@@ -131,7 +132,7 @@ function GranularityTabs() {
             granularity === g ? "bg-hover text-1" : "text-3 hover:text-1"
           }`}
         >
-          {t(`journal.granularities.${g}`)}
+          <Caps>{t(`journal.granularities.${g}`)}</Caps>
         </button>
       ))}
     </div>
@@ -268,17 +269,19 @@ function FilterRow() {
 function SummaryLine({ moods, focusMs }: { moods: Record<Mood, number>; focusMs: number }) {
   const { t } = useTranslation();
   return (
-    <p
-      className="truncate font-mono text-[10px] text-2 uppercase"
-      aria-label={t("calendar.statsLabel", {
-        focused: moods.focused,
-        neutral: moods.neutral,
-        distracted: moods.distracted,
-        total: formatDuration(focusMs),
-      })}
-    >
-      {moods.focused} ↑ · {moods.neutral} → · {moods.distracted} ↓ · {formatDuration(focusMs)}{" "}
-      {t("calendar.focus")}
+    <p className="truncate font-mono text-[10px] text-2 uppercase">
+      <span className="sr-only normal-case">
+        {t("calendar.statsLabel", {
+          focused: moods.focused,
+          neutral: moods.neutral,
+          distracted: moods.distracted,
+          total: formatDuration(focusMs),
+        })}
+      </span>
+      <span aria-hidden>
+        {moods.focused} ↑ · {moods.neutral} → · {moods.distracted} ↓ · {formatDuration(focusMs)}{" "}
+        {t("calendar.focus")}
+      </span>
     </p>
   );
 }
@@ -640,7 +643,7 @@ function DataMenu({ onNotice }: { onNotice: (msg: string) => void }) {
                       }).format(b.createdAt)}
                     </span>
                     <span className="label-mono">
-                      {t(b.automatic ? "journal.data.auto" : "journal.data.manual")}
+                      <Caps>{t(b.automatic ? "journal.data.auto" : "journal.data.manual")}</Caps>
                     </span>
                   </Menu.Item>
                 ))}

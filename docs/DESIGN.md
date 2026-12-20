@@ -62,6 +62,7 @@ darkened fill when that is enough, otherwise `#141416` on the category color (AD
 - **Numbers, stats, labels**: JetBrains Mono (OFL), `font-variant-numeric: tabular-nums` everywhere.
 - **Label style** (`.label-mono`): mono, 11 px, `letter-spacing: 0.08em`, uppercase, `--text-3`
   → e.g. `3 SESSIONS · 0 DISTRACTED · 3H 20M FOCUS`.
+  Words in it (and in `.btn-primary`) go through `<Caps>` so screen readers get them as written.
 
 | Role | Size / line / weight |
 |---|---|

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useNow } from "@/hooks/useNow";
 import { useTimerStore } from "@/stores/timer";
 import type { TimerSnapshot } from "@/lib/ipc";
+import { Caps } from "@/components/Caps";
 
 const CYCLE_MS = 8000;
 
@@ -21,7 +22,9 @@ export function BreathingView({ snapshot }: { snapshot: TimerSnapshot }) {
 
   return (
     <div className="flex w-full max-w-[420px] flex-col items-center gap-8">
-      <p className="label-mono">{inhale ? t("breathing.inhale") : t("breathing.exhale")}</p>
+      <p className="label-mono">
+        <Caps>{inhale ? t("breathing.inhale") : t("breathing.exhale")}</Caps>
+      </p>
       <div className="relative flex size-[300px] items-center justify-center">
         <div
           className="absolute inset-0 rounded-full"

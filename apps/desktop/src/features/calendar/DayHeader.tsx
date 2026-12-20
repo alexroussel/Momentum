@@ -5,6 +5,7 @@ import { formatMinutes } from "@/lib/time";
 import { useCalendarStore } from "@/stores/calendar";
 import { categoryById, useTimerStore } from "@/stores/timer";
 import { formatHoursMinutes, type DayStats } from "./dayModel";
+import { Caps } from "@/components/Caps";
 
 /** ‹ MON 16 … SUN 22 › — today highlighted, the selected day raised (DESIGN §4.2). */
 export function WeekStrip({ now }: { now: number }) {
@@ -55,7 +56,7 @@ export function WeekStrip({ now }: { now: number }) {
               }`}
             >
               <span className={isToday ? "text-[color:var(--now-text)]" : undefined}>
-                {weekday.format(d).replace(".", "")}
+                <Caps>{weekday.format(d).replace(".", "")}</Caps>
               </span>{" "}
               <span
                 className={`text-[14px] font-medium ${isToday ? "text-[color:var(--now-text)]" : ""}`}
@@ -63,7 +64,7 @@ export function WeekStrip({ now }: { now: number }) {
                 {new Date(d).getDate()}
               </span>
               {/* The name is what the tab shows ("Sun 22") followed by the full date. */}
-              <span className="sr-only">, {full.format(d)}</span>
+              <span className="sr-only normal-case">, {full.format(d)}</span>
               {hasFocus && (
                 <span
                   aria-hidden
@@ -113,21 +114,24 @@ export function DayHeader({ stats, now }: { stats: DayStats; now: number }) {
             onClick={() => setDay(today)}
             className="label-mono rounded-full border border-line px-2.5 py-1 hover:bg-hover hover:!text-1"
           >
-            {t("calendar.today")}
+            <Caps>{t("calendar.today")}</Caps>
           </button>
         )}
       </div>
-      <p
-        className="label-mono !text-[11px]"
-        aria-label={t("calendar.statsLabel", {
-          focused: stats.moods.focused,
-          neutral: stats.moods.neutral,
-          distracted: stats.moods.distracted,
-          total: formatMinutes(total / 60_000),
-        })}
-      >
-        {stats.moods.focused} ↑ · {stats.moods.neutral} → · {stats.moods.distracted} ↓ ·{" "}
-        {formatHoursMinutes(total)} {t("calendar.focus")}
+      {/* Screen readers get the sentence, not the arrows and dots. */}
+      <p className="label-mono !text-[11px]">
+        <span className="sr-only normal-case">
+          {t("calendar.statsLabel", {
+            focused: stats.moods.focused,
+            neutral: stats.moods.neutral,
+            distracted: stats.moods.distracted,
+            total: formatMinutes(total / 60_000),
+          })}
+        </span>
+        <span aria-hidden>
+          {stats.moods.focused} ↑ · {stats.moods.neutral} → · {stats.moods.distracted} ↓ ·{" "}
+          {formatHoursMinutes(total)} {t("calendar.focus")}
+        </span>
       </p>
       <div
         className="flex h-1.5 w-full overflow-hidden rounded-full bg-card"

@@ -8,6 +8,7 @@ import { useSettingsStore } from "@/stores/settings";
 import { useTimerStore } from "@/stores/timer";
 import { ipc, type Mood, type TimerSnapshot } from "@/lib/ipc";
 import { CategoryPicker } from "./CategoryPicker";
+import { Caps } from "@/components/Caps";
 
 const MOODS: { mood: Mood; emoji: string; arrow: string; key: string }[] = [
   { mood: "distracted", emoji: "😔", arrow: "↓", key: "1" },
@@ -141,9 +142,15 @@ export function ReflectionView({ snapshot }: { snapshot: TimerSnapshot }) {
       </div>
 
       <div className="grid w-full grid-cols-[auto_auto_1fr] items-start gap-x-6 gap-y-1.5">
-        <span className="label-mono">{t("reflection.focusBreak")}</span>
-        <span className="label-mono">{t("reflection.category")}</span>
-        <span className="label-mono">{t("reflection.intention")}</span>
+        <span className="label-mono">
+          <Caps>{t("reflection.focusBreak")}</Caps>
+        </span>
+        <span className="label-mono">
+          <Caps>{t("reflection.category")}</Caps>
+        </span>
+        <span className="label-mono">
+          <Caps>{t("reflection.intention")}</Caps>
+        </span>
         <span className="font-mono text-[15px] tabular-nums">
           {focusMin}m / {pauseMin}m
         </span>
@@ -202,11 +209,13 @@ export function ReflectionView({ snapshot }: { snapshot: TimerSnapshot }) {
 
       <div className="flex flex-col items-center gap-2">
         <button ref={validateRef} type="button" className="btn-primary" onClick={validate}>
-          {t("reflection.validate")}
+          <Caps>{t("reflection.validate")}</Caps>
         </button>
         {left != null && (
           <span className="label-mono">
-            {t("reflection.autoValidate", { time: formatClock(Math.max(0, left) + 999) })}
+            <Caps>
+              {t("reflection.autoValidate", { time: formatClock(Math.max(0, left) + 999) })}
+            </Caps>
           </span>
         )}
       </div>

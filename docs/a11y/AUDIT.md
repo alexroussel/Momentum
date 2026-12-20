@@ -127,6 +127,12 @@ Fixed after this check:
   SPACE"). They are now hidden from assistive technology and declared with `aria-keyshortcuts`.
 - Setting hints and errors were not tied to their control: switches, number fields, the app
   blocker action and the tracker cooldown now point to them with `aria-describedby`.
+- The day summary ("2 ↑ · 3 → · 1 ↓ · 4H 5M FOCUS") was read as its sentence and then piece by
+  piece, arrows included: the pieces are now hidden behind the sentence.
+- "Has notes" sat between a block's title and duration: it now comes after the times.
+- Uppercase styles reached names ("START SESSION", "SUN"), which some screen readers spell out.
+  Text in `label-mono` and `btn-primary` goes through `<Caps>`, which gives assistive technology
+  the words as written and draws the caps from a pseudo-element.
 
 Not covered: listening with Narrator, NVDA, VoiceOver or Orca; the stop menu (it opens on pointer
 or keyboard input, which UI Automation's Invoke doesn't send).

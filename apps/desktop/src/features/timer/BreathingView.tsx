@@ -43,9 +43,13 @@ export function BreathingView({ snapshot }: { snapshot: TimerSnapshot }) {
       <button
         type="button"
         onClick={() => void send({ type: "skipBreathing" })}
+        aria-keyshortcuts="Space"
         className="rounded-full border border-line bg-card px-4 py-1.5 text-[13px] text-2 hover:bg-hover hover:text-1"
       >
-        {t("breathing.skip")} <kbd className="label-mono ml-1">Space</kbd>
+        {t("breathing.skip")}{" "}
+        <kbd aria-hidden className="label-mono ml-1">
+          Space
+        </kbd>
       </button>
     </div>
   );

@@ -115,6 +115,7 @@ export function ReflectionView({ snapshot }: { snapshot: TimerSnapshot }) {
               type="button"
               role="radio"
               aria-checked={selected}
+              aria-keyshortcuts={m.key}
               onClick={() => setMood(selected ? null : m.mood)}
               className={`relative flex flex-col items-center gap-2 rounded-[var(--radius-card)] border px-3 py-5 transition-all ${
                 selected
@@ -126,9 +127,14 @@ export function ReflectionView({ snapshot }: { snapshot: TimerSnapshot }) {
                 {m.emoji}
               </span>
               <span className="text-[13px] font-medium">
-                {t(`reflection.moods.${m.mood}`)} <span className="text-3">{m.arrow}</span>
+                {t(`reflection.moods.${m.mood}`)}{" "}
+                <span aria-hidden className="text-3">
+                  {m.arrow}
+                </span>
               </span>
-              <kbd className="label-mono absolute top-2 right-2.5">{m.key}</kbd>
+              <kbd aria-hidden className="label-mono absolute top-2 right-2.5">
+                {m.key}
+              </kbd>
             </button>
           );
         })}
@@ -185,10 +191,13 @@ export function ReflectionView({ snapshot }: { snapshot: TimerSnapshot }) {
           type="checkbox"
           checked={startBreak}
           onChange={(e) => setStartBreak(e.target.checked)}
+          aria-keyshortcuts="B"
           className="size-4 accent-[var(--cat)]"
         />
         {t("reflection.startBreakAfter")}
-        <kbd className="label-mono">B</kbd>
+        <kbd aria-hidden className="label-mono">
+          B
+        </kbd>
       </label>
 
       <div className="flex flex-col items-center gap-2">

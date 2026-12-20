@@ -60,6 +60,9 @@
   with the visible text, 24 px minimum calendar blocks. Real screen readers not tried yet.
 - Captures regenerated with these colors. Taller zoom side effect handled: today opens at the
   start of the session it would cut, and a tall block's title sticks to the top of the view.
+- Native app checked through Windows UI Automation (what Narrator reads): names, roles and
+  timer announcements come through. Keyboard hints left control names (`aria-keyshortcuts`) and
+  setting hints now describe their control (`aria-describedby`).
 
 ### Captures (after 1.0.1)
 - All README and download-page captures regenerated with the new UI; animations recorded from 2x

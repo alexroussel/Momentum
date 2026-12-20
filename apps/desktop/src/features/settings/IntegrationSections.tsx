@@ -954,23 +954,26 @@ export function WindowTrackerSection() {
           onChange={(v) => void run(() => ipc.setTrackerSettings({ ...tracker, enabled: v }))}
         />
         <Row label={t("settings.tracker.cooldown")} hint={t("settings.tracker.cooldownHint")}>
-          <span className="flex items-center gap-2 text-xs text-2">
-            <input
-              type="number"
-              min={5}
-              max={480}
-              defaultValue={tracker.cooldownMin}
-              aria-label={t("settings.tracker.cooldown")}
-              onBlur={(e) => {
-                const v = Number(e.target.value);
-                if (v && v !== tracker.cooldownMin) {
-                  void run(() => ipc.setTrackerSettings({ ...tracker, cooldownMin: v }));
-                }
-              }}
-              className={`${input} w-20 text-right`}
-            />
-            min
-          </span>
+          {(describedBy) => (
+            <span className="flex items-center gap-2 text-xs text-2">
+              <input
+                type="number"
+                min={5}
+                max={480}
+                defaultValue={tracker.cooldownMin}
+                aria-label={t("settings.tracker.cooldown")}
+                aria-describedby={describedBy}
+                onBlur={(e) => {
+                  const v = Number(e.target.value);
+                  if (v && v !== tracker.cooldownMin) {
+                    void run(() => ipc.setTrackerSettings({ ...tracker, cooldownMin: v }));
+                  }
+                }}
+                className={`${input} w-20 text-right`}
+              />
+              min
+            </span>
+          )}
         </Row>
       </Rows>
       <div>

@@ -24,18 +24,36 @@ export function StopMenu({ overtime = false }: { overtime?: boolean }) {
           sideOffset={10}
           className="z-50 min-w-52 rounded-[var(--radius-popover)] border border-line bg-panel p-1 shadow-[var(--shadow-popover)]"
         >
-          <Menu.Item className={item} onSelect={() => void send({ type: "finish" })}>
+          <Menu.Item
+            className={item}
+            aria-keyshortcuts="Enter"
+            onSelect={() => void send({ type: "finish" })}
+          >
             <Flag size={14} /> <span className="flex-1">{t("timer.finish")}</span>
-            <kbd className="label-mono">{t("timer.shortcuts.finish")}</kbd>
+            <kbd aria-hidden className="label-mono">
+              {t("timer.shortcuts.finish")}
+            </kbd>
           </Menu.Item>
-          <Menu.Item className={item} onSelect={() => void send({ type: "startBreak" })}>
+          <Menu.Item
+            className={item}
+            aria-keyshortcuts="B"
+            onSelect={() => void send({ type: "startBreak" })}
+          >
             <Coffee size={14} /> <span className="flex-1">{t("timer.takeBreak")}</span>
-            <kbd className="label-mono">{t("timer.shortcuts.break")}</kbd>
+            <kbd aria-hidden className="label-mono">
+              {t("timer.shortcuts.break")}
+            </kbd>
           </Menu.Item>
           <Menu.Separator className="my-1 h-px bg-[var(--border)]" />
-          <Menu.Item className={item} onSelect={() => void send({ type: "abandon" })}>
+          <Menu.Item
+            className={item}
+            aria-keyshortcuts="Control+Backspace"
+            onSelect={() => void send({ type: "abandon" })}
+          >
             <X size={14} /> <span className="flex-1">{t("timer.abandon")}</span>
-            <kbd className="label-mono">{t("timer.shortcuts.abandon")}</kbd>
+            <kbd aria-hidden className="label-mono">
+              {t("timer.shortcuts.abandon")}
+            </kbd>
           </Menu.Item>
         </Menu.Content>
       </Menu.Portal>

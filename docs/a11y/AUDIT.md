@@ -109,3 +109,24 @@ Settings (21 sections), the journal (day, week, month) and the onboarding only f
   reachable with Tab and shows the global focus outline.
 - Form controls are labelled; dialogs, radio groups, tabs and the slider expose their roles and
   values; reduced motion is honored.
+
+## Windows UI Automation check (2026-12-20)
+
+The native app (debug build, Windows 11, WebView2) was driven through UI Automation, the tree
+Narrator reads, rather than by ear:
+
+- Landmarks, the named timer and calendar regions, headings, tabs, the slider, switches and the
+  radio groups come through with the same names and roles as in the browser.
+- Session blocks read as their title, duration and times; their pressed state is exposed.
+- The timer's live region announces "Session started: …", "Paused." and "Resumed." when the
+  session is started, paused and resumed through UI Automation.
+
+Fixed after this check:
+
+- Keyboard hints (`Space`, `1`–`3`, `B`, the stop menu's keys) were part of control names ("Skip
+  SPACE"). They are now hidden from assistive technology and declared with `aria-keyshortcuts`.
+- Setting hints and errors were not tied to their control: switches, number fields, the app
+  blocker action and the tracker cooldown now point to them with `aria-describedby`.
+
+Not covered: listening with Narrator, NVDA, VoiceOver or Orca; the stop menu (it opens on pointer
+or keyboard input, which UI Automation's Invoke doesn't send).

@@ -249,15 +249,18 @@ export function AppBlockerSection() {
           onChange={(v) => update({ appsEnabled: v })}
         />
         <Row label={t("blocker.appAction")} hint={t("blocker.appActionHint")}>
-          <Segmented
-            label={t("blocker.appAction")}
-            value={settings.appAction}
-            options={[
-              ["hide", t("blocker.action.hide"), !apps.hide],
-              ["quit", t("blocker.action.quit"), !apps.quit],
-            ]}
-            onChange={(v) => update({ appAction: v })}
-          />
+          {(describedBy) => (
+            <Segmented
+              label={t("blocker.appAction")}
+              describedBy={describedBy}
+              value={settings.appAction}
+              options={[
+                ["hide", t("blocker.action.hide"), !apps.hide],
+                ["quit", t("blocker.action.quit"), !apps.quit],
+              ]}
+              onChange={(v) => update({ appAction: v })}
+            />
+          )}
         </Row>
         <Toggle
           label={t("blocker.appOverlay")}
@@ -413,11 +416,13 @@ function EntryList({
 
 function Segmented<T extends string>({
   label,
+  describedBy,
   value,
   options,
   onChange,
 }: {
   label: string;
+  describedBy?: string;
   value: T;
   options: [T, string, boolean?][];
   onChange: (v: T) => void;
@@ -426,6 +431,7 @@ function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
+      aria-describedby={describedBy}
       className="flex w-fit rounded-lg border border-line bg-inset p-0.5"
     >
       {options.map(([v, text, disabled]) => (

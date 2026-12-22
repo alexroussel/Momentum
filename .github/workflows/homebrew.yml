@@ -1,0 +1,104 @@
+name: Homebrew cask
+
+# This repository is its own Homebrew tap (Casks/momentum.rb, ADR-064). Installs the cask on a Mac
+# when it changes; when a release is published, points it at that release first and commits it.
+on:
+  push:
+    branches: [main]
+    paths: ["Casks/**", ".github/workflows/homebrew.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homebrew
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Install on macOS
+    runs-on: macos-15
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+      CASK: alexroussel/momentum/momentum
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Point the cask at the latest release
+        run: |
+          set -euo pipefail
+          tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          version="${tag#v}"
+          sha="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq ".assets[] | select(.name == \"Momentum_${version}_universal.dmg\") | .digest")"
+          sha="${sha#sha256:}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$sha" =~ ^[0-9a-f]{64}$ ]]
+          sed -i '' -E "s/^  version \".*\"/  version \"$version\"/; s/^  sha256 \".*\"/  sha256 \"$sha\"/" \
+            Casks/momentum.rb
+          git diff -- Casks
+      - name: Tap this repository
+        run: |
+          set -euo pipefail
+          brew update
+          brew --version
+          brew tap alexroussel/momentum "https://github.com/$GITHUB_REPOSITORY"
+          cp Casks/momentum.rb "$(brew --repository alexroussel/momentum)/Casks/momentum.rb"
+      - name: Style and audit
+        run: |
+          brew style --cask "$CASK"
+          brew audit --cask "$CASK"
+      - name: Install, run and uninstall
+        run: |
+          set -euxo pipefail
+          brew install --cask "$CASK"
+          app=/Applications/Momentum.app
+          codesign --verify --deep --strict "$app"
+          lipo -archs "$app/Contents/MacOS/momentum"
+          xattr -l "$app"
+          spctl -a -vv "$app" || true # not notarized: rejected until allowed by the user
+          xattr -dr com.apple.quarantine "$app"
+          momentum help
+          # Through the Homebrew symlink: starts the app, then talks to it.
+          momentum start "Cask test" -d 25m
+          momentum status --json
+          pgrep -fl momentum
+          lsappinfo info -only bundleid,name app.momentum.desktop
+          brew uninstall --cask "$CASK"
+          test ! -e "$app"
+          sleep 2
+          ! pgrep -x momentum
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cask
+          path: Casks/momentum.rb
+
+  publish:
+    name: Commit the cask
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/download-artifact@v7
+        with:
+          name: cask
+          path: Casks
+      - name: Commit when it changed
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- Casks)" ]; then echo "Already up to date."; exit 0; fi
+          version="$(sed -nE 's/^  version "(.*)"/\1/p' Casks/momentum.rb)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks
+          git commit -m "chore: Homebrew cask for v$version"
+          git push origin HEAD:main

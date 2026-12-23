@@ -139,9 +139,9 @@ Download the installer for your system above.
   [Homebrew](https://brew.sh), which also adds the `momentum` command:
 
   ```sh
-  brew tap alexroussel/momentum https://github.com/alexroussel/Momentum
-  brew trust --cask alexroussel/momentum/momentum # Homebrew 7 and later
-  brew install --cask alexroussel/momentum/momentum
+  brew tap alexroussel/tap
+  brew trust alexroussel/tap # Homebrew 7 and later
+  brew install --cask momentum
   ```
 
   The app is not notarized yet, so macOS blocks the first launch:

@@ -70,8 +70,9 @@
   frames and published as animated WebP (ADR-062). Reduced motion no longer delays layout reads.
 
 ### Homebrew (after 1.0.1)
-- `Casks/momentum.rb` with this repository as its tap (ADR-064). Checked by `homebrew.yml` on an Intel
-  Mac runner: tap, trust, style, audit, install, launch, CLI, uninstall.
+- Cask in the shared tap [alexroussel/homebrew-tap](https://github.com/alexroussel/homebrew-tap)
+  (ADR-065), which follows the releases by itself and tests each change on an Intel Mac runner:
+  style, audit, install, launch, uninstall. First lived in this repository (ADR-064).
 - Brief for a full test on a real Mac, report only: `docs/testing/MACOS.md`.
 
 ### Release v1.0.1 (run 49726528761)

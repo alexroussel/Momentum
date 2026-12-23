@@ -51,9 +51,9 @@ sw_vers; uname -m; sysctl -n machdep.cpu.brand_string; brew --version; defaults 
 
 | ID | Do | Expect |
 | --- | --- | --- |
-| I1 | `brew tap alexroussel/momentum https://github.com/alexroussel/Momentum` | Taps without error |
-| I2 | `brew trust --cask alexroussel/momentum/momentum` (Homebrew 7 and later), then `brew install --cask alexroussel/momentum/momentum` | Installs `/Applications/Momentum.app`, links `momentum`, prints the Gatekeeper note |
-| I3 | `brew info --cask alexroussel/momentum/momentum`; compare with the latest GitHub release and with Settings › About | Same version in all three |
+| I1 | `brew tap alexroussel/tap` | Taps without error |
+| I2 | `brew trust alexroussel/tap` (Homebrew 7 and later), then `brew install --cask momentum` | Installs `/Applications/Momentum.app`, links `momentum`, prints the Gatekeeper note |
+| I3 | `brew info --cask momentum`; compare with the latest GitHub release and with Settings › About | Same version in all three |
 | I4 | `codesign -dv --verbose=2`, `codesign --verify --deep --strict`, `lipo -archs …/MacOS/momentum` | Ad-hoc signature, valid; `x86_64 arm64` |
 | I5 | First launch from Finder | macOS blocks it (not notarized). Record the exact dialog. "Damaged" instead of "could not verify" is a finding |
 | I6 | The user allows it in System Settings › Privacy & Security | Opens, and opens directly the next time |
@@ -165,7 +165,7 @@ long. Any crash report is a critical finding: quote its exception and the crashe
 ## 10. Uninstall and restore
 
 1. Turn off launch at login and every setting you changed, then quit the app.
-2. `brew uninstall --cask alexroussel/momentum/momentum`: the app and the `momentum` link are gone, the data
+2. `brew uninstall --cask momentum`: the app and the `momentum` link are gone, the data
    is still there (U1). **Do not use `--zap`** unless there was no data before the test and the user agrees;
    if so, list what is left behind in `~/Library` (U2).
 3. Reinstall if the user wants to keep the app, and check that it opens with its data (U3).

@@ -589,6 +589,7 @@ Format: context → options → decision → consequences. All ADRs below were a
   added for 5 min breaks).
 
 ## ADR-064 — Homebrew cask, with this repository as its tap
+- The tap part is superseded by ADR-065; the notes on the cask itself still hold.
 - `Casks/momentum.rb` lives here and users tap the repository by URL. A separate `homebrew-momentum`
   repository would shorten the command, but needs a token to be updated from here. The official
   `homebrew-cask` is not an option while the app is not notarized.
@@ -600,3 +601,11 @@ Format: context → options → decision → consequences. All ADRs below were a
 - `momentum <command>` opens the app bundle when the app is not running: started through Homebrew's
   link, the app would run from `/opt/homebrew/bin` instead of its bundle.
 - `auto_updates true`: the app updates itself, so `brew upgrade` leaves it alone unless `--greedy`.
+
+## ADR-065 — One Homebrew tap for all the apps
+- The cask moved to [alexroussel/homebrew-tap](https://github.com/alexroussel/homebrew-tap), shared with
+  the author's other apps: users tap and trust once, and `brew tap alexroussel/tap` needs no URL.
+- The tap looks for new releases every four hours and updates the cask itself, so no token is needed
+  here and a release has nothing to do for Homebrew. The cost is up to a few hours of delay.
+- `tap_migrations.json` stays in this repository: it sends installs made from the earlier tap to the
+  new one.

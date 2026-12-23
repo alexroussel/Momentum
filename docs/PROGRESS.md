@@ -69,6 +69,11 @@
 - All README and download-page captures regenerated with the new UI; animations recorded from 2x
   frames and published as animated WebP (ADR-062). Reduced motion no longer delays layout reads.
 
+### Homebrew (after 1.0.1)
+- `Casks/momentum.rb` with this repository as its tap (ADR-064). Checked by `homebrew.yml` on an Intel
+  Mac runner: tap, trust, style, audit, install, launch, CLI, uninstall.
+- Brief for a full test on a real Mac, report only: `docs/testing/MACOS.md`.
+
 ### Release v1.0.1 (run 49726528761)
 - Search in Settings, breathing switch, tray icon like the app icon, calendar zoom and spacing pass,
   calendar toggle fix. All 6 targets built in one draft; published on 2026-12-16 as the latest

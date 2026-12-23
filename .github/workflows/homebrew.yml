@@ -9,18 +9,23 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac to test on (another one when macos-15 has no capacity)
+        type: choice
+        options: [macos-15, macos-26, macos-15-intel]
 
 permissions:
   contents: read
 
 concurrency:
-  group: homebrew
+  group: homebrew-${{ inputs.runner }}
   cancel-in-progress: false
 
 jobs:
   test:
     name: Install on macOS
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       HOMEBREW_NO_AUTO_UPDATE: 1

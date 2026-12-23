@@ -54,6 +54,11 @@ jobs:
           brew --version
           brew tap alexroussel/momentum "https://github.com/$GITHUB_REPOSITORY"
           cp Casks/momentum.rb "$(brew --repository alexroussel/momentum)/Casks/momentum.rb"
+      - name: Trust the cask
+        run: |
+          # What users see when they skip this (Homebrew 7 refuses casks of unknown taps).
+          brew install --cask --dry-run "$CASK" || true
+          brew trust --cask "$CASK"
       - name: Style and audit
         run: |
           brew style --cask "$CASK"

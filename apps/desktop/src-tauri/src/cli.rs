@@ -264,9 +264,7 @@ fn send(args: &[String], launch_if_needed: bool) -> Result<Response, SendError> 
                 .join(IDENTIFIER)
                 .join(CONTROL_FILE),
         );
-        std::process::Command::new(exe)
-            .spawn()
-            .map_err(SendError::Io)?;
+        launch_command(exe).spawn().map_err(SendError::Io)?;
         let deadline = Instant::now() + Duration::from_secs(15);
         while stream.is_none() && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(250));
@@ -286,6 +284,25 @@ fn send(args: &[String], launch_if_needed: bool) -> Result<Response, SendError> 
         .read_line(&mut line)
         .map_err(SendError::Io)?;
     serde_json::from_str(&line).map_err(|e| SendError::Io(std::io::Error::other(e)))
+}
+
+/// The command that starts the app. On macOS the CLI may be Homebrew's link to the executable:
+/// open the app bundle it points into, as Finder would, so the app runs from its real path (which
+/// updates and launch at login rely on) and outlives the terminal.
+fn launch_command(exe: PathBuf) -> std::process::Command {
+    #[cfg(target_os = "macos")]
+    {
+        let real = exe.canonicalize().unwrap_or_else(|_| exe.clone());
+        let bundle = real
+            .ancestors()
+            .find(|p| p.extension().is_some_and(|e| e == "app"));
+        if let Some(bundle) = bundle {
+            let mut open = std::process::Command::new("/usr/bin/open");
+            open.arg(bundle);
+            return open;
+        }
+    }
+    std::process::Command::new(exe)
 }
 
 fn connect() -> Option<(TcpStream, String)> {

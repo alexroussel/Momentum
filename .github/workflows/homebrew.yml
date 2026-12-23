@@ -78,7 +78,7 @@ jobs:
           momentum start "Cask test" -d 25m
           momentum status --json
           pgrep -fl momentum
-          lsappinfo info -only bundleid,name app.momentum.desktop
+          lsappinfo list | grep -A 3 -i momentum
           brew uninstall --cask "$CASK"
           test ! -e "$app"
           sleep 2

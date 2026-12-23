@@ -2,8 +2,7 @@ cask "momentum" do
   version "1.0.1"
   sha256 "46589d0da6fcca739cf1b2666adfccffec7e86bf239656a637f65690808afd85"
 
-  url "https://github.com/alexroussel/Momentum/releases/download/v#{version}/Momentum_#{version}_universal.dmg",
-      verified: "github.com/alexroussel/Momentum/"
+  url "https://github.com/alexroussel/Momentum/releases/download/v#{version}/Momentum_#{version}_universal.dmg"
   name "Momentum"
   desc "Local-first focus timer with a calendar, site and app blocking, and reports"
   homepage "https://alexroussel.github.io/Momentum/"

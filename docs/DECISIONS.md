@@ -607,5 +607,3 @@ Format: context → options → decision → consequences. All ADRs below were a
   the author's other apps: users tap and trust once, and `brew tap alexroussel/tap` needs no URL.
 - The tap looks for new releases every four hours and updates the cask itself, so no token is needed
   here and a release has nothing to do for Homebrew. The cost is up to a few hours of delay.
-- `tap_migrations.json` stays in this repository: it sends installs made from the earlier tap to the
-  new one.
